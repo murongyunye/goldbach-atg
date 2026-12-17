@@ -778,6 +778,16 @@ GridInstance（单点）/DiagPerturb（对角）是「可逆扰动」的两个�
 - **验证**：`lake env lean` exit=0 零输出；`lake build GoldbachATG.ChenP2Rank` OK（6990 jobs）；10 条声明公理审计全标准三（`semiprime_not_prime` 仅 `propext`）。
 - **教训**：①`by classical` 必须包住含 `isP2` 的 `def` 与每个 `unfold` 它的证明，否则 Decidable 合成失败；②`dsimp [A,i,j]` 后 `Matrix.map_apply` 已自动展开，勿重复 `rw`；③`omega` 在 `1 ≤ rank A` -with-`simpa[hrank]` 处失败，改 `lt_of_lt_of_le (by norm_num) hsub`；④弃用的 `if_neg` 用 `ite_eq_right` 替换。
 
+### 6.41 多智能体合作攻哥德巴赫生态复核：结论与对本路线的约束（2026-12-18）
+
+- **来源**：三份子智能体专题报告 `docs/COLLAB-SITES-{PROOFMESH,FUNCTIONFIELD,SWARM}.md`（ProofMesh/goldbach-proofs 主仓、函数域 char 2、各众包平台），合并后交资深数论 + Lean 形式化专家（Gemini）复核；整合结论落档 `docs/COLLAB-SITES-SYNTHESIS.md`。
+- **一句话**：生态工程基础设施（多 agent 编排、防幻觉校验、双核 Comparator、DAG 子引理拆解）已成熟，但**二元强哥德巴赫实质壁垒寸步未动**；无任何平台证出无条件逐点 binary bridge，无任何路线为本仓库核心缺口「算术输入 ⇒ `rank(ℚ化 flattenInt n) > 0`」提供现成可形式化引理。
+- **五类 bridge 的真相**：①形式化重言式/反向端点（`effective-arc-endpoint-bridge`、`prime-weight-extraction`、`log-correlation-iff`——无条件但只是等价改写，次弧 `arc-minor-saving` 开放且依赖被反证的 `major-arc-asymptotic`）；②脏依赖（`exception-four-sevenths-*` 标 `proved=true` 但 `readiness=blocked_refuted`，不可引用）；③条件/平均/例外集（`E(X)≪X^0.345`、`X^{17/131}`、sthubbar、chowla——均未碰逐点）；④弱化点态（`gersh/ternary-goldbach-lean` 全场唯一无条件 ∀n 完整形式化，但对象是三素数）；⑤函数域平行世界（char 2 固定域，无整数侧转移桥）。
+- **三重硬隔离解释「为何没有现成引理」**：数学对象错位（权函数/Finset 卷积/Dirichlet L/F_q[T] vs `flattenInt`/张量展平/ℚ 上矩阵秩）；蕴含方向错位（「正卷积⇒素数对」而非「算术输入⇒秩正」）；已知障碍未破（Discussion #11250 明言 `T_P` 非 `Y^{⊗n}` 幂型、`D_S(q)` 对角子秩未知）。
+- **例外集密度界不能推逐点（对 §6.39 的边界佐证）**：任意正幂量级例外集可含无穷多偶数（sparse-infinite-obstruction）；L² 均值界到 L∞ 逐点界有壁垒；与有限验算拼接需 `E(X)=o(1)` 显式有限上界。⇒ `densityZeroHyp` 只给「几乎所有/无界多」秩正，到全称是原则性数学断层，非工程胶水。
+- **三处过度声称警戒**：grh-lean discharge 后称「unconditional」是陈述保真度误导（`#print axioms` 防不了未经人类消化的巨型形式化风险）；跨报告对 Our Proof 评级 B/C 不一致不可混用；「例外集界→逐 n 只差胶水」是逻辑滑坡。
+- **吸收决策（仅工程规范，不引理论前提）**：①`gersh` 的信任边界三工序（source rebuild + satisfiability + fresh `#print axioms` + receipts 隔离）作 ATG 工程规范；②`prime-weight-extraction`/`log-correlation-iff` 作未来「秩正⇒加权自卷积正」出口契约模板；③Comparator 双核协议/proof-sketches 作多 agent 编排。引入外部定理前逐一查 `readiness`：`blocked_refuted` 一律拒收，`proved+ready` 只作模板不作无假设基石。
+
 ## 七、附：外部文献速递与引用关系（2026-12-17）
 
 引用规范：外部素材一律以**官方 GitHub 仓库、Discussion、arXiv/Zenodo 预印本与论文**为准；

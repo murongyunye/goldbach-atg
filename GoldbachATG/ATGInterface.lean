@@ -238,7 +238,7 @@ theorem diagMat_rank_mono (A B : Type*) [Nonempty A] [Nonempty B] [Fintype A] [F
     (d : ℕ) :
     Matrix.rank (diagMat A B d) ≤ Matrix.rank (diagMat A B (d + 1)) := by
   rw [← diagMat_eq_submatrix_liftLabel A B d]
-  exact Matrix.rank_submatrix_le (diagMat A B (d + 1))
+  exact Matrix.rank_submatrix_le_of_finite_width (diagMat A B (d + 1))
     (fun f : A → Fin d => liftLabel f) (fun g : B → Fin d => liftLabel g)
 
 /-! ## 5. 共享约束展平与 goldbachFlatten 的特化关系 -/

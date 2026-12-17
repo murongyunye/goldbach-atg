@@ -24,7 +24,7 @@ instantiates the bound on the Goldbach flattening.
     否则映射到 ℚ 后 `det ≠ 0 ⇒ 行线性无关`（`linearIndependent_rows_of_det_ne_zero`），
     经 `LinearIndependent.comp` 与行族转换得 `F` 上的行无关，
     `LinearIndependent.rank_matrix` 给 `rank = |F|`，而它是 `(Z.map cast).submatrix`
-    的秩 ≤ `R`（`Matrix.rank_submatrix_le`），矛盾；
+    的秩 ≤ `R`（`Matrix.rank_submatrix_le_of_finite_width`），矛盾；
 (4) 剩余项都含因子 `2^{N(s−R)}`，求和即得。
 
 本文件全部证明完整，不新增公理。
@@ -194,7 +194,7 @@ theorem det_add_divisible_of_rank_le {s : ℕ} (Z H : Matrix (Fin s) (Fin s) ℤ
       have hle : ((M.map (fun z => (z : ℚ))).submatrix
           (Subtype.val : F → Fin s) (id : Fin s → Fin s)).rank ≤ R := by
         rw [hsub_eq]
-        exact le_trans (Matrix.rank_submatrix_le (Z.map (fun z => (z : ℚ)))
+        exact le_trans (Matrix.rank_submatrix_le_of_finite_width (Z.map (fun z => (z : ℚ)))
           (Subtype.val : F → Fin s) (id : Fin s → Fin s)) hrank
       rw [hrankF] at hle
       have hcardF : Fintype.card F = s - T.card := by

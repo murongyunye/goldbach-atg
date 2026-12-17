@@ -213,7 +213,7 @@ theorem goldbachCount_le_rank_of_close {n : ℕ}
     exact hvne (hkernel v hv)
   have hrankB : Matrix.rank B = (goldbachRowSet n).card := by
     rw [Matrix.rank_of_det_ne_zero hdet, Fintype.card_coe]
-  have hle : Matrix.rank B ≤ Matrix.rank A := Matrix.rank_submatrix_le A _ _
+  have hle : Matrix.rank B ≤ Matrix.rank A := Matrix.rank_submatrix_le_of_finite_width A _ _
   rw [hrankB, goldbachRowSet_card_eq_goldbachCount] at hle
   exact hle
 
@@ -380,7 +380,7 @@ theorem goldbachCount_grid_rank_lower_bound (n : ℕ) {b q R : ℕ} {C : ℝ}
         = (Zi.map (fun z => (z : ℚ))).submatrix Subtype.val Subtype.val := by
       funext i j; simp [ZiS]
     rw [hEq]
-    exact Matrix.rank_submatrix_le _ _ _
+    exact Matrix.rank_submatrix_le_of_finite_width _ _ _
   -- 块平方和 ≤ C
   have hFb : ∑ x : RowIdx n, ∑ y : RowIdx n, (ZS + GS) x y ^ 2 ≤ C := by
     rw [hBeq]
@@ -405,7 +405,7 @@ theorem goldbachCount_grid_rank_lower_bound (n : ℕ) {b q R : ℕ} {C : ℝ}
   have hsubrank : Matrix.rank
       ((ZiS.submatrix ⇑e.symm ⇑e.symm).map (fun z => (z : ℚ))) ≤ R := by
     refine le_trans ?_ hrankS
-    exact Matrix.rank_submatrix_le (ZiS.map (fun z => (z : ℚ))) ⇑e.symm ⇑e.symm
+    exact Matrix.rank_submatrix_le_of_finite_width (ZiS.map (fun z => (z : ℚ))) ⇑e.symm ⇑e.symm
   have hsubF : ∑ i : Fin (goldbachCount n), ∑ j : Fin (goldbachCount n),
       (ZS.submatrix ⇑e.symm ⇑e.symm + GS.submatrix ⇑e.symm ⇑e.symm) i j ^ 2 ≤ C := by
     have hentry : ∀ i j : Fin (goldbachCount n),

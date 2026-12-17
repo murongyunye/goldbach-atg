@@ -162,7 +162,7 @@ theorem rank_diagPerturb_eq (n : ℕ) (d : Fin (n + 1) → ℤ)
   have hle : Matrix.rank ((M.map (fun z => (z : ℚ))).submatrix
       (Subtype.val : PIdx n → Fin (n + 1)) (Subtype.val : PIdx n → Fin (n + 1)))
       ≤ Matrix.rank (M.map (fun z => (z : ℚ))) :=
-    Matrix.rank_submatrix_le _ (Subtype.val : PIdx n → Fin (n + 1))
+    Matrix.rank_submatrix_le_of_finite_width _ (Subtype.val : PIdx n → Fin (n + 1))
       (Subtype.val : PIdx n → Fin (n + 1))
   refine le_antisymm hub ?_
   rw [← hrank_sub]

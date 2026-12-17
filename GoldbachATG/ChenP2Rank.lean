@@ -139,7 +139,7 @@ theorem rank_chenFlatten_pos_of_isChenSum {n : ℕ} (h : IsChenSum n) :
   have hrank : Matrix.rank (A.submatrix (fun _ : Fin 1 => i) (fun _ : Fin 1 => j)) = 1 := by
     simpa using Matrix.rank_of_det_ne_zero hdet
   have hle : Matrix.rank (A.submatrix (fun _ : Fin 1 => i) (fun _ : Fin 1 => j)) ≤
-      Matrix.rank A := Matrix.rank_submatrix_le _ _ _
+      Matrix.rank A := Matrix.rank_submatrix_le_of_finite_width _ _ _
   have hsub : 1 ≤ Matrix.rank A := by simpa [hrank] using hle
   exact lt_of_lt_of_le (by norm_num) hsub
 

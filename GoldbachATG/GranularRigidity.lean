@@ -149,7 +149,7 @@ theorem goldbachCount_le_grid_rank_of_close (n : ℕ) {b q R : ℕ} (hq : 0 < q)
     _ = Matrix.rank ((Zi.map (fun z => (z : ℚ))).submatrix
           (Subtype.val : PIdx n → Fin (n + 1))
           (Subtype.val : PIdx n → Fin (n + 1))) := hrankS.symm
-    _ ≤ Matrix.rank (Zi.map (fun z => (z : ℚ))) := Matrix.rank_submatrix_le _ _ _
+    _ ≤ Matrix.rank (Zi.map (fun z => (z : ℚ))) := Matrix.rank_submatrix_le_of_finite_width _ _ _
     _ ≤ R := hrank
 
 /-! ## 3. 一致性实例 -/

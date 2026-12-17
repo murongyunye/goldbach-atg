@@ -140,7 +140,7 @@ theorem rank_flattenInt_mod_congr_ge (n : ℕ) {q : ℕ} (hq : 0 < q)
           (Subtype.val : PIdx n → Fin (n + 1))
           (Subtype.val : PIdx n → Fin (n + 1)))
           ≤ Matrix.rank (L.map (fun z => (z : ℚ))) :=
-        Matrix.rank_submatrix_le (L.map (fun z => (z : ℚ)))
+        Matrix.rank_submatrix_le_of_finite_width (L.map (fun z => (z : ℚ)))
           (Subtype.val : PIdx n → Fin (n + 1)) (Subtype.val : PIdx n → Fin (n + 1))
       rw [← Matrix.submatrix_map]
       exact hle0

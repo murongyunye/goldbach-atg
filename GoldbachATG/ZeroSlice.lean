@@ -82,7 +82,7 @@ theorem zero_slice_rank_zero {n : ℕ} (Zi : Matrix (Fin (n + 1)) (Fin (n + 1)) 
   have hle : Matrix.rank ((Zi.map (fun z => (z : ℚ))).submatrix
       (fun _ : Fin 1 => i) (fun _ : Fin 1 => j))
       ≤ Matrix.rank (Zi.map (fun z => (z : ℚ))) :=
-    Matrix.rank_submatrix_le _ _ _
+    Matrix.rank_submatrix_le_of_finite_width _ _ _
   omega
 
 /-! ## 1. 主定理：R = 0 切面禁贴近 -/

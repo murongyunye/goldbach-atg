@@ -175,7 +175,7 @@ theorem rank_flattenInt_eq (n : ℕ) :
         = Matrix.rank (((flattenInt n).map (fun z => (z : ℚ))).submatrix
             (Subtype.val : PIdx n → Fin (n + 1))
             (Subtype.val : PIdx n → Fin (n + 1))) := hcard.symm
-      _ ≤ Matrix.rank ((flattenInt n).map (fun z => (z : ℚ))) := Matrix.rank_submatrix_le _ _ _
+      _ ≤ Matrix.rank ((flattenInt n).map (fun z => (z : ℚ))) := Matrix.rank_submatrix_le_of_finite_width _ _ _
   rw [Fintype.card_coe] at hle
   exact hle
 
@@ -256,7 +256,7 @@ private theorem grid_hA_rank_eq {n b q R : ℕ} (hq : 0 < q)
         = Matrix.rank ((Zi.map (fun z => (z : ℚ))).submatrix
             (Subtype.val : PIdx n → Fin (n + 1)) (Subtype.val : PIdx n → Fin (n + 1))) :=
           hrankS.symm
-      _ ≤ Matrix.rank (Zi.map (fun z => (z : ℚ))) := Matrix.rank_submatrix_le _ _ _
+      _ ≤ Matrix.rank (Zi.map (fun z => (z : ℚ))) := Matrix.rank_submatrix_le_of_finite_width _ _ _
       _ ≤ R := hrank
   rw [Fintype.card_coe, goldbachRowSet_card_eq_goldbachCount] at hle
   exact le_antisymm hRs hle

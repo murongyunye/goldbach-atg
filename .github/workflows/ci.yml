@@ -27,20 +27,9 @@ jobs:
 
       - name: Fetch mathlib olean cache
         run: |
-          set -uo pipefail
-          # mathlib 0c200c9b ships lean-toolchain v4.37.0-rc2 and its published olean cache is
-          # built for that toolchain, while the repo pins stable v4.37.0. The first call lets lake
-          # clone the dependencies (it may exit non-zero on the mismatch); then align the CI-only
-          # lean-toolchain copy with mathlib's so the cache is accepted.
-          lake exe cache get > /tmp/cache-first.log 2>&1 || true
-          if [ ! -f .lake/packages/mathlib/lean-toolchain ]; then
-            echo "::error title=no-mathlib::mathlib package was not fetched"
-            tail -n 20 /tmp/cache-first.log
-            exit 1
-          fi
-          cp .lake/packages/mathlib/lean-toolchain ./lean-toolchain
-          echo "CI lean-toolchain -> $(cat lean-toolchain)"
-          set -e
+          set -euo pipefail
+          # mathlib 435c53e9 ships lean-toolchain v4.37.0 (stable), matching the repo pin,
+          # so the published olean cache is accepted directly — no toolchain shuffle needed.
           out=$(lake exe cache get 2>&1) || {
             echo "$out" | tail -n 30
             msg=$(echo "$out" | tail -n 6 | tr '\n' ' ' | cut -c1-900)
@@ -52,7 +41,7 @@ jobs:
       - name: Build all modules
         run: lake build
 
-      - name: Axiom audit (per-module #print axioms; 442 declarations expected)
+      - name: Axiom audit (per-module #print axioms; 514 declarations expected)
         shell: pwsh
         run: ./scripts/audit.ps1
 

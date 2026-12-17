@@ -788,6 +788,52 @@ GridInstance（单点）/DiagPerturb（对角）是「可逆扰动」的两个�
 - **三处过度声称警戒**：grh-lean discharge 后称「unconditional」是陈述保真度误导（`#print axioms` 防不了未经人类消化的巨型形式化风险）；跨报告对 Our Proof 评级 B/C 不一致不可混用；「例外集界→逐 n 只差胶水」是逻辑滑坡。
 - **吸收决策（仅工程规范，不引理论前提）**：①`gersh` 的信任边界三工序（source rebuild + satisfiability + fresh `#print axioms` + receipts 隔离）作 ATG 工程规范；②`prime-weight-extraction`/`log-correlation-iff` 作未来「秩正⇒加权自卷积正」出口契约模板；③Comparator 双核协议/proof-sketches 作多 agent 编排。引入外部定理前逐一查 `readiness`：`blocked_refuted` 一律拒收，`proved+ready` 只作模板不作无假设基石。
 
+### 6.42 Discussion #11360 三引理的独立重证：外积行列归属 / 支撑权平移 / 符号矩阵障碍（2026-12-18）
+
+来源：[goldbach-proofs Discussion #11360](https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/11360) 附 gist 含
+`AtgSlice.lean` / `AtgShift.lean` / `AtgBarrier.lean` 三个研究台已验收模块（纯 Mathlib、标准三公理）。
+本仓库按自身命名与文档规范**独立重写**为 `OuterTensorSlice` / `SupportWeightShift` / `SignMatrixBarrier`，
+数学内容一致，不移植、不改名、不引入任何外部依赖（全部自足 Mathlib）。
+
+#### 6.42.1 `OuterTensorSlice.lean`：外积张成空间的行列归属
+
+- `outerTensorSpan_rows_mem_cols (m n) (U : Submodule ℝ (Fin m → ℝ)) (V : Submodule ℝ (Fin n → ℝ))`：
+  设 `W = span ℝ {w : Fin m × Fin n → ℝ | ∃ u∈U, ∃ v∈V, w p = u p.1 * v p.2}`，
+  则 `∀ w∈W, (∀ i, (fun j => w (i,j)) ∈ V) ∧ (∀ j, (fun i => w (i,j)) ∈ U)`。
+- 证明用 `Submodule.span_induction` 四支：`mem` 支行归属 `V.smul_mem (u i) hv`、列归属需先
+  `rw [show (fun i => u i * v j) = v j • u from funext …; exact mul_comm _ _]` 再 `U.smul_mem (v j) hu`；
+  `zero`/`add`/`smul` 三支逐点闭。
+- **单向**：只证「`w ∈ W` ⇒ 每行 ∈ V、每列 ∈ U」，不声称反向（反向一般假）。
+- ATG 意义：把全局秩一张量扩张的成员条件降解为逐行/逐列支撑，无需任何算术假设的基础引理。
+
+#### 6.42.2 `SupportWeightShift.lean`：支撑权扰动的秩阈值 Lipschitz 控制
+
+- 记号 `h q v = ∑ j ∈ B.filter (fun j => v.val j ≠ 0), q j`（只在支撑非零点累计权），
+  `R q t = finrank ℝ (span ℝ {v : V | h q v ≤ t})`。
+- `supportWeight_rank_threshold_shift (n) (V) (B) (p q) (hp : ∀j, 0≤p j) (hq : ∀j, 0≤q j) (t)`：
+  `R p t ≤ R q (t + ∑ j∈B, |p j − q j|)`。
+- 证明链：`Submodule.finrank_mono ∘ Submodule.span_mono`；逐点
+  `h q v ≤ ∑_{j∈S}(p j + |p j−q j|) = h p v + ∑_{j∈S}|p j−q j| ≤ t + ∑_{j∈B}|p j−q j|`
+  （`neg_le_abs` + `Finset.sum_le_sum_of_subset_of_nonneg`）。
+- ATG 意义：支撑权由 `p` 换 `q` 时可达秩阈值按权的 ℓ¹ 偏差平移；`RobustCutRank`/`KernelBound`
+  一类误差预算引理的抽象骨架，只依赖有限维线性代数。
+
+#### 6.42.3 `SignMatrixBarrier.lean`：符号矩阵限制的单调性障碍
+
+- 自足定义 `IsPure c`（只依赖第一坐标）、`BoardRes a b := ∃ c, IsPure c ∧ ∀ p, b p = a p * c p`
+  （`b` 由 `a` 逐点乘纯因子得到）。原 gist 依赖外部 `TensorLayout`（arcadiastra 移植 OpenAI/math），
+  此处用自足定义抓住同一数学本质。
+- `whiteBoard ≡ 1`；`stripeBoard p = if p.1 = 0 then 1 else -1`（纯因子，`stripeBoard² = 1`）。
+- `board_mutual_res`：`BoardRes white stripe ∧ BoardRes stripe white`（互相处于限制关系）。
+- `board_no_separation (H) (mono : ∀a b, BoardRes a b → H b ≤ H a)`：
+  `H white = H stripe`，但逐点和 `∑ white = 4 ≠ 0 = ∑ stripe`（`board_totals`）。
+- ATG 意义：精确形式化 **price / 奇偶障碍**——只看「沿纯因子缩放」单调的量（秩、谱范数这类）
+  无法区分总和不同的符号结构，解释了纯秩下界为何不能直接恢复带符号相关和与计数正性。
+
+工程记录：三模块均为纯 Mathlib 自足证明，已纳入全量 `lake build` 与 `scripts/audit.ps1` 公理审计
+（结论见 `AUDIT.md`）；README 模块地图已加三条。与 §6.41 的生态复核一致：这里吸收的是工程规范与
+已被研究台验收的基础线性代数引理，不涉及任何算术前提。
+
 ## 七、附：外部文献速递与引用关系（2026-12-17）
 
 引用规范：外部素材一律以**官方 GitHub 仓库、Discussion、arXiv/Zenodo 预印本与论文**为准；

@@ -505,6 +505,14 @@ GridInstance（单点）/DiagPerturb（对角）是「可逆扰动」的两个�
 - 五模块相互独立、文件无交集，公共文件（README/研究文档）由主控最后统一同步——零冲突。
 - 全批次验收协议：独立编译 + grep sorry/native_decide + 公理审计（临时 #print axioms 文件用完删）+ 全量 build。43 条新定理全部标准三公理。
 
+### 6.29 GitHub 公开发布（2026-12-17）
+
+- 仓库：https://github.com/murongyunye/goldbach-atg（公开，master，commit `b2fbc28`，42 文件 8516 行）。
+- 内容边界：只含哥德巴赫 ATG 形式化——`GoldbachATG/` 35 模块 + 根索引 + 精简 `lakefile.toml`（mathlib @ 0c200c9b，defaultTargets = GoldbachATG，globs 含子模块）+ `lean-toolchain` + `lake-manifest.json` + 哥德巴赫专用 `README.md`（新写，含核心思想/模块地图/独立文献对照/公理审计）+ `docs/GOLDBACH-ATG-RESEARCH.md`（研究日志快照）。出题器/域演算（Domain*/MathCore*/tests）与本地路径全部排除。
+- 发布前验证：junction `.lake\packages` 与 `.toolchain` 到 lean-core 后 `lake build GoldbachATG.KernelBound` 成功（Build completed successfully）。
+- 工程：无 gh CLI，用 Windows 凭证管理器 PAT（`git credential fill` 带 `username=murongyunye` 才命中，不带会走交互卡死）调 API `POST /user/repos` 建仓；remote 用带用户名 URL 避开 GCM 交互。
+- 后续：lean-core 本仓库继续开发；发布仓库随里程碑手动同步（commit 对齐 `9fffb65` → `b2fbc28` 内容一致）。
+
 ## 七、附：外部文献速递（2026-12-17 新增，两篇全文已抽取存 `verification\refs\`）
 
 ### 7.1 Pengbin Feng（USC）《Arithmetic Tensor Geometry and the Cost of Sharing Information》

@@ -834,6 +834,46 @@ GridInstance（单点）/DiagPerturb（对角）是「可逆扰动」的两个�
 （结论见 `AUDIT.md`）；README 模块地图已加三条。与 §6.41 的生态复核一致：这里吸收的是工程规范与
 已被研究台验收的基础线性代数引理，不涉及任何算术前提。
 
+### 6.43 `SignDetection.lean`：从单调障碍到可判定的符号检测准则（2026-12-18）
+
+承接 §6.42.3 的 `SignMatrixBarrier` 负面障碍（任何 `BoardRes`-单调量 H 满足
+`H white = H stripe`，故秩/谱范数类单调量无法区分逐点和不同的符号结构），
+`SignDetection` 把该「解释」推进为**可判定条件**：给出「什么量能检测符号结构」的
+显式判据与可计算区分器。纯 Mathlib，仅依赖 `SignMatrixBarrier`，8 条定理全标准三公理。
+
+#### 6.43.1 沿纯因子轨道的逐点和公式（判定条件的核心）
+
+- `boardRes_sum_formula (a c) (hc : IsPure c)`：
+  `∑ p, a p * c p = (a₀₀+a₀₁)·c₀₀ + (a₁₀+a₁₁)·c₁₀`——同一行两格共享 `c` 取值，
+  由 `hc (0,1) (0,0) rfl` / `hc (1,1) (1,0) rfl` 加 `simp [Fintype.sum_prod_type, Fin.sum_univ_two]` + `ring`。
+- `whiteBoardRes_sum (c) (hc)`：`∑ p, white p * c p = 2·(c₀₀ + c₁₀)`（white 每行和为 2）。
+- `signSum_detect_row_cancel (c) (hc)`：white 轨道上逐点和为 0 ⟺ `c₀₀ + c₁₀ = 0`，
+  即**可判定条件**：纯因子两行取值相消恰对应符号检测信号归零。
+
+#### 6.43.2 能区分 ⟺ 非单调（可判定的违反见证）
+
+- `mono_implies_no_separation (H) (mono)`：`H white = H stripe`（障碍的逆向叙述）。
+- `separates_iff_nonmono_witness (H) (hsep : H white ≠ H stripe)`：
+  `∃ a b, BoardRes a b ∧ H b > H a`——用 `lt_or_gt_of_ne` 分两支，
+  显式见证对就是 `(white, stripe)` 或 `(stripe, white)`（由 `board_mutual_res`）。
+  这把「H 能否区分符号」与「H 是否违反 `BoardRes`-单调性」精确等价，并给出可构造见证。
+
+#### 6.43.3 显式可计算区分器 `signSum`
+
+- `signSum a := ∑ p, a p`；`signSum_white = 4`、`signSum_stripe = 0`、`signSum_separates`。
+- `signSum_nonmono`：见证 `(stripe, white)` 满足 `BoardRes stripe white ∧ signSum white > signSum stripe`。
+- `signSum_reachable_all (y : ℝ)`：`∃ c, IsPure c ∧ ∑ p, white p * c p = y`（取常值 `c ≡ y/4`），
+  即 `signSum` 沿 white 的纯因子轨道**取遍所有实数**，而秩等单调量在该轨道恒定；
+  这就把「检测符号必须用非单调量」从定性解释判定化为可达值全空间的事实。
+
+ATG 意义：从纯秩下界走向 `goldbachCount > 0`，必须引入非单调量（带符号相关和 / Dirichlet 特征
+投影，见 `WeightedBridge` / `LiuNormCondition`）。本模块给出「必须使用什么」的可判定版本：
+凡能检测符号结构者必违反 `BoardRes`-单调性，`signSum` 是可构造的最小见证；与 §6.40
+`chen_rank_gap_exact`（Chen 展平秩正但 Goldbach 展平秩零）一致——秩正与计数正分离。
+
+工程记录：单模块纯 Mathlib 自足证明，`lake build` 零错误，`#print axioms` 8 条全
+`[propext, Classical.choice, Quot.sound]`；README 模块地图已加条目，全量审计覆盖数随之更新。
+
 ## 七、附：外部文献速递与引用关系（2026-12-17）
 
 引用规范：外部素材一律以**官方 GitHub 仓库、Discussion、arXiv/Zenodo 预印本与论文**为准；

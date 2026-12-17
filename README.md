@@ -1,7 +1,7 @@
 # goldbach-atg
 
 算术张量几何（Arithmetic Tensor Geometry, ATG）视角下的哥德巴赫猜想形式化：Lean 4 + Mathlib，
-51 个子模块（`GoldbachATG/` 下 51 个 `.lean`，加根模块 `GoldbachATG.lean` 共 52 个文件），全部定理零 `sorry`。
+52 个子模块（`GoldbachATG/` 下 52 个 `.lean`，加根模块 `GoldbachATG.lean` 共 53 个文件），全部定理零 `sorry`。
 理论证明链公理审计仅标准三公理 `[propext, Classical.choice, Quot.sound]`；另有 9 条有限数值核验声明
 使用 `native_decide`（oracle 计算检验，非理论证明链，单独归类，见「公理审计」）。
 
@@ -94,6 +94,7 @@ lake build GoldbachATG
 - `OuterTensorSlice.lean` — 外积张成空间的行/列支撑（[Discussion #11360](https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/11360) `AtgSlice` 数学内容的独立重证）：`outerTensorSpan_rows_mem_cols` 用 `Submodule.span_induction` 证明 `span {u⊗v}` 的每个成员每行 ∈ V、每列 ∈ U（**单向**，不声称反向）。ATG 把全局秩一张量扩张降解为逐行/逐列支撑的基础引理。
 - `SupportWeightShift.lean` — 支撑权重的秩阈值 Lipschitz 控制（#11360 `AtgShift` 独立重证）：`supportWeight_rank_threshold_shift`，`R p t ≤ R q (t + ∑_{j∈B}|p_j−q_j|)`（`finrank_mono`+`span_mono`+`sum_le_sum`）。RobustCutRank/KernelBound 误差预算引理的抽象骨架。
 - `SignMatrixBarrier.lean` — 符号矩阵限制的单调性障碍（#11360 `AtgBarrier` 独立重证，自足不依赖外部 TensorLayout）：2×2 棋盘上 `white` 与 `stripeBoard` 互相 `BoardRes`，故任何 `BoardRes`-单调泛函 `H` 满足 `H white = H stripeBoard`（`board_no_separation`），但逐点和为 4 vs 0（`board_totals`）。形式化 ATG 的 price/奇偶障碍：纯秩型单调量无法恢复带符号相关和。
+- `SignDetection.lean` — 从单调障碍到可判定的符号检测准则（承接 `SignMatrixBarrier`）：`boardRes_sum_formula` 沿纯因子轨道逐点和只依赖两行取值，`signSum_detect_row_cancel`（和为 0 ⟺ 纯因子两行相消）给出可判定条件；`separates_iff_nonmono_witness`（H 区分 white/stripe ⟺ 有显式 `BoardRes` 非单调见证）、`signSum_nonmono`、`signSum_reachable_all`（逐点和沿 white 轨道取遍 ℝ，秩则恒定）。把「检测符号必须用非单调量」判定化，与 Chen 展平秩/计数分离一致。
 - `RefineBound.lean` — 无条件自然维数实例
 - `CountBound.lean` — 素计数上界与模 2 结构
 - `Residue.lean` / `Weight.lean` — 剩余类与权重
@@ -156,7 +157,7 @@ lake build GoldbachATG
 - `BoundedCheck.lean`：`goldbach_verified_upto_20002` 及由它推出的 `goldbach_up_to_20002`、`goldbach_even_up_to_20002`；
 - `BoundedCheck20000.lean`：`goldbach_verified_upto_40002` 及由它推出的 `goldbach_up_to_40002`、`goldbach_even_up_to_40002`。
 
-一键复核（构建后运行；脚本扫描根模块与全部子模块，当前覆盖 525/525 条声明）：
+一键复核（构建后运行；脚本扫描根模块与全部子模块，当前覆盖 536/536 条声明）：
 
 ```pwsh
 .\scripts\audit.ps1    # 扫描全部模块逐条 #print axioms，覆盖不足即 FAIL

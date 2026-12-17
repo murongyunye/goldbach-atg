@@ -1,0 +1,38 @@
+name: ci
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-and-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan (lean-toolchain pinned by repo)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Fetch mathlib cache and build all modules
+        run: |
+          lake exe cache get
+          lake build
+
+      - name: Axiom audit (per-module #print axioms; 442 declarations expected)
+        shell: pwsh
+        run: ./scripts/audit.ps1
+
+      - name: native_decide boundary check (only root + BoundedCheck* modules may use it)
+        run: |
+          hits=$(grep -rn "native_decide" GoldbachATG.lean GoldbachATG --include="*.lean" \
+            | grep -vE "^(GoldbachATG\.lean|GoldbachATG/BoundedCheck[0-9]*\.lean):" || true)
+          if [ -n "$hits" ]; then
+            echo "$hits"
+            echo "::error::native_decide found outside the allowed check modules"
+            exit 1
+          fi
+          echo "native_decide boundary OK"

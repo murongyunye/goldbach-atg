@@ -18,6 +18,11 @@ Released under Apache 2.0 license as described in the file LICENSE.
   不满足 shared-label 对角积支撑的必要条件——「对角积支撑」型结构假设不适用于本展平。
 * **SingularSeries.lean**：`main_term_positivity_not_counting` 表明有限奇异级数主项正性
   （`0 < c_X ≤ S_X(2)`）与 `goldbachCount 2 = 0` 并存——主项正性不能替代计数正性。
+* **ZeroSlice.lean**：零切片排除型定理（`zero_slice_close_absurd`、`zero_slice_not_modCongr`、
+  `zero_slice_zi_permBlock_not_congr`、`zero_slice_pure_grid_close_absurd`、`zero_slice_partition_gap`）
+  均以 `hp : (goldbachRowSet n).Nonempty` 为前提——该前提与 `0 < goldbachCount n` 等价（结论本身），
+  因此这些定理同样不能充当 `bridge`；`zero_slice_rank_zero` 只给出「秩 ≤ 0 ⇒ Zi = 0」的平凡方向。
+  换言之：排除零切片所需的最小额外条件就是 `0 < rank (ℚ化 (flattenInt n))` 本身。
 
 因此 `ForwardInput.bridge`（算术输入 ⇒ 展平秩 ≥ 1）必须包含能突破奇偶性障碍的全局/解析信息，
 当前库尚未提供任何已证实例；本模块只固定归约的形状。

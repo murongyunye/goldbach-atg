@@ -155,3 +155,5 @@ lake build GoldbachATG
 设计决策）见 [`docs/GOLDBACH-ATG-RESEARCH.md`](docs/GOLDBACH-ATG-RESEARCH.md)。
 前向归约接口、已排除的弱假设与三条候选桥的闸门筛选（含数值证伪脚本
 `scripts/screen_candidates.py` 的结果）见 [`docs/FORWARD-REDUCTION.md`](docs/FORWARD-REDUCTION.md)。
+版权头现状、import 重名冲突与统一许可证建议（待维护者决策）见 [`docs/CONFLICTS-AND-LICENSE.md`](docs/CONFLICTS-AND-LICENSE.md)。
+持续集成（Linux `lake build` + 公理审计 + `native_decide` 边界检查）见 [`.github/workflows/ci.yml`](.github/workflows/ci.yml)。

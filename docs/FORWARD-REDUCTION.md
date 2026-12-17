@@ -38,6 +38,7 @@
 | 三条刚性前提（贴近 / 模 2^q 同余 / 格点分解）足以迫使秩 ≥ 1 | `OpenRegion.lean`（开放区非空 + 刚性下界失效的显式实例） | 三前提全假的相图区域非空，纯局部结构给不出下界 |
 | Goldbach 支撑是对角积（shared-label）型支撑 | `SharedLabel.lean`：`goldbach_support_not_sharedLabel_prod`，`a_S = m/n² < 1` | 投影基数恒等式强制 `a_S < 1`，必要条件不可满足 |
 | 有限奇异级数主项正性 ⇒ 计数正性 | `SingularSeries.lean`：`main_term_positivity_not_counting`（`goldbachCount 2 = 0 ∧ 0 < c_X ≤ S_X(2)`） | 主项正性与零计数并存 |
+| 「零切片」可被局部同余/贴近/格点假设直接排除（无需计数正性） | `ZeroSlice.lean`：`zero_slice_close_absurd`、`zero_slice_not_modCongr`、`zero_slice_zi_permBlock_not_congr`、`zero_slice_pure_grid_close_absurd`、`zero_slice_partition_gap` | 五条排除定理均以 `hp : (goldbachRowSet n).Nonempty` 为前提（等价于 `0 < goldbachCount n`，即结论本身）；`zero_slice_rank_zero` 只给「秩 ≤ 0 ⇒ Zi = 0」的平凡方向。排除零切片所需的最小额外条件就是 `0 < rank (ℚ化 (flattenInt n))` 本身 |
 
 因此 `bridge` 必须携带**能突破奇偶性障碍的全局/解析信息**；当前库没有其已证实例。
 

@@ -9,10 +9,6 @@ on:
 jobs:
   build-and-audit:
     runs-on: ubuntu-latest
-    env:
-      # mathlib 0c200c9b ships lean-toolchain v4.37.0-rc2 and its published olean cache
-      # is built for that toolchain; override elan's toolchain so `lake exe cache get` works.
-      ELAN_TOOLCHAIN: leanprover/lean4:v4.37.0-rc2
     steps:
       - uses: actions/checkout@v4
 
@@ -32,12 +28,25 @@ jobs:
       - name: Fetch mathlib olean cache
         run: |
           set -uo pipefail
-          if ! out=$(lake exe cache get 2>&1); then
+          # mathlib 0c200c9b ships lean-toolchain v4.37.0-rc2 and its published olean cache is
+          # built for that toolchain, while the repo pins stable v4.37.0. The first call lets lake
+          # clone the dependencies (it may exit non-zero on the mismatch); then align the CI-only
+          # lean-toolchain copy with mathlib's so the cache is accepted.
+          lake exe cache get > /tmp/cache-first.log 2>&1 || true
+          if [ ! -f .lake/packages/mathlib/lean-toolchain ]; then
+            echo "::error title=no-mathlib::mathlib package was not fetched"
+            tail -n 20 /tmp/cache-first.log
+            exit 1
+          fi
+          cp .lake/packages/mathlib/lean-toolchain ./lean-toolchain
+          echo "CI lean-toolchain -> $(cat lean-toolchain)"
+          set -e
+          out=$(lake exe cache get 2>&1) || {
             echo "$out" | tail -n 30
             msg=$(echo "$out" | tail -n 6 | tr '\n' ' ' | cut -c1-900)
             echo "::error title=cache-get-failed::$msg"
             exit 1
-          fi
+          }
           echo "$out" | tail -n 5
 
       - name: Build all modules

@@ -9,6 +9,10 @@ on:
 jobs:
   build-and-audit:
     runs-on: ubuntu-latest
+    env:
+      # mathlib 0c200c9b ships lean-toolchain v4.37.0-rc2 and its published olean cache
+      # is built for that toolchain; override elan's toolchain so `lake exe cache get` works.
+      ELAN_TOOLCHAIN: leanprover/lean4:v4.37.0-rc2
     steps:
       - uses: actions/checkout@v4
 

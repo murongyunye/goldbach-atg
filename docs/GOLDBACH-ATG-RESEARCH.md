@@ -640,6 +640,29 @@ GridInstance（单点）/DiagPerturb（对角）是「可逆扰动」的两个�
 - **教训**：`goldbachLogCorr_pos_iff` 是带 `(n : ℕ)` 参数的定理，须写 `(goldbachLogCorr_pos_iff n).mp`，不能写 `goldbachLogCorr_pos_iff.mp`；
   `noncomputable def` 中未使用的证明参数改名前加 `_` 消除 linter warning；`nlinarith` 可直接从 `decomp` + 两个弧界 + `0 < (n:ℝ)` 推出卷积正。
 
+### 6.34 `ExceptionalSet.lean`：GRH 例外集接口——修正「GRH ⇒ 全称密度」的过度声称
+
+- **动机**：bridge 前置引理调研（§6.32）的一手来源确认：GRH 单独**不**蕴含二元 Goldbach 的全称密度下界
+  `densityHyp δ := ∀ n≥4, δ·n/(log n)² ≤ goldbachCount n`；GRH 只给例外集上界 `E(X) ≪ X^{1/2+ε}`
+  （Hardy–Littlewood；更强的 `E(X) ≪ X^{0.914}` 见 Li）。`Conditional.lean` 原注释「密度假设可由 GRH（外部已证）承担」
+  与来源不符，已在两份副本更正。本模块把 GRH 真正能承担的输入——例外集上界——形式化进 ATG 秩世界。
+- **7 条声明**（全部零 sorry，公理仅标准三）：
+  * `noncomputable def goldbachExceptions (X) : Finset ℕ`——`4 ≤ n ≤ X`、`Even n`、`¬ IsGoldbachSum n` 的有限集；
+  * `mem_goldbachExceptions`——成员刻画 `n ∈ E(X) ↔ 4≤n ∧ n≤X ∧ Even n ∧ ¬ IsGoldbachSum n`；
+  * `isGoldbachSum_iff_rank_pos (n) : IsGoldbachSum n ↔ 0 < rank(ℚ化 flattenInt n)`——已有等价的重述；
+  * `rank_pos_iff_not_mem_exceptions (h4)(hnX)(hne) : n ∉ E(X) ↔ 0 < rank(ℚ化 flattenInt n)`——**无条件**等价；
+  * `rank_pos_of_not_mem_exceptions`——上式正向 convenience 形式；
+  * `def exceptionHyp (θ : ℝ) : Prop := ∀ X, (E(X).card : ℝ) ≤ X^θ`——外部解析输入接口（GRH 给 θ=1/2+ε）；
+  * `goldbachExceptions_empty_iff_strong : (∀ X, E(X).card = 0) ↔ StrongGoldbach`——例外集全空 ⇔ 强哥德巴赫。
+- **诚实边界**：本模块不证明 GRH，也不证明例外集上界 `E(X) ≤ X^θ`——它只固定接口并把「例外集 → ATG 秩」推理闭合。
+  `exceptionHyp θ` 只控制例外集大小，不声称它为空；要把 `θ < 1` 的例外集上界升级成逐点 `goldbachCount n > 0`
+  仍需额外的例外集稀疏性论证（例如与 Li–Liu 的 GRH+S 谱投影链衔接）。整条主线仍条件于开放解析假设。
+- **验证**：`lake env lean GoldbachATG/ExceptionalSet.lean` exit=0；正式版 `lake build GoldbachATG.ExceptionalSet`
+  OK（6986 jobs）；7 条声明 `#print axioms` 全为 `[propext, Classical.choice, Quot.sound]`。
+- **教训**：`Finset.filter` 谓词含 `¬ IsGoldbachSum n`（∃ 两个 Nat 素数）时 `DecidablePred` 不可自动合成，
+  定义体须 `by classical exact …` 并把 `def` 标为 `noncomputable`；证明 `¬b → a` 型分支时 `intro h; by_contra` 比
+  `intro h h'` 更稳（后者在箭头目标是命题而非蕴含时会报 introN 失败）。
+
 ## 七、附：外部文献速递与引用关系（2026-12-17）
 
 引用规范：外部素材一律以**官方 GitHub 仓库、Discussion、arXiv/Zenodo 预印本与论文**为准；

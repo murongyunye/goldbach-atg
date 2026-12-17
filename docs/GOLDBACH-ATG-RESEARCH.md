@@ -753,6 +753,31 @@ GridInstance（单点）/DiagPerturb（对角）是「可逆扰动」的两个�
 - **验证**：`lake env lean`/`lake build GoldbachATG.LiuNormCondition` exit=0（6998 jobs）；7 条声明公理审计全标准三。
 - **教训**：①`ring` 不闭合 `√(r²)²=r²` → `field_simp` 后 `simp`；②`rw [← hsq]` 会同时改写外层 `sqrt` 内的 `log³N`，域化简后须靠 `simp` 归一 `sqrt(r²)`；③`simp [abs_of_pos hrpos]` 触发未用参数警告 → 改 `simp`。
 
+### 6.39 `ExceptionalRank.lean`：Montgomery–Vaughan 例外集密度零 → 密度版秩 ≥ 1（2026-12-17）
+
+- **动机**：用户指令「上目前最强的已证结果：Montgomery–Vaughan 的『Goldbach 例外集密度为 0』——比 Chen 1+2 更贴近目标，把它接进 ATG，形式化出密度版 rank≥1」。这是继 §6.34 `ExceptionalSet`（GRH 单独只给幂 saving `E(X) ≤ X^{1/2+ε}`）之后的**更强已证输入**：偶数 Goldbach 例外的自然密度为零（MV 定理，1975，无条件已证）。
+- **外部输入作显式 `Prop` 假设（不用 `axiom`）**：`densityZeroHyp : Prop := ∀ ε > 0, ∃ X₀, ∀ X ≥ X₀, ((goldbachExceptions X).card : ℝ) / X ≤ ε`——重述例外集密度零，公理审计零污染。
+- **定理**：
+  * `exists_large_goldbach_even (h) (X₀) : ∃ n ≥ X₀, Even n ∧ IsGoldbachSum n`（取 ε=1/2，例外数 < X 的一半 ⇒ 必有非例外偶数）；
+  * `exists_large_rank_pos (h) (X₀) : ∃ n ≥ X₀, Even n ∧ 0 < rank(ℚ化 flattenInt n)`（经 `rank_pos_iff_not_mem_exceptions` 与 `goldbachCount_pos_iff_rank_pos` 接到 ATG 秩）；
+  * `infinitely_many_goldbach_evens (h) : {n | Even n ∧ IsGoldbachSum n}.Infinite`；
+  * `densityZeroHyp_iff_exceptions_ratio : densityZeroHyp ↔ (∀ ε>0, ∃X₀, ∀X≥X₀, (E X).card ≤ ε·X)`（比值/绝对两形态等价）；
+  * `densityZeroHyp_of_strong : StrongGoldbach → densityZeroHyp`（强猜想 ⇒ 异常集空 ⇒ 密度零，方向记录）。
+- **诚实边界**：密度一 ≠ 全部偶数——本模块停在「无界多个 / 密度一多个」秩正的偶数，**未**给全称 `∀ n`。这是与 `StrongGoldbach` 的真实差距，不掩盖。
+- **验证**：`lake env lean` exit=0 零警告；`lake build GoldbachATG.ExceptionalRank` OK；6 条声明公理审计全 `[propext, Classical.choice, Quot.sound]`。
+
+### 6.40 `ChenP2Rank.lean`：陈氏 1+2 的 P₂ 展平秩 + 缺口精确定位（2026-12-17）
+
+- **动机**：用户指令「并行把 Chen 的 P₂ 展平秩做出来，最后精确定位到全称还差哪一步」。一手调研确认外部库（subfish-zhou/goldbach-lean）的 `ChenTheorem` **只是字面 Prop 陈述、无证明**，故陈氏定理只能作显式假设进入；Chen 只给 `p + P₂`（P₂ = 素数或两素数之积），不是 `p + q`，故不能直接喂给 `flattenInt`。
+- **结构**：
+  * `isP2 m := Prime m ∨ ∃ a b < m+1, Prime a ∧ Prime b ∧ m = a·b`（有界保证 `Decidable`），`isP2_iff_chenSecond` 桥回无界陈述，`isChenSum_iff_isP2`，`semiprime_not_prime`；
+  * `chenFlatten n`（0/1 矩阵，**素数行 + P₂ 列**，对照 `flattenInt` 的素数行 + 素数列）；
+  * `rank_chenFlatten_pos_of_isChenSum` / `rank_chenFlatten_pos_of_chen`（陈氏定理作显式 `ChenTheorem` 假设）：Chen 表示 ⇒ Chen 展平 ℚ 化秩 > 0（用 1×1 子块 `det=1` + `rank_of_det_ne_zero` + `rank_submatrix_le`）；
+  * `chenFlatten_eq_flattenInt_at_prime_column`、`semiprime_column_zero_in_flatten`：两矩阵**仅在素数列一致**，半素数列在 `flattenInt` 恒为 0。
+- **缺口精确定位 `chen_rank_gap_exact`**：若偶数 n 是 Chen 但非 Goldbach，则 `0 < rank(chenFlatten) ∧ rank(flattenInt) = 0`——精确隔离剩余步骤：Chen 分解的第二项须被**强制为素数**（而非两素数之积）。这是「Chen 1+2 ⇒ 1+1」缺口在展平秩语言中的精确表述。
+- **验证**：`lake env lean` exit=0 零输出；`lake build GoldbachATG.ChenP2Rank` OK（6990 jobs）；10 条声明公理审计全标准三（`semiprime_not_prime` 仅 `propext`）。
+- **教训**：①`by classical` 必须包住含 `isP2` 的 `def` 与每个 `unfold` 它的证明，否则 Decidable 合成失败；②`dsimp [A,i,j]` 后 `Matrix.map_apply` 已自动展开，勿重复 `rw`；③`omega` 在 `1 ≤ rank A` -with-`simpa[hrank]` 处失败，改 `lt_of_lt_of_le (by norm_num) hsub`；④弃用的 `if_neg` 用 `ite_eq_right` 替换。
+
 ## 七、附：外部文献速递与引用关系（2026-12-17）
 
 引用规范：外部素材一律以**官方 GitHub 仓库、Discussion、arXiv/Zenodo 预印本与论文**为准；

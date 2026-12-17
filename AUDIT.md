@@ -2,7 +2,7 @@
 
 ## 结论
 
-**494 条顶层声明（根模块 `GoldbachATG.lean` + 46 个子模块，共 47 个 `.lean` 文件）全部仅依赖标准三公理的子集，零 `sorry`。**
+**514 条顶层声明（根模块 `GoldbachATG.lean` + 48 个子模块，共 49 个 `.lean` 文件）全部仅依赖标准三公理的子集，零 `sorry`。**
 
 ```
 [propext, Classical.choice, Quot.sound]
@@ -17,7 +17,7 @@
 - `BoundedCheck.lean`：`goldbach_verified_upto_20002`、`goldbach_up_to_20002`、`goldbach_even_up_to_20002`（4..20002 偶数）；
 - `BoundedCheck20000.lean`：`goldbach_verified_upto_40002`、`goldbach_up_to_40002`、`goldbach_even_up_to_40002`（4..40002 偶数）。
 
-理论证明链（其余 485 条声明）严格标准三公理。
+理论证明链（其余 505 条声明）严格标准三公理。
 
 ## 可复现审计
 
@@ -48,6 +48,7 @@ $env:DOTNET_EnableDiagnostics = "0"
 | 2026-12-17 | 455 | 42 子模块 + 根模块 | PASS（+ExceptionalSet 例外集接口 7 条声明：GRH 真正能承担的例外集上界 X^θ、非例外 ⇔ 展平秩正（无条件）、例外集全空 ⇔ 强哥德巴赫；native_decide 仍 9 条；理论证明链 446 条仅标准三公理） |
 | 2026-12-17 | 464 | 43 子模块 + 根模块 | PASS（+GRHPlusSBridge GRH+S 条件桥 9 条声明：外部解析输入包 AnalyticDensityInput、StrongGoldbach/ForwardInput/格点秩下界拼接；native_decide 仍 9 条；理论证明链 455 条仅标准三公理） |
 | 2026-12-17 | 494 | 46 子模块 + 根模块 | PASS（+三模块 30 条声明：OpenRegionUnbounded 开放区反例一般化 4 条、TightBudgetLink 真实秩取等+前向链接 15 条、LiuNormCondition Hypothesis S 算子范数条件具体化 7 条 + 结构/辅助；native_decide 仍 9 条；理论证明链 485 条仅标准三公理） |
+| 2026-12-17 | 514 | 48 子模块 + 根模块 | PASS（+两模块 20 条声明：ExceptionalRank 密度版秩 ≥1 6 条、ChenP2Rank P₂ 展平秩与缺口精确定位 14 条；native_decide 仍 9 条；理论证明链 505 条仅标准三公理） |
 
 ## 方法说明
 

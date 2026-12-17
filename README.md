@@ -1,7 +1,7 @@
 # goldbach-atg
 
 算术张量几何（Arithmetic Tensor Geometry, ATG）视角下的哥德巴赫猜想形式化：Lean 4 + Mathlib，
-46 个子模块（`GoldbachATG/` 下 46 个 `.lean`，加根模块 `GoldbachATG.lean` 共 47 个文件），全部定理零 `sorry`。
+48 个子模块（`GoldbachATG/` 下 48 个 `.lean`，加根模块 `GoldbachATG.lean` 共 49 个文件），全部定理零 `sorry`。
 理论证明链公理审计仅标准三公理 `[propext, Classical.choice, Quot.sound]`；另有 9 条有限数值核验声明
 使用 `native_decide`（oracle 计算检验，非理论证明链，单独归类，见「公理审计」）。
 
@@ -89,6 +89,8 @@ lake build GoldbachATG
 - `OpenRegionUnbounded.lean` — 开放区反例一般化：`openRegion_unbounded`（任意有 Goldbach 表示的 n，∃ b≥1,q≥1,Ki≠0 满足分解+非贴近+`rank(Zi)≤0<goldbachCount n`，三刚性前提全失效）、`openRegion_not_modCongr`（素行 ZMod 2 不同余）、`forwardInput_of_openRegion`（把开放区算术输入装进 ForwardInput，bridge 来自 ATG 自身），证明开放区无下界且桥必须由外部输入承担
 - `TightBudgetLink.lean` — 误差预算取等的一般化：`tight_budget_rank_equality`（任意 n 存在 Zi Ki A 满足分解+贴近且 `goldbachCount n = rank(Ziℝ)+rank(Kiℝ)` 真实秩取等）、`tight_one_le_budgetK_of_nonzero_error`（Ki≠0 ⇒ K≥1）、`TightBudgetInput` + `budget_tight_forwardInput`（紧预算结构接进前向归约主链）
 - `LiuNormCondition.lean` — Hypothesis S 算子范数条件具体化：`LiuSpectralData`（纯解析字段，非循环）、`liuEta`/`liuDelta`/`liuHypothesisS`（`∀ᶠ N, Even N → η_N≤1/4 ∧ ‖T_N‖≤δ_N/(2η(1−η))`，论文 Thm 6.1 形态）、本地算术引理 `liuEta_pos`/`liu_eta_le_quarter_iff`/`liu_norm_bound_simplify`、`liuInput`/`strongGoldbach_of_liu` 接回主链；把空 Prop 的 `spectral` 变成可核对解析命题
+- `ExceptionalRank.lean` — Montgomery–Vaughan 例外集密度零 → 密度版秩 ≥ 1：`densityZeroHyp`（偶数 Goldbach 例外密度零，作显式 Prop 假设非 axiom，比 GRH 幂 saving 更强）、`exists_large_goldbach_even`/`exists_large_rank_pos`（任意阈值上方存在秩正偶数）、`infinitely_many_goldbach_evens`、`densityZeroHyp_iff_exceptions_ratio`、`densityZeroHyp_of_strong`；诚实边界：密度一 ≠ 全部偶数
+- `ChenP2Rank.lean` — 陈氏 1+2 的 P₂ 展平秩与缺口精确定位：`isP2`（素数或两素数之积）、`chenFlatten`（素数行+P₂ 列，对照 `flattenInt` 的素数列）、`rank_chenFlatten_pos_of_isChenSum`/`rank_chenFlatten_pos_of_chen`（陈氏定理作显式 `ChenTheorem` 假设，外部库只陈述未证明）、`chenFlatten_eq_flattenInt_at_prime_column`、`semiprime_column_zero_in_flatten`、缺口定理 `chen_rank_gap_exact`（Chen 非 Goldbach 的偶数上 Chen 秩 >0 而 Goldbach 秩 =0，精确隔离「第二项须为素数」这一步）
 - `RefineBound.lean` — 无条件自然维数实例
 - `CountBound.lean` — 素计数上界与模 2 结构
 - `Residue.lean` / `Weight.lean` — 剩余类与权重
@@ -151,7 +153,7 @@ lake build GoldbachATG
 - `BoundedCheck.lean`：`goldbach_verified_upto_20002` 及由它推出的 `goldbach_up_to_20002`、`goldbach_even_up_to_20002`；
 - `BoundedCheck20000.lean`：`goldbach_verified_upto_40002` 及由它推出的 `goldbach_up_to_40002`、`goldbach_even_up_to_40002`。
 
-一键复核（构建后运行；脚本扫描根模块与全部子模块，当前覆盖 494/494 条声明）：
+一键复核（构建后运行；脚本扫描根模块与全部子模块，当前覆盖 514/514 条声明）：
 
 ```pwsh
 .\scripts\audit.ps1    # 扫描全部模块逐条 #print axioms，覆盖不足即 FAIL

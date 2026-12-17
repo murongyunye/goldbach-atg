@@ -1,0 +1,543 @@
+# 哥德巴赫猜想 × 算术张量几何（ATG）——资料梳理与形式化推进报告
+
+生成日期：2026-12-15（Asia/Shanghai）
+工作区：`C:\Users\13005\Desktop\数学-老师`
+Lean 工程：`MathAgent-Local\lean-core`（Lean 4.37.0-rc2，mathlib rev `0c200c9b54fe785fbaeea52be8f47c60245788bc`）
+形式化文件：`MathAgent-Local\lean-core\GoldbachATG.lean`（181 行，`lake env lean GoldbachATG.lean` exit=0，16.7s，无 sorry）
+
+---
+
+## 一、work 目录「算术张量几何」资料清单
+
+| 文件 | 大小 | 说明 |
+|---|---|---|
+| `C:\Users\13005\Downloads\work\算术张量几何.pdf` | 2,873,401 B | ATG 正式稿 |
+| `算术张量几何（更适合大一宝宝阅读的版本）.pdf` | 1,872,413 B | 导论读本《算术张量几何导论：从共享指标到跨赋值逼近》 |
+| `算术张量几何配套练习册.pdf` | 689,679 B | 习题 |
+| `atg-study.html` | 1,113,706 B | 网页版学习材料 |
+| 已提取文本：`C:\Users\13005\Desktop\数学-老师\atg-study-text.txt` | 766,556 B（370 行，单行最长 ~71,291 字符） | 全文检索用 |
+| 已抽取章节：`C:\Users\13005\Desktop\数学-老师\atg-ch12-15.txt` | 25,965 字符 | 第 12–15 章 |
+
+**关键事实（全文检索）**：atg 文本中「哥德巴赫 / 哥猜 / Goldbach」出现 **0 次**；「黎曼」出现 21 次。ATG 原文的直接目标包括 Schanuel 猜想、黎曼猜想、abc 猜想、Beal 猜想、Mumford–Tate、Hodge 类等，**并不包含哥德巴赫猜想**。因此「用 ATG 证哥德巴赫」是一条需要自行搭建接口的研究路线，不能直接引用 ATG 定理。
+
+### 读本核心架构（与形式化相关的部分）
+
+- 第 0 章：向量/基/线性映射、张量积、内积范数凸包、误差位数对数、数域绝对值高度、凸包半周长 `Δ = ½∫₀^π width(u)du`。
+- 第 1 章「共享指标几何」：局部限制、半周长 `Δ`、权重 `w(Y)=Σ_ν Δ(I_ν) log d_ν`、共享指标张量 `D_I(d)=Σ_j ⊗_{x∈I} e_j`、**展平秩（flattening rank）/ 割秩**。
+- 第 2 章：谱泛函与双误差，`Y=Z+G+L`，2 进分解 `b=ν₂(分子)`，格点 `G=2^q round(A/2^q)`，区间宽度、`δ_R` 界（式 2-1..2-3、2-7..2-10）。
+- 第 3 章：稳健割秩界 `R ≥ (1−ε²) r · [q−log(1+ε/√(1−ε²))]/(q+b)`，精细熵界 `θ[w−℘(Z)] ≤ αK_L+βK_G+Δh`，`θ=1−α−β>0`。
+- 第 4 章：跨赋值、向量/嵌入/乘积公式。第 6 章：黎曼猜想。第 13 章：实指数域可判定性。第 14 章：有效估计与算法（abc、有效截断沃伊塔、高度 `log c`、`Q=c/rad(abc)^{1+ε}`、乘子 `3^m`）。第 15 章：从已知结论到开放问题（霍奇类、Mumford–Tate、周期矩阵、阿贝尔簇）。
+
+**对「证哥德巴赫」的直接含义**：ATG 的强项是「带共享指标的离散结构 → 展平矩阵/割秩下界」与「跨赋值误差控制」两类工具；哥德巴赫的可证部分应当是**把 Goldbach 计数/奇偶函数写成张量对象，得到可验证的秩/下界/转移定理**，而把「最终证出猜想」作为长期目标，诚实标注目前强哥德巴赫仍是开放问题。
+
+---
+
+## 二、GitHub 上哥德巴赫相关猜想与证明进展（截至 2026-12-15 检索）
+
+来源均为仓库 README / 源码直读（raw.githubusercontent.com）。
+
+| 仓库 | 内容 | 状态 |
+|---|---|---|
+| `sthubbar/goldbach-lean`（Hubbard Lean Lab） | 形式化 Wu 2008、Heath-Brown 1985（Siegel–Walfisz、almost-all binary Goldbach、Vinogradov 三素数）、Granville 2007（RH ⇔ Goldbach 平均估计）、Romanov 1934、Mann 1942、Brun 1919、Schnirelmann 1933（≤30772 素数）、Bombieri–Vinogradov 1965、Rényi 1948（p+m，Ω(m)≤8） | 已证条件的 Lean 形式化；README 明言 **猜想仍开放，仓库不声称证明** |
+| `calr3/ternary-goldbach` | Helfgott 三元哥德巴赫完整 Lean 4 形式化，无 sorry；两条已发表数值假设 `PlattGRH`（RH 到 10⁸）、`BinaryGoldbachInput`（binary Goldbach 到 4×10¹⁸）；`ternary_goldbach_large_of_hypotheses` 对 n≥10²⁷ 不需 binary Goldbach | **三元弱猜想已证**（Helfgott 2013 / Harald Helfgott + Platt，Lean 化） |
+| `ryzfsu/goldbach-1plus1.75-theorem` | Ruiyi Zhang：`N = p + rq`，`r=1` 或素数，`r≤q^{3/4}`（称为 (1+1.75)）；13 个带符号行估计 + switched upper bound；`D_B > 1.9670889034896913…`，`c_{K2,G0}I(b) < 1.9668599491784240…`，margin > 0.000228954311267289…；依赖 Siegel–Walfisz（阈值可能非有效） | 最新 1+1.75 型成果，待评审 |
+| `imzhou/goldbach-conditional-formalization` | 刘建亚/李嘉敏 2026-11 “A Conditional Proof of the Goldbach Conjecture”，方向 1（Hardy 空间紧自伴算子谱方法）；显式假设 GRH 级解析前提；无 sorry，标准公理，`#print axioms` 洁净 | **条件证明**（依赖解析大前提，不是无条件证明） |
+| `Goldbach-Proofs/binary-goldbach-chowla` | Corrádi–Kátai 猜想二元形式化（`S_λ(N)=o(N)`、`S_μ(N)=o(N)`），依赖 vendored Dirichlet GRH `New.grh`；MIT 短 GRH 验证记录；Karalis–Cleveland K1/K3 手稿时间线 2026-12-04/05/06 | 条件/猜想性形式化 |
+| `goldbach-proofs-resources/goldbach-grh-circle-toolkit` | 纯 Mathlib Lean 4.36.0 工具库 + GRH 显式界（c∈(1074,2866)×10⁻⁹、75 分钟 GRH 内核预算）；主平台 `CGandGameEngineLearner/goldbach-proofs`；GRH 显式界入口 `New.Main`、`RhSchoenfeldPsi`→`ExplicitPsiSubTheta`/`RhThetaBound`→`MertensAbelBridge` | 工具/显式界库 |
+| `Astra-Sydney/goldbach-lean` | Lean 4.20.0，零外部依赖：Mann–Dyson、Schnirelmann 加法基、欧几里得引理、Lucas 素性、Pratt 证书；内核认证素数 10⁹+7、10¹²+39、Mersenne 2⁶¹−1、4×10¹⁸+2=211+3999999999999999791 | 计算证书/基础引理 |
+| `qubyyang/AI4Math` | Lean 4.36.0，253 证明 / 94,384 行；含 Goldbach 项目 67 条合并证明 22,745 行；0 sorry | 汇总形式化库 |
+
+### 已证 / 未证 归纳
+
+**已经证明（无条件）**：
+1. **弱哥德巴赫（三元）猜想**：每个 ≥7 的奇数是三个素数之和（Helfgott 2013；Lean 形式化见 `calr3/ternary-goldbach`）。
+2. **陈景润 1+2（1966/1973）**：每个充分大的偶数是素数 + 至多两个素数之积（`IsChenSum` / `ChenTheorem`；已在本文件定义，未形式化完整解析证明）。
+3. **Rényi 1948**：每个充分大的偶数是素数 + 一个 Ω≤8 的数。
+4. **几乎处处的 binary Goldbach**（Heath-Brown 1985 等）：除去密度 0 的偶数集合，其余都是两个素数之和。
+5. **小范围计算验证**：二元 Goldbach 对至 4×10¹⁸（Oliveira e Silva 等）成立；Lean 内核可验证任意有限范围（本文件 `goldbach_up_to_2002` 示例）。
+6. **各类显式界/等价关系**：Granville 2007 给出 RH ⇔ Goldbach 平均估计的等价；Schnirelmann 加法基、Mann 定理等。
+7. **条件结果**：在 GRH / Hardy 空间谱前提等假设下存在「条件证明」（`imzhou` 仓库 2026-11），不是无条件进展。
+8. **新近 (1+1.75) 型结果**（`ryzfsu`）：`N=p+rq`, `r≤q^{3/4}`——在陈景润 1+2 与二元 1+1 之间的一步，依赖 Siegel–Walfisz。
+
+**仍未证明（开放）**：
+1. **强哥德巴赫猜想（二元 1+1）**：每个 ≥4 的偶数是两个素数之和——至今没有任何无条件证明；上述仓库都明确标注不声称证明。
+2. 陈景润 1+1.5 型（素数+半素数→素数+素数）的最终闭合。
+3. 与黎曼猜想的关联：RH 本身仍是开放问题；mathlib 中与 RH 相关的形式化只有 Lucas–Lehmer 素性检验（`Mathlib/NumberTheory/LucasLehmer.lean`）等无关工具，没有 RH 证明。RH 只是哥德巴赫的**研究方向**（Granville 等价、谱方法、显式 GRH 工具），**不是哥德巴赫的子命题也不是已证前提**。
+
+**与 1+2 的关系**：陈景润定理是哥德巴赫最著名的部分进展（1+2），但它不蕴含 1+1；从 1+2 到 1+1 的差距是筛法中的「奇偶障碍」，没有已知的无条件跨越手段。本工程把 `ChenTheorem` 作为已证（外部）定理陈述保留，作为未来形式化的目标之一。
+
+---
+
+## 三、已建立的 Lean 形式化脚手架（`GoldbachATG.lean`）
+
+1. **定义**：`IsGoldbachSum`、`StrongGoldbach`、`IsTernaryGoldbachSum`、`TernaryGoldbach`、`IsChenSum`、`ChenTheorem`。
+2. **小实例**：`goldbach_four/six/eight/ten`（内核 `norm_num` 证明）。
+3. **计算核验**：`hasGoldbachWitness`、`goldbachCheck`、`isGoldbachSum_of_witness`、`goldbach_verified_upto_2002`（`native_decide`）、`goldbach_up_to_2002`（4..2002 全部偶数）。
+4. **ATG 展平核心**：`SharedLabel`、`diagMat`、`constRow`、`sharedLabel_constRow`、`diagMat_const_rows_linearIndependent`（`d` 个常值行线性无关 ⇒ 割秩 ≥ d，无 sorry）。
+5. **Goldbach 计数**：`goldbachCount`、`goldbachCount_pos_iff`、`goldbachCount_twenty`（=4）。
+
+### 编译教训（已解决）
+- `Matrix.row` 展开需 `Matrix.row_apply`；`simp only` 前要 `classical`。
+- 依赖 `Decidable` 实例的 `if` 表达式不能用 `if_pos/if_neg` 直接 rewrite；抽出独立谓词 `SharedLabel` + 等价引理 `sharedLabel_constRow` 后解决。
+- `import Mathlib.LinearAlgebra.LinearIndependent` 无 olean，应导入 `.Lemmas`。
+- `Finset.card_pos` 不适用于 `List` 计数，用 `List.length_pos_iff_exists_mem`。
+
+---
+
+## 四、下一步（ATG–Goldbach 接口的实际推进点）
+
+1. **把 Goldbach 表示计数写成张量**：定义素数指示向量 `P : Fin N → ℝ`，Goldbach 有序对数 = 卷积 `(P * P)(n)`；形式化「`goldbachCount n > 0` 恰是卷积系数非零」，与 ATG 的共享指标张量/展平矩阵语言对接（割秩下界框架已具备）。
+2. **奇偶性的张量刻画**：`StrongGoldbach` 只涉及偶数 `n`，形式化偶数集合上的卷积非零；把奇偶性 `b = ν₂(...)`（ATG 第 2 章 2 进分解）形式化为关于 `n` 的简单引理。
+3. **从 ATG 的错位误差/秩界中提取可证命题**：把「共享指标张量的展平秩下界」推广到素数指示向量的卷积矩阵，给出「若某个有限域上 Goldbach 卷积矩阵的秩满足下界，则存在表示」一类有限命题（小心：这只是有限范围的命题，不声称推出无限猜想）。
+4. **诚实边界**：强哥德巴赫至今开放；任何「证出」声明必须给出无 sorry、无未声明公理（`#print axioms` 仅含 `propext`/`Classical.choice`/`Quot.sound`）的 Lean 证明。当前工程是**脚手架 + 可验证片段**，不是哥德巴赫证明。
+
+---
+
+## 六、2026-12-16 新增形式化模块（Lean 4.37.0-rc2 / mathlib 0c200c9b）
+
+均在 `MathAgent-Local/lean-core/GoldbachATG/`，`lake build` 通过（6657 jobs），无 `sorry`，`#print axioms` 仅 `[propext, Classical.choice, Quot.sound]`。
+
+### 6.1 `LocalSupport.lean` —— ATG 局部限制接口（第 1 章「局部限制」形式化）
+- `mirror (n) (p : Fin (n+1)) := ⟨n - p, _⟩`，`mirror_involutive`、`eq_mirror_iff`、`mirror_fixed_iff (mirror n p = p ↔ 2*p = n)`。
+- `localPrimeRows n S := S.filter (fun p => Prime p ∧ Prime (n-p) ∧ mirror n p ∈ S)`，`mirror_mem_localPrimeRows`（局部集合在镜像下封闭）。
+- `goldbachBlock n S : Matrix {p // p ∈ S} {q // q ∈ S} ℝ := (goldbachFlatten n).submatrix Subtype.val Subtype.val`。
+- 核心定理 `rank_goldbachBlock_local (n) (S) : Matrix.rank (goldbachBlock n S) = (localPrimeRows n S).card`；
+  `rank_goldbachBlock_univ : Matrix.rank (goldbachBlock n univ) = goldbachCount n`（`S = univ` 恢复全局秩定理）。
+- 意义：对任意有限窗口 `S`，局部子矩阵的秩精确等于窗口内「两端都落在窗口」的素数对数——这是 ATG「局部限制 / 短区间秩」在 Goldbach 展平矩阵上的确切形式。
+
+### 6.2 `Unordered.lean` —— 有序计数 → 无序计数的奇偶归约
+- 集合：`goldbachUnorderedIndexSet n := (goldbachIndexSet n).filter (p ≤ n-p)`、`goldbachStrictIndexSet n := filter (p < n-p)`、`goldbachDiagIndexSet n := filter (p = n-p)`；计数 `goldbachUnorderedCount`、`goldbachDiagCount`。
+- 分解：`goldbachIndexSet_eq_strict_union_image_union_diag`（有序集 = 严格代表 ∪ 镜像 ∪ 对角线）、`strict_image_card`、`strict_disjoint_image`、`strict_image_disjoint_diag`。
+- 计数恒等式：
+  - `goldbachCount_eq_two_mul_strict_add_diag : goldbachCount n = 2 * |strict| + diag`
+  - `goldbachCount_add_diag : goldbachCount n + goldbachDiagCount n = 2 * goldbachUnorderedCount n`
+  - `goldbachDiagCount_le_one : goldbachDiagCount n ≤ 1`
+  - `goldbachCount_eq_two_mul_unordered_of_odd (hn : Odd n) : goldbachCount n = 2 * goldbachUnorderedCount n`
+- 与猜想：`goldbachUnorderedCount_pos_iff : 0 < goldbachUnorderedCount n ↔ IsGoldbachSum n`；
+  `strongGoldbach_iff_unordered_count_pos : StrongGoldbach ↔ ∀ n, 4 ≤ n → Even n → 0 < goldbachUnorderedCount n`。
+- 意义：把强哥德巴赫从「有序对计数」化到「无序表示数」，并显式分离对角线 `2p = n` 项（偶数 `n` 时唯一可能对角是 `n = 2p`，即 `n` 为两倍素数）。这是后续「无序表示数下界」与 ATG 误差项对接的接口。
+
+### 6.3 仍然开放的缺口（诚实边界）
+- 目前所有模块只给出「秩 / 计数 / 奇偶 / 卷积」的等价与恒等式，**没有**给出 `∀ n ≥ 4 偶, goldbachUnorderedCount n > 0` 的下界估计；后者正是强哥德巴赫本身。
+- ATG 的稳健割秩下界（式 3-1）与 2 进双误差界（式 2-6）要产生非平凡结论，需要输入「素数指示向量的谱/展平矩阵误差受控」——目前本地没有关于素数分布的足够强的显式下界，也没有已验证的解析数论形式化可导入（mathlib 无 Goldbach/RH 形式化）。
+- 下一步可选方向：(i) 把 `LocalSupport` 的局部秩与 `Unordered` 的计数组合出「短区间内无序表示数 > 0 的有限充分条件」；(ii) 为 `goldbachUnorderedCount` 建立模小素数（2,3,5）的筛法恒等式；(iii) 把 ATG 的 `Δ`（凸包半周长）与展平秩的关系在有限集上形式化。
+
+### 6.4 `Spectral.lean` —— 展平矩阵的行和、平方和与平方迹（2026-12-16 新增）
+- 矩阵元取值：`goldbachFlatten_apply_eq_one_iff : goldbachFlatten n p q = 1 ↔ p + q = n ∧ Prime p ∧ Prime q`；`goldbachFlatten_entry_zero_or_one`、`goldbachFlatten_sq_entry (M p q)^2 = M p q`（0/1 矩阵）。
+- 行和恒等式：`goldbachFlatten_row_sum : ∑ q, M p q = if Prime p ∧ Prime (n-p) then 1 else 0`（每行至多一个非零元，因为 `q` 被 `q = n - p` 唯一确定）；由此 `sum_goldbachFlatten_row_sum : ∑ p, (if Prime p ∧ Prime (n-p) then 1 else 0) = goldbachCount n`。
+- Frobenius 平方和：`goldbachSqSum_eq_goldbachCount : ∑ p, ∑ q, (M p q)^2 = goldbachCount n`——矩阵元平方和（Frobenius 范数平方）等于有序表示数，也等于矩阵秩（与 `rank_goldbachFlatten` 呼应）。
+- 平方矩阵：`goldbachFlatten_mul_self_diag : (M*M) p p = primeIndicator p * primeIndicator (n-p)`（对角元 0/1）；`goldbachFlatten_mul_self_offdiag : p ≠ q → (M*M) p q = 0`（`M*M` 是对角矩阵，因为 `M` 的每行/列至多一个非零元）；`goldbachFlatten_mul_self_trace : trace (M*M) = goldbachCount n`。
+- `goldbachCount_add_diag_eq_two_mul_unordered`：`有序计数 + 对角计数 = 2 × 无序计数`。
+- 对角迹：`goldbachFlatten_trace : trace (goldbachFlatten n) = goldbachDiagCount n`（对角元为 1 ⇔ `p` 为素数且 `2p = n`）；`goldbachFlatten_trace_add_mul_self_trace : trace M + trace (M*M) = 2 × goldbachUnorderedCount n`。这闭合了「迹 ↔ 对角计数 ↔ 无序计数」的链条。
+- 编译：`lake build GoldbachATG.Spectral` OK（6646 jobs）；公理审计 `goldbachFlatten_trace`、`goldbachFlatten_trace_add_mul_self_trace`、`goldbachSqSum_eq_goldbachCount`、`goldbachFlatten_mul_self_trace`、`goldbachFlatten_row_sum` 仅 `propext`、`Classical.choice`、`Quot.sound`；无 `sorry`。
+
+### 6.5 `Residue.lean` —— 模 6 剩余类结构（2026-12-16 新增，原创结构引理）
+
+自行证明的初等结构引理（不依赖外部现成定理，只用 Mathlib 素数/模运算原语）：
+
+- `prime_mod_six`：素数 `p` 满足 `p = 2 ∨ p = 3 ∨ p % 6 = 1 ∨ p % 6 = 5`。
+- `goldbachDiagCount_eq_of_even`：对偶数 `n`，`goldbachDiagCount n = if Nat.Prime (n/2) then 1 else 0`。
+- `goldbachCount_parity_eq_diag`：`goldbachCount n % 2 = goldbachDiagCount n % 2`。
+- `goldbachCount_even_of_mod6_zero`：`n` 偶数、`n % 6 = 0`、`n > 6` ⇒ `Even (goldbachCount n)`。
+- `goldbachCount_odd_iff_half_prime`：`n` 偶数且 `n % 6 ∈ {2,4}` ⇒ `Odd (goldbachCount n) ↔ Prime (n/2)`。
+- `goldbachCount_eq_sum_residue`：按模 6 余类做 fiberwise 分解：`goldbachCount n = ∑ r ∈ range 6, |{p∈Index n | p%6=r}|`。
+- `goldbachResidue_one_card_eq_five`：`n % 6 = 0` 时镜像 `p ↦ n - p` 给出余类 1 与余类 5 的等势。
+- `residue_of_mod6_zero`：`n % 6 = 0`、`n > 6`、`p` 与 `n-p` 素数且 `p ≤ n` ⇒ `p % 6 ∈ {1,5}`；由此
+  `goldbachResidue_other_empty`（余类 0,2,3,4 为空）与 `goldbachCount_eq_two_mul_residue_one`（`n ≡ 0 mod 6, n>6` 时 `goldbachCount n = 2 * |{p∈Index n | p%6=1}|`）。
+- 编译：`lake env lean GoldbachATG\Residue.lean` exit=0 无警告；`lake build GoldbachATG.Residue` OK；公理审计 8 条主定理均仅 `[propext, Classical.choice, Quot.sound]`，无 `sorry`。
+- 说明：这些是「表示的对称性/模 6 奇偶结构」的结构性成果，属于本项目自行建立的自含引理体系；它们不包含对 `goldbachUnorderedCount n > 0`（强哥德巴赫）的下界估计。
+
+### 6.6 `RobustCutRank.lean` —— ATG 稳健割秩界的 Goldbach 特例（2026-12-16 新增，原创）
+
+对应教材第三章 §1「稳健割秩界」（`thm:robust-cut-rank`）在 `goldbachFlatten n` 上的无整除（`G = 0`）核空间版本：教材的界是 `R ≥ (1−ε²) r (q − log₂(1+ε/√(1−ε²)))/(q+b)`，其 `(1−ε²)` 因子来自「核空间向量被误差矩阵压短」，本模块把这一步独立形式化并给出 `ε < 1` 的离散阈值版本。
+
+- `mirror_mem_goldbachRowSet`：素数行集合 `goldbachRowSet n` 在镜像 `p ↦ n − p` 下封闭。
+- `goldbachBlock_row_eq_indicator`：局部块 `goldbachBlock n S` 的素数行是指标向量 `1_{y = mirror n x}`。
+- `goldbachBlock_rowSet_mulVec`、`goldbachBlock_rowSet_mulVec_sq_sum`：在 `S = goldbachRowSet n` 上，`P = goldbachBlock n S` 乘以向量就是按对合 `mirrorRowEquiv n` 置换坐标，故 `‖P v‖² = ‖v‖²`（`P` 是正交置换矩阵）。
+- `goldbachCount_le_rank_of_close`：对任意实矩阵 `A : Matrix (Fin (n+1)) (Fin (n+1)) ℝ`，若平方 Frobenius 距离 `∑ p, ∑ q, (A p q − goldbachFlatten n p q)² < 1`，则 `goldbachCount n ≤ Matrix.rank A`。证明：令 `E = A|_S − P`，平方和不超过全矩阵平方和（`< 1`），由 Cauchy–Schwarz（`Finset.sum_mul_sq_le_sq_mul_sq`）得 `‖E v‖² ≤ ‖E‖_F² ‖v‖² < ‖v‖²`，故 `(P + E) v = 0 ⇒ ‖v‖² = ‖P v‖² = ‖E v‖² < ‖v‖² ⇒ v = 0`，`det B ≠ 0`，`rank B = |S| = goldbachCount n`，再由 `Matrix.rank_submatrix_le` 得 `rank B ≤ rank A`。
+- 与教材的接口：教材定理中 `q, b` 对应条目分母 `2^b` 与整除精度 `2^q` 的格点误差 `G`；本模块取 `G = 0`（无整除误差）、`ε < 1`，只保留「误差矩阵把核空间向量压短」这一核心步骤。带整除误差 `q/(q+b)` 的完整版本已由 6.7–6.10 的格点秩下界与本节 6.11 的 Goldbach 实例化完成。
+- 编译：`lake env lean GoldbachATG\RobustCutRank.lean` exit=0 无警告；`lake build GoldbachATG.RobustCutRank` OK（6646 jobs）；公理审计 `goldbachCount_le_rank_of_close`、`goldbachBlock_rowSet_mulVec_sq_sum`、`mirror_mem_goldbachRowSet`、`goldbachBlock_row_eq_indicator` 均仅 `[propext, Classical.choice, Quot.sound]`。
+- 边界：这是「秩的稳定性」引理，与强哥德巴赫的下界无直接蕴含；它把 ATG 的稳健割秩工具接到哥德巴赫展平矩阵上，供后续「格点近似 + 秩矛盾」路线调用。
+
+### 6.7 `DetLower.lean`（原 `DivisibleRank.lean` 的整除刚性内容）—— ATG 稳健割秩界的整除刚性引理（2026-12-16 新增，原创；2026-12-17 断环后迁至 `DetLower.lean`）
+
+> **2026-12-17 迁移记**：本节的 `det_add_divisible_of_rank_le` / `natAbs_det_ge_of_rank_le` 现位于自含模块 `GoldbachATG\DetLower.lean`（只 import Mathlib），`RankBound.lean` 改 import 它；`DivisibleRank.lean` 被重写为「格点相图」模块（见 §6.13）。下面 6.8–6.12 的定理与证明不变，仅 import 链改变。原因：`DivisibleRank → GridGoldbach → RobustCutRank → RankBound → DivisibleRank` 形成 import 环，`lake build` 失败。断环方案：① 新建 `DetLower.lean` 重证两定理；② `RankBound` 改 import `DetLower`；③ `flattenInt`/`flattenInt_cast`/`rank_flattenInt_le` 从 `GridGoldbach` 挪到 `Spectral` §5；④ `DivisibleRank` 改 import `Spectral` + `RobustCutRank`。新依赖链：`DetLower → RankBound → RobustCutRank → GridGoldbach`，`Spectral ← flattenInt 家族`，`DivisibleRank ← Spectral + RobustCutRank`，无环。
+
+对应教材第三章 §1 证明的第③步（子式整除下界）：`|det| ≥ 2^{q(s−R)−bR}` 的代数核心。本模块取 `b = 0`（无格点分母）、`q = N`，把「H 全部条目被 2^N 整除 ⇒ det(Z+H) 被 2^{N(s−R)} 整除」独立形式化。
+
+- `det_add_divisible_of_rank_le`：`Z, H : Matrix (Fin s) (Fin s) ℤ`，`∀ i j, (2^N : ℤ) ∣ H i j`，`Matrix.rank (Z.map (fun z => (z : ℚ))) ≤ R` ⇒ `(2^(N·(s−R)) : ℤ) ∣ (Z + H).det`。
+  证明四步：(1) `MultilinearMap.map_sum`（`detRowAlternating.toMultilinearMap`）按行分裂 `det (Z+H)` 为 `∑ r : Fin s → Fin 2, det(行选择矩阵)`；(2) 每个分裂项 = `(2^N)^j × 整数行列式`（`j = |{i | r i ≠ 0}|` 取自 H 的行数，用 `Matrix.diagonal` 左乘实现行放大，`det_mul + det_diagonal`）；(3) 若 `s−R > j`（即取自 Z 的行数 `s−j > R`），令 `F = Tᶜ`（取自 Z 的行指标集，`|F| = s−j > R`），则该分裂项的整数行列式为零：否则映射到 ℚ 后 `det ≠ 0 ⇒ 行线性无关`（`linearIndependent_rows_of_det_ne_zero`），经 `LinearIndependent.comp`（`Subtype.val` 单射）与行族转换得 `F` 上的行无关，`LinearIndependent.rank_matrix` 给 `rank = |F|`，而它是 `(Z.map cast).submatrix Subtype.val id` 的秩 ≤ `rank (Z.map cast) ≤ R`（`Matrix.rank_submatrix_le`），矛盾；(4) 剩余项都含因子 `2^{N(s−R)}`，求和即得。
+- `natAbs_det_ge_of_rank_le`：同条件下若 `det (Z + H) ≠ 0`，则 `2^(N·(s−R)) ≤ |det (Z + H)|`（`Int.natAbs_dvd_natAbs`）。这正是「下界 × 上界 ⇒ 秩下界」所需形状：后续接奇异值/Frobenius 上界 `|det| ≤ (1+ε√(r/s))^s` 后即可解出 `R` 的下界。
+- 编译：`lake env lean GoldbachATG\DivisibleRank.lean` exit=0 无警告；`lake build GoldbachATG.DivisibleRank` OK（3834 jobs，增量）；公理审计 `det_add_divisible_of_rank_le`、`natAbs_det_ge_of_rank_le` 均仅 `[propext, Classical.choice, Quot.sound]`。
+- 边界：这是 ATG 证明机器的一个通用代数引理（任意整数矩阵，未接 Goldbach）；完整稳健割秩界还需要：格点分母 `2^b` 版本（子式按行展开时同时携带 `2^{-b}` 因子）、Frobenius 误差下的奇异值上界（`|det| ≤ (1+ε√(r/s))^s`，Mathlib 无现成 Hadamard 界，需经 Gram 矩阵特征值 AM–GM 自证）、以及块分解摊误差步骤。这些列为下一步形式化目标。
+
+### 6.8 `DetUpper.lean` —— 行列式上界（AM–GM / 奇异值步骤）（2026-12-16 新增，原创）
+
+对应教材第三章 §1 证明的第④步（子式奇异值上界）的代数核心。取平方形式避开 `s/2` 次方根与奇偶问题：以 `det M ^ 2 ≤ ((∑ i ∑ j M i j²)/s)^s` 代替 `|det M| ≤ (∑ M i j²/s)^{s/2}`。
+
+关键点：Mathlib 无现成 Hadamard 行列式界、无 unweighted AM–GM，两条均自证。
+
+- `prod_le_pow_sum_div_card`：非负实数的 unweighted AM–GM，`∏ z i ≤ ((∑ z i)/s.card)^s.card`。证明：从加权 AM–GM（`Real.geom_mean_le_arith_mean_weighted`）取均匀权重 `1/s.card`（和为 1）得 `∏ z^{1/s.card} ≤ 均值`，再用 `pow_le_pow_left₀` 把两边同时升到 `s.card` 次幂；`∏ z^{1/k} ^ k = ∏ z` 由 `Finset.prod_pow` + `(x^{1/k})^k = x`（`← Real.rpow_mul` 后指数化简）完成；`s.card = 0` 时两边均为 1。
+- `det_sq_le_pow_sum_sq_div_card`：任意实方阵 `M`，`M.det ^ 2 ≤ ((∑ i, ∑ j, M i j ^ 2)/(card)) ^ card`。证明链：`Mᵀ·M` 半正定（`Matrix.posSemidef_conjTranspose_mul_self`，ℝ 下 `ᴴ = ᵀ`）⇒ 特征值非负（`posSemidef_iff_eigenvalues_nonneg`）⇒ `∏特征值 = det(Mᵀ·M) = det M²`（`det_eq_prod_eigenvalues`）⇒ `∑特征值 = trace(Mᵀ·M) = ∑ i ∑ j M i j²`（`trace_eq_sum_eigenvalues` + 对角元展开）⇒ 对特征值用 AM–GM。
+- 与 6.7 的对接计划：`natAbs_det_ge_of_rank_le`（下界 `2^{N(s−R)} ≤ |det|`）与本模块上界（`det² ≤ (F²/s)^s`，`F² = ∑∑ M i j²`）平方域内比较，解出 `R` 的显式下界；再接 `RobustCutRank` 的核空间步骤（`s ≥ (1−ε²)r`）与 `rank_goldbachFlatten`（`r = goldbachCount n`）。
+- 编译：`lake env lean GoldbachATG\DetUpper.lean` exit=0；`lake build GoldbachATG.DetUpper` OK（5686 jobs，增量）；公理审计 `prod_le_pow_sum_div_card`、`det_sq_le_pow_sum_sq_div_card` 均仅 `[propext, Classical.choice, Quot.sound]`。
+
+### 6.9 `RankBound.lean` —— 二进格点行列式下界（教科书指数 2^{q(s−R)−bR}）（2026-12-16 新增，原创）
+
+把 6.7 的整数刚性升级到实矩阵格点形式，对应教材第三章 §1 定理 2.1 的第③步完整形态（`Z ∈ 2^{-b}ℤ` 分母 + `G ∈ 2^qℤ` 整除同时出现）。
+
+- `abs_det_ge_of_grid`：设 `Zr` 条目在格点 `2^{-b}ℤ` 上（即 `Zr = Zi / 2^b`，`Zi` 整数矩阵）、`Gr = 2^q Ki` 为整除误差、`Zr + Gr` 可逆、格点部分秩 ≤ R，则 `(2:ℝ)^((q+b)·(s−R)) ≤ (2:ℝ)^(b·s) · |det(Zr+Gr)|`。
+- `abs_det_ge_pow_of_grid`：加 `R ≤ s` 与 `b·R ≤ q·(s−R)`，得 `(2:ℝ)^(q·(s−R)−b·R) ≤ |det(Zr+Gr)|` —— 教科书精确指数。恒等式链：`(q+b)(s−R) = q(s−R) + (b·s − b·R)`（`Nat.add_mul` + `Nat.mul_sub`），再拆 `2^{b·s} = 2^{b·s−b·R} · 2^{b·R}` 取公因子消去。
+- 证明骨架：① 逐项重标度 `det(Zi + 2^{q+b}·Ki)` 的 cast 等于 `(2:ℝ)^{b·s} · det(Zr+Gr)`（`RingHom.map_det` + `mapMatrix/map` rfl 桥 + `det_smul`，入口级用 `mul_div_cancel₀` 清分母）；② 可逆性经该恒等式从实矩阵传回整数矩阵（`mul_eq_zero` + `pow_ne_zero`）；③ 对整数对用 `natAbs_det_ge_of_rank_le`（6.7）得 `2^{(q+b)(s−R)} ≤ det.natAbs`；④ `natAbs → |cast|` 桥（`Int.eq_nat_or_neg` 分支 + `Int.natAbs_natCast`/`natAbs_neg`）把界移到实绝对值。
+- 教训（Lean 4.37 / 本 Mathlib rev）：`(2 ^ x : ℝ)` 细化为 `(2:ℝ)^x`（Monoid pow），与 `((2^x : ℕ) : ℝ)`（Nat.cast）是不同项，rw 模式互不匹配——全文件统一约定：入口级（hZ/hG 假设）用 cast 形式，行列式级一律 ℝ-pow 形式，桥引理 `hnum : ((2^k : ℕ) : ℝ) = (2:ℝ)^k`（`Nat.cast_pow` + `Nat.cast_ofNat`）；`push_cast` 会把 `↑(2^k)` 归一成 `2^k`，因此 hzmul/hgmul 必须写成 ℝ-pow 形态才能接上；`Int.castRingHom_apply` 不存在，plain cast ↔ RingHom 形态桥用 `simp [Int.castRingHom]`；`Matrix.smul_eq_mul` 不存在（用 `smul_eq_mul`）；`RingHom.map_det` 产出 `(f.mapMatrix M).det`，与 `M.map ⇑f` 用 `rfl` 桥接。
+- 编译：`lake env lean GoldbachATG\RankBound.lean` exit=0 无警告；`lake build GoldbachATG.RankBound` OK（3852 jobs，增量）；公理审计 `abs_det_ge_of_grid`、`abs_det_ge_pow_of_grid` 均仅 `[propext, Classical.choice, Quot.sound]`（连同 6.7/6.8 六条主定理一起审计）。
+- 剩余步骤（对接完整定理 2.1）：① 块分解摊误差（Y 展平为单位块，挑 `‖E₀‖_F² ≤ ε²r` 的合格块，核空间 `s ≥ (1−ε²)r`——Goldbach 特例已有 `RobustCutRank.goldbachCount_le_rank_of_close` 的 Cauchy–Schwarz 核零论证可复用）；② 把本模块下界与 6.8 上界在平方域内比较（`(2:ℝ)^{2(q(s−R)−bR)} ≤ (∑M²/s)^s`），解出显式秩下界；③ 与 `rank_goldbachFlatten`（`r = goldbachCount n`）对接得 Goldbach 展平的完整稳健割秩定理。
+
+### 6.10 `RankBound.rank_lower_bound_of_grid` —— 带整除误差的显式秩下界（2026-12-16 新增，原创）
+
+剩余步骤 ② 完成：把 6.8 上界与 6.9 下界经 log₂ 合并，解出格点部分秩 `R` 的显式下界——这是 ATG 稳健割秩界（教材第三章 §1 定理 2.1）的定量核心的完整形式化。
+
+- 定理 `rank_lower_bound_of_grid {b q R : ℕ} (C : ℝ) (Zi Ki : Matrix (Fin s) (Fin s) ℤ) (Zr Gr : Matrix (Fin s) (Fin s) ℝ)`：设 `Zr = Zi / 2^b`（格点）、`Gr = 2^q Ki`（整除误差）、`rank (Zi.map ℚ→ℚ) ≤ R`、`Zr + Gr` 可逆、`R ≤ s`、`b·R ≤ q·(s−R)`、Frobenius 平方和 `∑∑ (Zr+Gr)² ≤ C` 且 `0 < C`、`0 < s`，则
+  `((2·q·s : ℕ) : ℝ) ≤ ((2·(q+b) : ℕ) : ℝ) · R + s · log₂ (C / s)`，
+  即 `R ≥ s·(q − (1/2)·log₂(C/s)) / (q+b)`。当 `C/s = (1+ε)²` 时化为教材形式 `R ≥ s·(q − log₂(1+ε))/(q+b)`。
+- 证明五步：① 下界 `2^{q(s−R)−bR} ≤ |det|`（`abs_det_ge_pow_of_grid`）；② 上界 `det² ≤ (C/s)^s`（`det_sq_le_pow_sum_sq_div_card` + `pow_le_pow_left₀` + `div_le_div_iff_of_pos_right`）；③ 平方域衔接 `((2:ℝ)^k)² ≤ |det|²`（`pow_two` 展开 + `mul_le_mul` + `sq_abs`）；④ 取 log₂：`2k ≤ s·log₂(C/s)`（`Real.logb_le_logb_of_le` + `Real.logb_pow` + `Real.logb_self_eq_one`，logb API 在 `Mathlib/Analysis/SpecialFunctions/Log/Base.lean`）；⑤ ℕ 代数收尾：`k = q·s − (q+b)·R`（`Nat.mul_sub` + `Nat.add_mul` + `Nat.sub_add_eq`），`Nat.cast_sub` 移入 cast，最后 `linarith`。
+- 关键教训：定理方向是 `2·q·s ≤ 2·(q+b)·R + s·log₂(C/s)`（秩的**下**界），初稿方向写反（从 `2k ≤ sL` 正确解出 `R ≥ (qs − sL/2)/(q+b)`）；`linarith` 对 `2·(q·s)` 与 `(2·q)·s` 的结合形式差异会失配失败——先把 h5 用 `← Nat.mul_assoc` 与 `Nat.cast_mul` 化成与目标完全一致的原子（`↑(2·q·s)`、`↑(2·(q+b))·↑R`、`↑s·log`）再 `linarith`；`Nat.add_sub_cancel_left` 是 `n + m − n = m` 形态，`n + (m − n) = m` 走 `Nat.add_comm` + `Nat.sub_add_cancel (Nat.mul_le_mul_left q hRs)`；`mul_le_mul` 第四参数是 `0 ≤ b`（右因子上界），绝对值因子用 `abs_nonneg`。
+- 编译：`lake env lean GoldbachATG\RankBound.lean` exit=0 无警告；`lake build GoldbachATG.RankBound` OK（5694 jobs，增量）；公理审计 `rank_lower_bound_of_grid` 仅 `[propext, Classical.choice, Quot.sound]`。
+- 剩余步骤（对接完整定理 2.1）：① 块分解摊误差 + 核空间 `s ≥ (1−ε²)r`（复用 `RobustCutRank` 的 Cauchy–Schwarz 论证）；② 与 `rank_goldbachFlatten`（`r = goldbachCount n`）对接，把 `s`、`b`、`q`、`C` 换成 Goldbach 展平参数得 Goldbach 版稳健割秩定理。
+
+### 6.11 `RobustCutRank.goldbachCount_grid_rank_lower_bound` —— Goldbach 展平上的完整稳健割秩定理（2026-12-16 新增，原创）
+
+剩余步骤 ①② 完成：把 6.10 的通用格点秩下界实例化到 `goldbachFlatten n` 上，得到 ATG 稳健割秩界（教材第三章 §1 定理 2.1）的 Goldbach 版完整形态——核空间步骤（Cauchy–Schwarz 压短）、格点整除下界、AM–GM 上界三层在哥德巴赫展平矩阵上闭环。
+
+- 辅助引理：`sum_rowIdx_sq_le (n) (f) (hf : ∀ p q, 0 ≤ f p q)`：非负二重和限制到素数行集合 `RowIdx n = {p // p ∈ goldbachRowSet n}` 上只会减小（`Finset.sum_coe_sort` 两层 + `Finset.sum_le_sum_of_subset_of_nonneg`）；`goldbachBlock_close_det_ne_zero`：`goldbachCount_le_rank_of_close` 的行列式形式——平方 Frobenius 距离 `< 1` 蕴含 `(A.submatrix val val).det ≠ 0`（同一 Cauchy–Schwarz 核零论证 + `Matrix.exists_mulVec_eq_zero_iff`）。
+- 主定理 `goldbachCount_grid_rank_lower_bound (n) {b q R} {C}`：设 `Zi, Ki : Matrix (Fin (n+1)) (Fin (n+1)) ℤ`、`A` 实矩阵逐条满足 `A i j = (Zi i j)/2^b + 2^q·(Ki i j)`、`rank (Zi.map ℚ) ≤ R`、`A` 与 `goldbachFlatten n` 平方距离 `< 1`、`R ≤ goldbachCount n`、`b·R ≤ q·(goldbachCount n − R)`、`∑∑ A² ≤ C`、`0 < C`、`0 < goldbachCount n`，则
+  `((2·q·goldbachCount n : ℕ) : ℝ) ≤ ((2·(q+b) : ℕ) : ℝ)·R + goldbachCount n·log₂(C/goldbachCount n)`，
+  即 `R ≥ r·(q − (1/2)·log₂(C/r))/(q+b)`，`r = goldbachCount n`（`r = rank (goldbachFlatten n)` 由 `rank_goldbachFlatten`）。
+- 证明骨架：① `Fintype.card (RowIdx n) = goldbachCount n`（`Fintype.card_coe` + `goldbachRowSet_card_eq_goldbachCount`），取等势 `e : RowIdx n ≃ Fin (goldbachCount n)`（`Fintype.equivFinOfCardEq`）；② 块和恒等 `ZS + GS = A.submatrix val val`（`ZS = ZiS.map (·/2^b)`、`GS = KiS.map (2^q··)`，逐点 `simp [ZS, GS, ZiS, KiS]` + `rw [hA]` + `norm_num`）；③ 块可逆 `hdet`（`goldbachBlock_close_det_ne_zero`）；④ 格点秩转移 `hrankS ≤ R`（`Matrix.rank_submatrix_le` 两层）；⑤ 平方和 `hsubF ≤ C`（`sum_rowIdx_sq_le` + `hF`）；⑥ 经 `e.symm` 子矩阵转移到 `Fin (goldbachCount n)` 索引（`Matrix.det_submatrix_equiv_self`、`Equiv.sum_comp` 内外两层），套用 `rank_lower_bound_of_grid (s := goldbachCount n)`。
+- 关键教训：结论含 `(A.submatrix Subtype.val Subtype.val).det` 时必须在语句里显式类型标注 `(: Matrix (RowIdx n) (RowIdx n) ℝ)`，否则 `Subtype.val` 的隐式谓词成为元变量，`DecidableEq/Fintype (Subtype ?m)` 实例搜索卡死；`sum_rowIdx_sq_le` 必须作用于平方项 `fun p q => Efull p q ^ 2`（`Efull` 本身可负）；`simp` 展开嵌套 let 后会把 `↑(2^b)` 归一成 `2^b`，需补 `norm_num` 才能与 `hA` 的 cast 形态对上；`le_trans` 第一参数是等式时用 `le_of_eq`；`DetUpper.lean` 加 `module` 关键字会导致下游 `RankBound` 对其定理的裸名引用失效（unknown identifier），回退——Mathlib import 风格警告保留无害。
+- 编译：`lake env lean GoldbachATG\RobustCutRank.lean` exit=0 无警告；`lake build GoldbachATG.RobustCutRank` OK（6976 jobs）；公理审计 `sum_rowIdx_sq_le`、`goldbachBlock_close_det_ne_zero`、`goldbachCount_grid_rank_lower_bound` 均仅 `[propext, Classical.choice, Quot.sound]`。
+- 边界：本定理给出「格点 + 整除 + 误差」三要素齐备时的必要秩下界，是必要条件工具而非哥德巴赫下界；把真实素数和矩阵（或其近似）放进该框架（找满足格点分解与误差控制的 `Zi, Ki, A`）仍是开放目标。教材完整定理 2.1 的多块摊误差版本（Y 展平为若干单位块取合格块）在 Goldbach 特例中退化为单块，无需摊平均——这是本实例化恰好闭环的原因。
+
+### 6.12 `GridGoldbach` —— 无 log 干净推论、刚性等式与一致性实例（2026-12-16 新增，原创）
+
+把 6.11 主定理在「能量不超过展平自身」`∑∑ A² ≤ r`（`r = goldbachCount n`，恰为展平自身的能量 `∑∑ flatten²`，由 `goldbachSqSum_eq_goldbachCount`）情形下化简：`log₂(C/r) = 0` 项消失，得到 ℕ 级干净结论与刚性等式——这是用户路线 1（把真实矩阵放进框架）的第一步形式化基础。
+
+- `goldbachCount_grid_rank_ge (n) {b q R} (Zi Ki A) (hA : ∀ i j, A i j = (Zi i j)/2^b + 2^q·(Ki i j)) (hrank : rank (Zi.map ℚ) ≤ R) (hclose) (hRs : R ≤ goldbachCount n) (hexpo : b·R ≤ q·(goldbachCount n − R)) (hF : ∑∑ A² ≤ (goldbachCount n : ℝ)) (hs : 0 < goldbachCount n) : q·goldbachCount n ≤ (q+b)·R`。证明：主定理取 `C = ↑r` 后 `rw [div_self, Real.logb_one, mul_zero, add_zero]` 消去 log 项，`rw [← Nat.cast_mul, Nat.mul_assoc, Nat.mul_assoc]` 把内外 cast 乘积整理成 `↑(2·q·r) ≤ ↑(2·((q+b)·R))`，`Nat.cast_le.mp` + `Nat.le_of_mul_le_mul_left` 收尾。
+- `goldbachCount_grid_rank_eq`（**刚性等式**）：同假设下 `(q+b)·R = q·goldbachCount n`。上界由 `hexpo` 经 `Nat.add_mul` + `Nat.add_le_add_left` + `Nat.mul_sub` + `Nat.sub_add_cancel`，下界由前一定理，`Nat.le_antisymm` 夹出。含义：在能量不超过展平自身的约束下，格点秩被粒度参数 `(q, b)` 与 `r` 完全决定——这正对应教材「无 log 情形的最小可行秩」现象。
+- 一致性实例：`flattenInt (n)`（展平矩阵的 0/1 整数版，`noncomputable` 因依赖 `Real.decidableEq`）、`flattenInt_cast`（实数化即展平）、`rank_flattenInt_le`（ℚ 化秩 ≤ `goldbachCount n`，prime-row support 论证换域重跑；`funext` 后用 `show` 直接给出逐点 if 目标绕开 `.row/.map` 包装，`simp only` 对包装形式 no progress）、`goldbachFlatten_grid_consistency (n) {q} (hs)`：展平矩阵自身（`b = 0`、`Ki = 0`、`R = r`）满足全部假设，刚性等式退化 `(q + 0)·r = q·r`——框架非空自洽。
+- 编译：`lake env lean GoldbachATG\GridGoldbach.lean` exit=0 无警告；`lake build GoldbachATG.GridGoldbach` OK（6982 jobs）；公理审计 `goldbachCount_grid_rank_ge`、`goldbachCount_grid_rank_eq`、`flattenInt_cast`、`rank_flattenInt_le`、`goldbachFlatten_grid_consistency` 均仅 `[propext, Classical.choice, Quot.sound]`。
+- 教训：`goldbachRowSet_card_eq_goldbachCount` 是 `card = count` 方向，目标是 `count` 时须 `rw [← …]` 先转成 `card` 才能对上 `rank_le_card_of_support_subset` 的结论形态；`rw [goldbachSqSum_eq_goldbachCount]` 后目标 `↑r ≤ ↑r` 被 rw 的自动 `rfl` 闭合，再写 `exact` 会报 "No goals"。
+- 边界与下一步：刚性等式仍是「假设齐备时」的必要条件刻画；要产生实质内容需构造非平凡实例——找满足 `A = Zi/2^b + 2^q·Ki` 且贴近展平的显式 `Zi, Ki, A`（如截断/量化素数和矩阵），并验证 `hexpo` 可满足性。路线 2（goldbach.tech 已解决内容转 ATG 方向）的接入点：`Implications.lean` 的 `strongGoldbach_implies_chen/ternary` 接口与 `Zws*` 系列已验证模块可作外部前提引用，ATG 侧结论仍须本框架原创证明。
+
+### 6.13 `DivisibleRank.lean`（重写为「格点相图」）—— 精确展平矩阵的秩刚性分类（2026-12-17 新增，原创）
+
+把格点框架（6.11/6.12）的相图点 `A = goldbachFlatten n`（精确展平，无误差）完整分类：此时「秩下界 + 整除刚性」升级为**等式刚性**，格点秩被粒度参数完全钉死。
+
+- 镜像置换块（§1）：`PIdx n := {p : Fin (n+1) // p ∈ goldbachRowSet n}`（`RobustCutRank.RowIdx` 的公开别名）；`permBlockInt (n) : Matrix (PIdx n) (PIdx n) ℤ`（`p` 行唯一 1 落在列 `n − p`，即 `goldbachFlatten n` 限制在素数行集合上的 ℤ 置换块）。`permBlockInt_mul_self : permBlockInt n * permBlockInt n = 1`；`permBlockInt_det_sq : (permBlockInt n).det ^ 2 = 1`；`permBlockInt_det_eq : det = 1 ∨ det = −1`；`isUnit_permBlockInt_det`；`permBlockInt_det_ne_zero`。**扰动刚性** `permBlockInt_perturb_det_ne_zero (n) {q} (hq : 0 < q) (Ki : Matrix (PIdx n) (PIdx n) ℤ) : (permBlockInt n − (2^q : ℕ) • Ki).det ≠ 0`——证明：`Int.castRingHom (ZMod (2^q))` 把 `det` 送到 `ZMod`，`RingHom.map_det` 得 `det M ≡ det(permBlockInt) = ±1`（mod `2^q`），而 `2^q • Ki` 在 `ZMod (2^q)` 中为零，故 `det M ≡ ±1 ≠ 0`（`ZMod.one_eq_zero_iff` + `Nat.one_lt_pow`）。
+- 秩恰等（§2）：`flattenInt_submatrix_eq_perm : (flattenInt n).submatrix Subtype.val Subtype.val = permBlockInt n`；`rank_flattenInt_eq (n) : Matrix.rank ((flattenInt n).map (fun z => (z : ℚ))) = goldbachCount n`。上界 = `Spectral.rank_flattenInt_le`；下界 = 子块 `permBlockInt` 的 ℚ 化 det = ±1 ≠ 0 ⇒ `rank = Fintype.card (PIdx n)`（`Matrix.rank_of_det_ne_zero`、`Fintype.card_coe`、`goldbachRowSet_card_eq_goldbachCount`），再由 `Matrix.rank_submatrix_le` 得 `card ≤ rank flattenInt`。
+- 相图四定理（§4）：
+  * `goldbachFlatten_grid_phase_eq (n) {q R} (hq : 0 < q) (Zi Ki) (hA : goldbachFlatten n = Zi/2^0 + 2^q·Ki) (hrank : rank (Zi.map ℚ) ≤ R) (hRs : R ≤ goldbachCount n) : R = goldbachCount n`——`b = 0, q ≥ 1` 时任何实例都被钉死在 `R = r`。
+  * `goldbachFlatten_grid_phase_no_high_b (n) {b q R} (hq : 0 < q) (hb : b ≠ 0) … (hexpo : b·R ≤ q·(goldbachCount n − R)) (hs : 0 < goldbachCount n) : False`——`b ≥ 1, q ≥ 1` 假设组无实例（`R = r` 后 `hexpo` 强迫 `b·r = 0`，与 `b ≠ 0, r > 0` 矛盾）。
+  * `goldbachFlatten_grid_phase_zero (n) (_hs : 0 < goldbachCount n) : ∃ Zi Ki, (∀ i j, goldbachFlatten n i j = Zi i j/2^1 + 2^0·Ki i j) ∧ rank (Zi.map ℚ) ≤ 0 ∧ (0+1)·0 = 0·goldbachCount n`——`q = 0` 平凡实例存在：`Zi = 0, Ki = flattenInt, b = 1, R = 0`。
+  * `goldbachFlatten_grid_phase_nontrivial (n) {q} (hq : 0 < q) (hs : 0 < goldbachCount n) : ∃ Zi Ki, (∀ i j, goldbachFlatten n i j = Zi i j/2^0 + 2^q·Ki i j) ∧ rank (Zi.map ℚ) ≤ goldbachCount n ∧ Zi ≠ 0 ∧ Ki ≠ 0`——`b = 0` 非平凡实例：`Zi = (1 − 2^q)·flattenInt, Ki = flattenInt`（`1 < 2^q` ⇒ `1 − 2^q ≠ 0`，`smul_ne_zero`；`rank_intCast_smul_flattenInt_le`：非零标量倍的非零行仍落在素数行集合）。
+- 关键证明细节（§3 私有引理）：`grid_hA_ZiS_eq`：从 `hA`（ℝ 层）推出 ℤ 层块等式 `ZiS = 2^b • (permBlockInt − 2^q • KiS)`——ℝ 层 `field_simp; ring`，ℤ 层 `refine Int.cast_injective (α := ℝ) ?_; rw [hz i j]; push_cast; ring`（`Int.cast_injective (α := ℤ)` 是恒等，会抹掉 cast，必须标 `α := ℝ`）；`grid_hA_det_ne_zero`：`det ZiS = 2^(b·card) · det(permBlockInt − 2^q·KiS) ≠ 0`（`Matrix.det_smul`、`pow_ne_zero`、`mul_ne_zero`、`Int.cast_ne_zero`）；`grid_hA_rank_eq`：`rank (ZiS.map ℚ) = card`（`permBlockInt` 块可逆 ⇒ `rank ≥ card`，配合 `hRs` 夹出 `R = r`）。
+- 编译/审计：`lake env lean GoldbachATG\DivisibleRank.lean` exit=0 无警告；全链 `lake build`（DetLower, Spectral, DivisibleRank, GridGoldbach, RobustCutRank, RankBound, DetUpper, DetLower…）**Build completed successfully (6996 jobs)**；15 条主定理（DetLower 2 + RankBound 3 + RobustCutRank 1 + GridGoldbach 4 + DivisibleRank 5 条相图/秩）公理审计全部仅 `[propext, Classical.choice, Quot.sound]`；探针 `_probe_*.lean`、`_audit_detlower.lean`、`_bak_DivisibleRank_grid.lean` 已删。
+- 教训：`Subtype.ext` 桥接须区分 ℕ 层与 Fin 层（`Fin.ext h`）；`Int.castRingHom (ZMod m)` 应用与 `(z : ZMod m)` 不 defeq，`ZMod.intCast_zmod_eq_zero_iff_dvd` 匹配 `Int.cast` 头而 `Int.cast_ofNat` 不匹配 `↑↑(2^q)`；独立 `.submatrix … .det/.rank/.map` 语句必须显式标注 `(Subtype.val : PIdx n → Fin (n+1))` 否则 `Fintype (Subtype ?m)` 卡死；`zsmul_eq_mul` 对 Matrix 的 `SMul.smul` 头 no progress，直接 `ring`；`Nat.sub_sub_assoc` 不在本 rev，改用 `Nat.add_mul + Nat.sub_add_eq` 组合；`Matrix.rank_of_det_ne_zero` 存在；`Fintype.card_coe` 而非 `Finset.card_coe`。
+- 边界与下一步：相图说明「精确展平」这一相点只有 `b = 0`（或平凡 `q = 0`）可行——即真实素数矩阵要进入格点框架，必须允许非零误差 `A ≠ goldbachFlatten n` 并取 `b ≥ 1`（此时 `hexpo` 不再矛盾，因为 `R < r`）。下一步：把真实 Goldbach 展平矩阵的 dyadic 量化/截断版本放入框架（构造 `A` 与 `Zi, Ki` 使 `∑∑(A − flatten)² < 1`、`b·R ≤ q·(r − R)` 可满足），这是路线 1 的实质内容；路线 2（goldbach.tech 已解决内容转 ATG）的接入点已在 6.12 末尾记录（`Implications.lean` 的 Chen/ternary 接口、`Zws*` 外部前提）。
+
+### 6.14 `ErrorTradeoff.lean` —— 误差预算定理：核空间步骤与秩次可加性合流（2026-12-17 新增，原创）
+
+把格点分解 `A = Zi/2^b + 2^q·Ki` 与核空间步骤（6.6 的 `goldbachCount_le_rank_of_close`：`∑∑(A − flatten)² < 1 ⇒ goldbachCount n ≤ rank A`）合流，得到格点框架的**误差预算不等式**——这是把真实矩阵放进框架（路线 1）时的必要约束。
+
+- 基础引理：`rank_smul_le (c) (M) : (c • M).rank ≤ M.rank`（任意标量，无需 `c ≠ 0`：`c • M = diag(λ_.c) * M` 经 `funext + simp [Matrix.mul_apply, Matrix.diagonal_apply, smul_eq_mul]`，再 `Matrix.rank_mul_le_right`）；`rank_add_le' (M N) : (M + N).rank ≤ M.rank + N.rank`（行空间路线：`(M+N).row i = M.row i + N.row i` 定义等（`Matrix.row A = A`），`Submodule.add_mem_sup` + `Submodule.span_le` 把行空间压进两行空间之 sup，再 `Submodule.finrank_add_le_finrank_add_finrank`；`Matrix.finrank_span_range_row` 在三个秩间桥接，注意其方向是 `finrank = rank`）。Mathlib 本 rev 无 `Matrix.rank_add_le` / `Matrix.rank_smul` / `Matrix.rank_map`，均需自证。
+- 主定理 `goldbachCount_error_tradeoff (n) {b q R K} (Zi Ki) (A) (hA : ∀ i j, A i j = (Zi i j)/↑(2^b) + ↑(2^q)·(Ki i j)) (hrankZ : rank (Zi.map ℝ) ≤ R) (hrankK : rank (Ki.map ℝ) ≤ K) (hclose) : goldbachCount n ≤ R + K`。证明链（calc）：核空间步骤 → `A = (1/↑2^b) • ZiR + ↑2^q • KiR`（`funext + rw [hA i j] + ring`）→ `rank_add_le'` → 两个 `rank_smul_le` → `Nat.add_le_add hrankZ hrankK`。含义：**展平的秩 `r` 必须由格点部分与误差部分共同承担**，任何一方单独承载都会撞上该下界。
+- 推论 `goldbachCount_rank_ge_of_pure_grid (n) {b q R} (Zi) (A) (hA : A i j = (Zi i j)/↑(2^b) + ↑(2^q)·0) (hrankZ) (hclose) : goldbachCount n ≤ R`——`Ki = 0`（纯格点、无乘性误差）时贴近展平迫使格点秩 `R ≥ r`：格点近似必须独自保留展平的全部秩。这是 `DivisibleRank` 精确展平相图刚性（§6.13）在允许格点分母 `2^b` 后的推广：**近似（格点化）本身不产生降低秩的自由度**，降秩只能来自乘性误差 `Ki`（其秩预算 `K` 被同一不等式约束）。
+- 与 6.11 主定理的关系：6.11 的 `goldbachCount_grid_rank_lower_bound` 给出 `2qr ≤ 2(q+b)R + r·log₂(C/r)`（秩下界的解析形态）；本节给出 `r ≤ R + K`（秩预算的组合形态）。二者从两个方向夹住格点实例的可行域：`Ki = 0` 时 `K = 0`，两式同时要求 `R ≥ r`。
+- 编译/审计：`lake env lean GoldbachATG\ErrorTradeoff.lean` exit=0 无警告；`lake build GoldbachATG.ErrorTradeoff` OK（6978 jobs）；公理审计 `rank_smul_le`、`rank_add_le'`、`goldbachCount_error_tradeoff`、`goldbachCount_rank_ge_of_pure_grid` 均仅 `[propext, Classical.choice, Quot.sound]`。探针 `_probe_et.lean`、`_audit_et.lean` 已删。
+- 教训：`Matrix.row A = A` 是定义等（Pi 层），`(M+N).row i = M.row i + N.row i` 走 `show` 即可；`Submodule.mem_sup` 的匿名构造在 `Set.range` 上易 elaboration 卡死，用 `Submodule.add_mem_sup h1 h2` 更稳；泛型 `s : Type*` 下子模块类型标注须写 `s → ℝ` 而非 `Fin s → ℝ`；`Matrix.rank_zero` 是 `rank 0 = 0` 方向。
+- 下一步：构造 `b ≥ 1`、`Ki ≠ 0` 且 `R + K < r` 不可能、但 `R < r` 可行的显式实例（把 `Ki = flattenInt`、`Zi = −2^b(2^q−1)·flattenInt + D`（`D` 为单点扰动）的秩控制形式化——需证 `det(c·P + E') ≠ 0`（核空间论证：`P v + E' v = 0 ⇒ v = 0` 的两分支讨论），从而 `R = r` 时相图无 `b ≥ 1` 解（已被 6.13 `phase_no_high_b` 覆盖）、`R < r` 需要秩的精细估计或更弱的上界 `rank Zi ≤ r` 与 `hexpo` 的可满足性分析。
+
+---
+
+### 6.15 `GridInstance.lean` —— 单点扰动实例机制：相图刚性点的第一个非平凡实例族（2026-12-17 新增，原创）
+
+落实 6.14 的「下一步」：证明精确展平相图点 `R = r` 并非孤立——**单点扰动不改变展平的秩**。这是格点相图（§6.13）之后第一族显式非平凡实例：`A = c·flattenInt n + singleEntry p mp`（`mp = mirrorP n p` 为 `p` 的镜像槽位），其 ℚ 化秩**恰为** `goldbachCount n`。
+
+- 基础对象：`singleEntry p q`（泛 `m`/`R` 的单点 0/1 矩阵）与 `singleEntry_mulVec_apply : (singleEntry p q *ᵥ v) x = if x = p then v q else 0`（`mulVec_apply_eq_sum` 是 rfl，`show` 展开 + `Finset.sum_eq_single_of_mem` 两分支）；`mirrorP n p := ⟨mirror n ↑p, mirror_mem_goldbachRowSet p.property⟩`（`mirrorP_val` 是 rfl、`mirrorP_involutive`）；`permBlockR n R`：置换块的泛域版本（`permBlockInt n = permBlockR n ℤ`），关键逐点公式 `permBlockR_mulVec : (permBlockR n R *ᵥ v) x = v (mirrorP n x)`——**mulVec 恰是「取镜像槽位的值」**。
+- **核空间刚性** `permBlockR_add_smul_single_mulVec_eq_zero (n) (hc₁ : c₁ ≠ 0) (hc12 : c₁ + c₂ ≠ 0) (p q) (v) (hv : (c₁ • permBlockR n R + c₂ • singleEntry p q) *ᵥ v = 0) : v = 0`。证明：`Matrix.add_mulVec + Matrix.smul_mulVec`（现成引理，无需自证 smul·mulVec 交换）拆出逐点等式 `c₁·v(mirrorP x) + c₂·(if x = p then v q else 0) = 0`；先证 `v q = 0`（`q = mirrorP n p` 时经 `← add_mul` 得 `(c₁+c₂)·v q = 0`；否则取 `x = mirrorP n q`，`if_neg` 消掉单点项得 `c₁·v q = 0`）；再对任意 `y` 取 `x = mirrorP n y`（`mirrorP_involutive n y` 把 `mirrorP(mirrorP y)` 化回 `y`）逼出 `v y = 0`。两分支恰是 6.14 预言的「两分支讨论」。
+- 行列式形式 `permBlockR_add_smul_single_det_ne_zero`：经 `Matrix.exists_mulVec_eq_zero_iff`（逆用：det = 0 ⇒ 存在非零核向量）。
+- **主定理** `rank_singlePerturb_eq (n) (p : PIdx n) {c : ℤ} (hc : c ≠ 0) (hc1 : c + 1 ≠ 0) : rank (ℚ化 (c • flattenInt n + singleEntry ↑p ↑(mirrorP n p))) = goldbachCount n`。上界：素数行支撑论证（同 `rank_flattenInt_le` 模式，`hMentry` 逐点展开后单点项在非 `p` 行消失）；下界：子块恒等式 `(M.map ℚ).submatrix val val = (c:ℚ) • permBlockR n ℚ + (1:ℚ) • singleEntry p (mirrorP n p)`（逐点经 `hMentry`/`hperm`（`flattenInt_submatrix_eq_perm` 的逐点化）与 `hq/hp` 四分支，每支 `simp [hq, hpP/hpN, hjmP/hjmN, push_cast]`），子块行列式非零（核空间刚性，`c₁ = ↑c`、`c₂ = 1`）⇒ 子块秩 = `goldbachCount n`（`Matrix.rank_of_det_ne_zero + Fintype.card_coe`）⇒ 主矩阵秩 ≥ r；`le_antisymm` 收尾。
+- 含义：相图 §6.13 的刚性相位 `R = r` 在 `b = 0` 侧含一个显式扰动族（`c` 任意非零非 −1 整数）；同时 `phase_no_high_b`（`b ≥ 1, q ≥ 1` 无实例）仍成立——单点扰动是「贴着 `b = 0` 相边」的实例。与 6.14 误差预算合看：扰动后 `Zi = c·flattenInt + E` 的秩仍 = r，任何 `R < r` 的格点近似必须付出 `K ≥ r − R` 的乘性误差秩预算。
+- 编译/审计：`lake env lean GoldbachATG\GridInstance.lean` exit=0 零错误零警告；`lake build GoldbachATG.GridInstance` OK（6984 jobs）；公理审计 `singleEntry_mulVec_apply`、`permBlockR_mulVec`、`permBlockR_add_smul_single_mulVec_eq_zero`、`permBlockR_add_smul_single_det_ne_zero`、`rank_singlePerturb_eq` 均仅 `[propext, Classical.choice, Quot.sound]`。探针已清空（`_audit_gridinstance.lean`、`_probe_probability_tmp.lean` 已删）。
+- 教训：`Matrix.mulVec` 要求 `[NonUnitalNonAssocSemiring α] + [Fintype n]`（在 Mul.lean 的 NonUnitalNonAssocSemiring section 内），自证 mulVec 引理时 `[Semiring R]` 足够；`mulVec_apply_eq_sum : (M *ᵥ v) i = ∑ j, M i j * v j` 是 rfl，`show` 直接展开；`Matrix.smul_mulVec (b) (M) (v) : (b • M) *ᵥ v = b • M *ᵥ v`（`[IsScalarTower R α α]`）现成可用；函数级 `c₁ • f` 的消 smul 必须先 `Pi.smul_apply` 再 `smul_eq_mul`（`smul_eq_mul` 对函数型 smul 不点火）；`Pi.zero_apply` 消 `(0 : m → R) x`；`if_pos/if_neg` 已弃用，替换名 `ite_eq_left h` / `ite_eq_right h`；`PIdx` 层等式必须 `Subtype.ext (Fin.ext ℕ层等式)`（`Subtype.ext` 只收 Fin 层 val 等式）；`simp [push_cast]` 可把 `↑(c*1+1)` 化 `↑c+1`；`refine f (R := ℚ) (c₂ := (1:ℚ)) n …` 显式给隐参可绕过结论统一顺序问题；simp 报 unused arg 是删参信号（branch 1 的 `hq` 由 `hjmP+hpP` 的 omega 链隐式覆盖）。
+- 下一步：①把单点扰动推广到 `t` 点扰动（`t` 个镜像槽位对的同时扰动，核空间刚性推广为 `c₁·v(mirrorP x) + Σ cᵢ·v qᵢ` 的张量版，秩下界经 `rank ≤ (n+1) − t + …` 或分块 Schur 补）；②`R < r` 的相图区域：构造 `Ki ≠ 0` 实例并验证 `R + K = r` 的误差预算紧性；③定量核空间步 `rank B ≥ (1−ε²)·r`（Feng §4.3）。
+
+---
+
+### 6.16 `DiagPerturb.lean` —— 对角扰动实例机制：单点扰动的完整泛化（2026-12-17 新增，原创）
+
+落实 §6.15 下一步①：把单点扰动推广到**对角形式**——所有镜像槽位同时独立扰动，扰动点个数就是 `d` 的非零项个数，不再受「单点」限制。核心是把核空间刚性从 `(c₁, c₂)` 判据升级为**镜像对乘积判据**。
+
+- **核空间刚性（对角版）** `permBlockR_add_diag_mulVec_eq_zero (n) {R} [Field R] (d : PIdx n → R) (hprod : ∀ x, d x * d (mirrorP n x) ≠ 1) (v) (hv : (permBlockR n R + Matrix.diagonal d) *ᵥ v = 0) : v = 0`。证明机制（§6.15 的「两分支讨论」的完整泛化）：`hv x` 给出 `v (mirrorP x) + d x * v x = 0`；在 `mirrorP x` 处（经 `mirrorP_involutive`）得 `v x + d (mirrorP x) * v (mirrorP x) = 0`；代入消去 `v x` 得 `(1 − d x·d (mirrorP x)) · v (mirrorP x) = 0`；由 `mul_eq_zero` 两分支：左因子为零即 `d x·d (mirrorP x) = 1` 与判据矛盾，右因子为零给出 `v (mirrorP x) = 0`，回代得 `v x = 0`。两步代数变换均用 `linear_combination`（negation/subtraction 的环归一化自动完成，绕开了 `eq_neg_of_add_eq_zero` 等引理定位问题）。关键 API：`Matrix.mulVec_diagonal (v w) (x) : (diagonal v *ᵥ w) x = v x * w x`（Mul.lean:790，对角矩阵 mulVec 的现成逐点公式，无需自证）。
+- 行列式形式 `permBlockR_add_diag_det_ne_zero`：经 `Matrix.exists_mulVec_eq_zero_iff`（核空间刚性 ⇒ det ≠ 0）。
+- **主定理** `rank_diagPerturb_eq (n) (d : Fin (n+1) → ℤ) (hprod : ∀ x : PIdx n, (d ↑x : ℚ) * (d ↑(mirrorP n x) : ℚ) ≠ 1) (hsupp : ∀ i, d i ≠ 0 → i ∈ goldbachRowSet n) : rank (ℚ化 (flattenInt n + Matrix.diagonal d)) = goldbachCount n`。上界：素数行支撑论证（行 `i` 在素数行集合外时 `flattenInt n i j = 0`（`goldbachFlatten_entry_zero_or_one` 链）且 `d i = 0`（`hsupp` + `hnot`））；下界：子块恒等式 `(M.map ℚ).submatrix val val = permBlockR n ℚ + diagonal (fun x => (d ↑x : ℚ))`（逐点：`hfe : ↑(flattenInt ↑i ↑j) = permBlockR n ℚ i j` 由 `flattenInt_submatrix_eq_perm` + cast 分支 + `norm_num`；对角项分 Fin 层条件与 ℕ 层条件两套 ite，经 `Subtype.ext (Fin.ext hij)` 与 `congrArg Fin.val` 双向桥接）+ 子块行列式非零（§1 刚性）⇒ 子块秩 = `goldbachCount n`。
+- 含义：**相图刚性相位 `R = r` 不是孤点，而是一个任意有限维的实例族**——对角扰动可以同时放在任意多个镜像槽位上，只要没有一对镜像槽位乘积恰好为 1。判据 `d x·d (mirrorP x) ≠ 1` 是开稠密条件（ℚ 上多项式非零），因此「几乎所有」对角扰动都保持展平的秩。与 §6.14 误差预算合看：对角扰动后格点秩仍 = r，`R < r` 的近似仍需付出乘性误差秩预算 `K ≥ r − R`。
+- 编译/审计：`lake env lean GoldbachATG\DiagPerturb.lean` exit=0 零错误零警告（第 3 轮通过）；`lake build GoldbachATG.DiagPerturb` OK（6986 jobs）；公理审计 `permBlockR_add_diag_mulVec_eq_zero`、`permBlockR_add_diag_det_ne_zero`、`rank_diagPerturb_eq` 均仅 `[propext, Classical.choice, Quot.sound]`。探针 `_audit_diag.lean` 已删。
+- 教训：`Matrix.diagonal_apply` 的 ite 条件随上下文出现两套层级（子块上 PIdx 层 `i = j`、`hMentry` 展开后 Fin 层 `↑i = ↑j`）——by_cases 必须分别按正确层级做，ℕ 层判据桥接用 `Subtype.ext (Fin.ext hij)`（ℕ→Fin）与 `congrArg Fin.val`（Fin→ℕ）；`sub_eq_zero.mp h`（`1 − a = 0 → 1 = a`）方向与 `absurd` 首参匹配时注意 `.symm`；`ext i j` 后 goal 里 `M` 是 obtain 的局部变量，simp only 列表必须含 `hMentry` 才能展开；`ite_eq_left/ite_eq_right` 是 `if_pos/if_neg` 的非弃用替换名。
+- 下一步：①**结构化扰动**：`d` 不限于对角——任意形如 `E = U · diagonal · U⁻¹`（镜像对称基下对角）的扰动，秩不变性经相似变换保持；②**R < r 相图区域**：构造 `Ki ≠ 0` 的显式实例并验证 `R + K = r` 误差预算紧性（§6.15 下一步②未变）；③**定量核空间步** `rank B ≥ (1−ε²)·r`（Feng §4.3）。
+
+---
+
+### 6.17 `ModRigidity.lean` —— 模 2^q 同余刚性：迄今最强的展平刚性（2026-12-17 新增，原创）
+
+落实 §6.15/6.16 路线：把扰动刚性从「精确展平 + 加性扰动」升级为**纯同余刚性**——任何与展平在素数行子块上模 `2^q` 同余的整数矩阵，ℚ 秩必 ≥ `goldbachCount n`，**完全不需要贴近性或小扰动假设**。
+
+- **行列式形式** `flattenInt_mod_congr_det_ne_zero (n) {q} (hq : 0 < q) (L) (hcong : ∀ i j : PIdx n, (L ↑i ↑j : ZMod (2^q)) = (flattenInt n ↑i ↑j : ZMod (2^q)))`：同余给出 `L_sub = permBlockInt n + 2^q·K`（经 `ZMod.intCast_zmod_eq_zero_iff_dvd` + `exists_eq_mul_right_of_dvd` choose 出 `K`）；取 `ZMod (2^q)` 后扰动项消失，行列式同余于 `±1`；`q ≥ 1` 时 `2^q ≥ 2` 故 `±1 ≠ 0`（`ZMod.one_eq_zero_iff` + `Nat.one_lt_pow` + omega）。
+- **秩形式** `rank_flattenInt_mod_congr_ge`：`rank_of_det_ne_zero` 给子块秩 = `goldbachCount n`（`Fintype.card_coe` + `goldbachRowSet_card_eq_goldbachCount`），再 `rank_submatrix_le` 下界。
+- **格点推论** `goldbachCount_le_grid_rank_of_modCongr (n) {b q R} (hq) (L Zi Ki) (hA 格点分解) (hcong) (hrank : rank Ziℚ ≤ R) : goldbachCount n ≤ R`：`M2 = L − 2^q·Ki` 满足 ①ℚ 层 `M2 = Zi/2^b`（push_cast + linarith，`hMscale` 经 `field_simp`）、②仍与展平模 `2^q` 同余（`2^q·Ki ≡ 0`）、③`rank M2 ≤ rank Zi ≤ R`（`rank_smul_le`）；合流 `r ≤ rank M2 ≤ R`。
+- **含义**：相图刚性从「精确展平 + 贴近性」推广到「仅模同余」——**与展平模 `2^q` 同余的矩阵不存在低秩格点分解**。`DivisibleRank` 的 `b ≥ 1, q ≥ 1` 无实例结果由此获得一个无贴近性版本：任何声称 `R < r` 的格点分解都会违反同余刚性。素数子块行列式 ≡ ±1 (mod 2^q) 是本质机制：同余保持子块可逆性，而可逆子块钉死全秩下界。
+- 编译/审计：6 轮迭代后 `lake env lean` exit=0 零错误零警告；`lake build GoldbachATG.ModRigidity` OK（6988 jobs）；公理审计 3 条均仅 `[propext, Classical.choice, Quot.sound]`。
+- 教训：①`rw [ZMod.intCast_zmod_eq_zero_iff_dvd]` 常在 rewrite 后由 rfl **自动闭合** `((2^q:ℕ):ℤ) ∣ 自身` 型目标——勿再加 `exact dvd_refl _`（"No goals"）；②`exists_eq_mul_right_of_dvd` 是 divisor 在前形式 `b = a * c`；③`Matrix.rank_submatrix_le _` 的 `_` 直接配 `(M.map f)` 目标会触发 whnf 发散超时（map 与 submatrix 头不匹配、metavar 卡死）——须先写 `(M.map f).submatrix r c` 形式再经 `Matrix.submatrix_map` 转换；④`set_option maxHeartbeats … in` 必须放在 docstring **之前**；⑤`hle.trans (le_of_eq h.symm)` 方向易反——链式 `≤` 是 `lower.trans upper`，等式转不等式用 `le_of_eq (h.symm)` 得下界起点；⑥RingHom 系 `map_add/map_mul` 与 `hcast`（f→plain cast）同表时，hcast 先火则 `Int.cast_add/Int.cast_mul` 才是生效分支。
+- 下一步：①结构化扰动 `E = U·diagonal·U⁻¹`（镜像对称基下对角，相似变换保秩）；②`R < r` 相图区域的 `Ki ≠ 0` 显式实例与 `R + K = r` 紧性；③定量核空间步 `rank B ≥ (1−ε²)·r`（Feng §4.3）；④把 `goldbachCount_le_grid_rank_of_modCongr` 与 `ErrorTradeoff` 合并成「同余 ⇒ R ≥ r，且误差预算下界 K ≥ r − R」的完整相图叙述。
+
+### 6.18 `GranularRigidity.lean` —— 粒度吸附刚性：贴近性 < 1 ⇒ 无条件全秩下界（2026-12-17 新增，原创）
+
+落实 §6.17 的「下一步 ④」：把同余刚性与 `ErrorTradeoff` 的贴近性假设合并——**关键发现：格点是离散的，任何落在格点胞腔内的矩阵都会被吸附到精确展平上，于是 §6.12 的相图刚性以最强形式生效，且不再需要 `hF`（能量上界）、`hRs`（秩预算）、`hexpo`（指数条件）三个假设中的任何一个**。
+
+- **吸附引理** `flattenInt_eq_of_close (n) (L : Matrix (Fin (n+1)) (Fin (n+1)) ℤ) (hclose : ∑∑ ((L i j : ℝ) − goldbachFlatten n i j)^2 < 1) : L = flattenInt n`：整数格点离散性——若 `L ≠ flattenInt` 则某项 `|L i j − flattenInt n i j| ≥ 1`（`Int.one_le_abs` + `eq_of_sub_eq_zero`），该项平方 ≥ 1，与平方和 < 1 矛盾（`single_le_sum` 两层 + `linarith`）。
+- **主定理** `goldbachCount_le_grid_rank_of_close (n) {b q R} (hq : 0 < q) (L Zi Ki) (hA : L = Zi/2^b + 2^q·Ki 逐项) (hclose : ∑∑ (L − goldbachFlatten)^2 < 1) (hrank : rank Ziℚ ≤ R) : goldbachCount n ≤ R`。证明链：吸附 ⇒ `L = flattenInt` ⇒ ℤ 层 `Zi = 2^b·flattenInt − 2^{q+b}·Ki`（ℝ 层消分母 + `Int.cast_injective`）⇒ 素数子块 `ZiS = 2^b·(permBlockInt − 2^q·KiS)` ⇒ 行列式 `(2^b)^r·det(permBlockInt − 2^q·KiS) ≠ 0`（`q ≥ 1`，复用 `DivisibleRank.permBlockInt_perturb_det_ne_zero`）⇒ 子块满秩 `r` ⇒ `r ≤ rank Zi ≤ R`。
+- **一致性实例** `flattenInt_close_grid_consistency`：`b = 0, Zi = flattenInt, Ki = 0, R = r` 满足全部假设（非空假设集，排除「假设无实例」空真）。
+- **含义**：`ErrorTradeoff` 的贴近性假设（平方 Frobenius 误差 < 1）在整数格点上不是「近似」而是「精确」——closeness < 1 强制 `L` 与展平逐项相等，格点分解随之坍缩到 §6.13 的刚性相图。与 §6.17 的模同余版本互补：同余刚性不需要贴近性但要求 `L` 整数且与展平逐项同余；吸附刚性要求贴近性但允许任意 `b ≥ 1` 的 dyadic 缩放。两者共同覆盖格点相图的整个刚性区域。
+- 编译/审计：8 轮迭代后 `lake env lean` exit=0 零错误零警告；`lake build GoldbachATG.GranularRigidity` OK（6984 jobs）；公理审计 3 条均仅 `[propext, Classical.choice, Quot.sound]`。
+- 教训：①`refine` 位置参数全部加括号（`flattenInt n (0 : Matrix …)` 会被解析为过度应用）；②`push Not at h`（新语法）替代 push_neg；③`rw` 自动 `rfl` 闭合后勿再 `exact`（"No goals"）；④`single_le_sum` 外层须 `(f := …)` 显式；⑤`permBlockInt_perturb_det_ne_zero` 只有 3 个显式参数 `(n)(hq)(KiS)`，多余 `_` 会错位成第四参；⑥`simp only [Matrix.zero_apply, Int.cast_zero, mul_zero]; norm_num` 处理零矩阵 cast 恒等式（`div_one` 常多余）。
+- 下一步：①结构化扰动 `E = U·diagonal·U⁻¹`（镜像对称基下对角，相似变换保秩）；②`R < r` 相图区域的 `Ki ≠ 0` 显式实例与 `R + K = r` 紧性；③定量核空间步 `rank B ≥ (1−ε²)·r`（Feng §4.3）；④同余刚性 × 误差预算的完整相图叙述（§6.17 下一步 ④ 的合并版，吸附刚性已补上贴近性侧）。
+
+---
+
+### 6.19 `KernelBound.lean` —— 定量核空间步：核每维由一份单位能量支付（2026-12-17 新增，原创）
+
+落实 §6.18「下一步 ③」（即 Feng §4.3 的 step 1）：把「投影分解 ⇒ 核空间 ≥ (1−ε²)·r」中的定量核空间步形式化为独立引理。这是纯线性代数事实，不依赖哥德巴赫结构，可与任何展平/格点模块组合。
+
+- **主定理** `rank_sub_one_ge_of_energy {r : ℕ} (L : Matrix (Fin r) (Fin r) ℝ) (C : ℝ) (hE : ∑ i, ∑ j, L i j ^ 2 ≤ C) : ((Fintype.card (Fin r) : ℝ) - C) ≤ ((1 - L).rank : ℝ)`：Frobenius 能量 ≤ C 的扰动 `L` 只能把 `1 − L` 的秩压低 `C` 个单位。
+- **机制**：核空间每维由一份单位能量支付。设 `d = dim ker(1−L)`，B := 1−L；取核（经 ℓ² 等距 `WithLp.linearEquiv` 嵌入 EuclideanSpace）的标准正交基 `u₁,…,u_d`（`stdOrthonormalBasis ℝ ↥K'`，K' := ker(B.mulVecLin) 的映射像）。核向量上 B 恒等 ⇒ `L x = x`，故每个 `‖L xᵢ‖² = ‖xᵢ‖² = 1`（单位能量）。逐行 Bessel：`∑_i ⟪uᵢ, L_j⟫² ≤ ‖L_j‖² = ∑_k L_jk²`（`Orthonormal.sum_inner_products_le` + EuclideanSpace.norm_eq），对行求和（`Finset.sum_comm` 交换）得 `d = ∑_i ‖L xᵢ‖² ≤ ∑_{j,k} L_jk² ≤ C`。秩—零化度（`LinearMap.finrank_range_add_finrank_ker` + `Matrix.finrank_range_mulVecLin` + `Module.finrank_pi`）给 `rank B + d = r`，收尾 `linarith`。
+- **与文献的对接**：Feng §4.3 两站误差模型 `B = Z + G`（Z 在 `2^{-b}` 格点、G 带 `2^q` 整除误差）中，投影分解给 `‖I − B‖²_F = (r − s) + ‖P − B‖²_F ≤ ε²·r` ⇒ `‖B‖_F ≤ ε·√s`。取 `L := 1 − B`、`C := ε²·r` 即本定理前提，输出 `rank B ≥ r − ε²·r = (1−ε²)·r`——正是文献的 step ①（核空间步）。它与本地 `RankBound.rank_lower_bound_of_grid`（step ②③ 的行列式下界 + AM–GM 上界）拼接，构成文献精化界 `R/r ≥ (1−ε²)·(q − log₂(1+ε))/(q+b)` 的完整本地化路线。
+- **实现要点**（15 轮探针 + 3 轮编译）：①`set` 的 fvar 与内联 coe 链之间的 rfl/rw 匹配不可靠——核向量直接写 `(u i).ofLp`（`WithLp.ofLp`）不引入中间变量 x，`LinearEquiv` 不 set、写全名 `WithLp.linearEquiv 2 ℝ (Fin r → ℝ)` 保 coe 引理（`LinearEquiv.coe_toLinearMap`/`WithLp.coe_symm_linearEquiv`/`toLp_ofLp`）的语法匹配；②`Orthonormal` 是 ⟨∀ i, ‖v i‖ = 1⟩ ∧ Pairwise 结构，constructor 可拆，用 `KB.orthonormal.norm_eq_one`/`inner_eq_zero`；③`sum_inner_products_le` 输出中 `‖inner ℝ …‖` 的实范数用 `rw [Real.norm_eq_abs]` 失败（实例路径差异），`simp only [Real.norm_eq_abs, sq_abs] at hb` 成功；④`Real.sq_sqrt` 的非负前提在 `∑ ‖·‖²` 上 `positivity` 失效，须 `Finset.sum_nonneg fun j _ => sq_nonneg _`；⑤`ℕ` 层 `rank + d = r` 在 `linarith` 前必须 cast 到 ℝ（`exact_mod_cast`），`push_cast [h]` 对无 cast 项的等式不改写；⑥`Matrix.mulVecLin_apply : M.mulVecLin v = M *ᵥ v`（rw [← …] 把 mulVec 目标接到 ker 成员等式）。
+- 编译/审计：`lake env lean` exit=0 零错误零警告（第 3 轮）；`lake build GoldbachATG.KernelBound` OK（6750 jobs）；公理审计 `#print axioms GoldbachATG.rank_sub_one_ge_of_energy` → 仅 `[propext, Classical.choice, Quot.sound]`。探针 `_probe_kernel.lean`、审计与日志文件已全部清理。
+- 下一步：①把本定理与 `RankBound`/`DetUpper` 拼接成显式精化界引理（`R ≥ r·(1−ε²)·(q − log₂(1+ε))/(q+b)` 的 ℝ 层陈述，对应 Feng §4.3 合并式）；②两误差有限版价格界（Feng 式 (4.3)：α = log₂(1+3ε)、β = b/(b+q)、α+β < 1 时 (1−α−β)[w(Y) − P(Z)] ≤ …）的形式化评估；③结构化扰动 `E = U·diagonal·U⁻¹` 相似不变性（§6.18 下一步 ①）。
+
+---
+
+### 6.20 `Conditional.lean` —— 外部假设接口 × ATG 刚性：条件形式化路线（2026-12-17 新增，原创）
+
+用户指令（m36085）：「结合别人已证的公理与相关引理继续推进，区别是用 ATG 方法」。落地方式：外部已证结果以**显式假设参数**进入（刻意不用 `axiom` 命令，公理审计保持零污染），ATG 方法（相图/刚性/割秩界）承担本地部分，两者拼接成可验证的条件定理。与 Goldbach-Proofs 社区「允许 import `ResearchSupport.GRH` 五定理」的实践兼容——将来换成具体 import 即可去假设化。
+
+- **密度假设接口** `densityHyp (δ : ℝ) : Prop := ∀ n ≥ 4, δ·n/(log n)² ≤ goldbachCount n`：GRH 蕴含此式（δ 取绝对正常数）；singular series 启发式主项给出 δ ≈ 2·C₂ ≈ 1.32；有限 n 由数值验证覆盖。这是「别人的已证引理」进入框架的唯一入口，替换或实例化它即可升级定理等级。
+- **条件强哥德巴赫** `strongGoldbach_of_density : densityHyp δ → 0 < δ → StrongGoldbach`：数论重量全部由外部假设承担，本地只做接口拼接——`δ·n/log²n > 0`（`Real.log_pos` + cast 单调）⇒ `goldbachCount n > 0` ⇒ `goldbachConv n > 0` ⇒ 素数对见证（`goldbachConv_pos_iff_exists`，需 `Finset.mem_range.mp` 把成员资格变成 omega 可用的线性约束）⇒ `IsGoldbachSum n`。含义：**猜想归约为单一密度假设**；GRH 若被形式化并证出密度下界，本定理立即去条件化。
+- **条件割秩界（ATG 方法独有结论）**：`R_ge_of_density_of_close`（密度 × §6.18 吸附刚性）与 `R_ge_of_density_of_modCongr`（密度 × §6.17 同余刚性）：任何带格点分解 `L = Zi/2^b + 2^q·Ki`（`q ≥ 1`）且「`< 1`-贴近展平」或「素数行子块模 `2^q` 同余于展平」的近似，其格点部分秩满足 `δ·n/(log n)² ≤ R`。证明是两步拼接：外部密度给 `goldbachCount n` 的显式下界，本地刚性给 `goldbachCount n ≤ R`。同余侧不需要贴近性——覆盖更大的相图区域。
+- **附带** `rank_flatten_ge_of_density`：密度 ⇒ `goldbachFlatten n` 自身的秩下界（`goldbachCount_eq_rank` 反向改写：目标里 rank 形态要 `rw [← goldbachCount_eq_rank]`，正向找不到 `goldbachCount n` 模式）。
+- 编译/审计：第 2 轮 `lake env lean` exit=0 零错误零警告；`lake build GoldbachATG.Conditional` OK（6992 jobs）；公理审计 5 条全 `[propext, Classical.choice, Quot.sound]`。教训：①`Finset.mem_range.mp` 先把 `p ∈ range (n+1)` 转成 `p < n+1` 再 omega（omega 不展开 Finset 成员）；②`fun n h4 _ => …` 中 `n` 由 `h4` 类型推断时代码未引用 n，需 `_n` 消 warning。
+- 下一步：①GRH 密度下界的具体形态调研（GRH ⇒ `goldbachCount n ≫ n/log²n` 的文献表述与可形式化强度）；②Feng 精化界拼接（KernelBound + RankBound → `R ≥ r(1−ε²)(q − log₂(1+ε))/(q+b)` 显式引理）；③同余刚性 × 密度的 `b ≥ 1` 相图区域完整条件叙述。
+- **GRH 分层调研结论（2026-12-17，sources: [Goldston 例外集界 arXiv:1809.06920](https://arxiv.org/pdf/1809.06920v1)、[SDU MRC 条件证明报告](https://mrc.sdu.edu.cn/__local/6/14/8E/28753731EE31D7635BAF60732C2_0C644604_2CE958.pdf)、[DERZ 1997 via Prime Glossary](https://primes.utm.edu/glossary/xpage/OddGoldbachConjecture.html)）**：GRH **单独**只给例外集稀疏 `E(x) ≪ x^{1/2+ε}`（Hardy–Littlewood 1923），Goldston 改进到 `E(x) ≪ x^{1/2}·log³x`——例外集形态**不蕴含**逐点 `goldbachCount n ≥ δ·n/log²n`（个别 n 仍可能为零）。逐点密度下界需要 **GRH + 额外谱假设**：SDU 报告（李嘉旻/刘建亚谱路线、Hilbert–Pólya 算子 T_N 构造）证明——谱假设（所有谱零实幂恰为 1/2）或额外 GRH 型假设 + GRH ⇒ 每个充分大偶数 N 有 `≫_ϕ S(N)·N/(log N)²` 个 ordered representations 且都在 `[N/3, 2N/3]`。**对 `densityHyp δ` 的含义**：该假设的当前最弱已证入口是「GRH + 谱假设」等级而非 GRH 单独；`δ` 需吸收 singular series 均匀下界（`S(N) ≥ c/log log N`，经典）与区间限制 `[N/3,2N/3]`（ordered 计数与本地 `goldbachCount`（`p ∈ [0,n]` 全域计数）的关系：区间内 ordered 对 ⊆ 全域 ordered 对，`goldbachCount` 计 `p` 侧全域——区间界 ≤ 全域界，兼容）。DERZ 1997 的 GRH 三元哥德巴赫（`n > e^{e^{11.5}}` 验证范围外）只服务三素数，与二元密度无关。
+
+### 6.21 `RefineBound.lean` —— Feng §4.3 精化界本地拼接：两界并陈（2026-12-17 新增，原创）
+
+§6.20 下一步 ② 的落地：把 KernelBound（§6.19 的能量预算步）与 RankBound（行列式整除步）两条**独立**的下界拼成一个定理，完成 Feng（arXiv:2612.21913）§4.3 精化界 `R/r ≥ (1−ε²)·(q − log₂(1+ε))/(q+b)` 的本地可验证形式。
+
+- **`rank_ge_of_two_error_budget`（投影步实例化）**：KernelBound 定理在 `L = 1 − B` 上的直接实例——若两误差矩阵 `B` 对恒等的偏离能量 `∑∑ ((1 − B) i j)² ≤ ε²·r`，则 `(1 − ε²)·r ≤ rank B`。实现要点：`hE` 签名直接写成矩阵 One 形式 `∑∑ ((1 : Matrix … ℝ) − B) i j ^ 2` 与 `rank_sub_one_ge_of_energy` 同形直传——绕开「`1 − B` 的 elaboration 歧义」：`(1 − B) i j` 会被 elaborator 展开成 `1 i j − B i j`（Pi-One）或 `if i = j then 1 else 0`（diagonal 展开），任何 `simpa`/`rfl` 桥都卡住，**同形签名直传是唯一干净路线**；`heq : (1 − (1 − B)) = B` 用 `ext i j; simp [Matrix.sub_apply, sub_sub_cancel]` 逐项证。
+- **`rank_ge_of_log_bound`（log 界重排，纯 ℝ 代数）**：`2·q·s ≤ 2·(q+b)·R + s·L` 且 `q + b > 0` ⇒ `s·(q − L/2)/(q+b) ≤ R`。这是 `rank_lower_bound_of_grid` 结论的显式 `R ≥` 形态。证明：`push_cast at h` 统一 cast 形态后 `ring_nf; linarith`；反证分支 `mul_lt_mul_of_pos_right` 产出 `(X)*2 < (Y)*2` 与期望 `2*(Y) < 2*(X)` 形态不符——**calc 三段（ring 交换）绕开**；末步除法 `(q+b)·R/(q+b) = R`：`ring` 处理不了除法、`field_simp` 残留 cast 交换律、`mul_div_cancel₀` 系列签名不可靠——最终 `push_cast at hqbR ⊢; rw [div_eq_iff hqbR.ne']; ring` 三步搞定（`push_cast` 必须同时作用于假设与目标，否则 `div_eq_iff` 的分母模式 `↑(q+b)` 对不上目标里的 `↑q+↑b`）。
+- **主定理 `two_sided_rank_lower_of_grid`（两界并陈）**：格点分解 `Zr = Zi/2^b`、`Gr = 2^q·Ki`、和可逆、能量预算 `C`、`R ≤ s`、`b·R ≤ q·(s−R)` 下同时得到（i）log 精化割秩下界 `s·(q − log₂(C/s)/2)/(q+b) ≤ R`（`L = log₂(C/s)` 是 Feng 的组合增益项）；（ii）投影秩下界 `(1 − ε²)·r ≤ rank(Zr + Gr)`（两误差预算）。**两界独立**：前者来自行列式的整除结构（DetLower→RankBound 链），后者来自能量分配（KernelBound 链）——constructor 两支各调一条，`rank_lower_bound_of_grid` 的输出形态（`2qs ≤ 2(q+b)R + s·log₂(C/s)`）恰好直接喂给 `rank_ge_of_log_bound`。
+- 编译/审计：第 8 轮 `lake env lean` exit=0 零错误零警告；`lake build GoldbachATG.RefineBound` OK（6970 jobs）；公理审计 3 条全 `[propext, Classical.choice, Quot.sound]`。
+- 教训：①cast 分裂：`↑(q+b)` 与 `↑q+↑b` 不是 syntactically 同项，`rw` 模式匹配失败的第一嫌疑——对假设和目标同时 `push_cast`；②`field_simp` 对已分配形态的残差（`(q·R + b·R)·c⁻¹ = R`）会卡住（⁻¹ 当原子，ring 视为非恒等式）——改走 `div_eq_iff` 把除法移到等式另一侧再 `ring`；③`mul_lt_mul_of_pos_right` 等引理的产出形态与期望的乘法顺序可能不同——用 calc 中间步 `by ring` 对齐比猜引理签名可靠；④矩阵字面量 `1` 在 apply 位置的 elaboration 有三种展开路径（Pi-One 应用 / diagonal if-then-else / Matrix.of），泛化签名要么显式 ascription 要么与消费端同形直传。
+- 下一步：①把精化比 `R/r ≥ (1−ε²)(q − L/2)/(q+b)` 的显式陈述写出（`two_sided` 的两个界在 `r = rank(Zr+Gr)` 处耦合——还需 `r ≤ R` 侧的上界拼接，即 ErrorTradeoff 的 `R + K` 紧性分析）；②GRH 密度下界形态调研（§6.20 下一步 ① 仍在队列）；③同余刚性 × 密度 × `b ≥ 1` 相图区域完整条件叙述。
+- **补记（同日）**：`refined_ratio_bound` 已写入 RefineBound §4——核空间下界 `(1−ε²)·r ≤ s` 与 log 重排界合并为 `(1−ε²)·r·c/(q+b) ≤ R`（`c = q − L/2 ≥ 0`），即 Feng 显式比值形式的本地形态；calc 四段（ring 变形 ×2 + `mul_le_mul_of_nonneg_right` + hR），一次编译通过（第 9 轮 exit=0），公理标准三。注意 `ε > 1` 时左端为负、界平凡——不需要 `ε ≤ 1` 假设。
+- **补记 2（同日，队列 ① 落地）**：`goldbachCount_refined_ratio`（RefineBound §5）把精化比直接耦合到展平秩——RankBound 场景（格点分解、可逆、能量预算 `C`、`b·R ≤ q·(s−R)`）+ 增益非负（`log₂(C/s) ≤ 2q`）+ `goldbachCount n ≤ s` ⇒ `(1−ε²)·goldbachCount·(q − log₂(C/s)/2)/(q+b) ≤ R`。机制：`rank_lower_bound_of_grid` 给 `s·c/(q+b) ≤ R`；`ε² ≥ 0` 使 `(1−ε²)·goldbachCount ≤ goldbachCount ≤ s`（`mul_nonneg (sq_nonneg ε) + Nat.cast_le` + linarith）；乘非负增益因子 `c/(q+b)` 串联（calc 四段与 `refined_ratio_bound` 同构但 `r := goldbachCount n` 直接内联）。语义：**在可逆格点近似下，割秩预算 `R` 必须承载 `(1−ε²)` 比例的展平秩乘以增益因子**——`R` 与展平秩不再独立。实现注意：`goldbachCount` 定义在根模块 `GoldbachATG.lean`，`RankBound`（纯格点，只 import DetLower/DetUpper）不传递依赖它——RefineBound 需显式 `import GoldbachATG`（根，无环）。第 11 轮 exit=0 零警告；build OK（6972 jobs）；公理标准三。剩余开放点：`goldbachCount n ≤ s` 目前是显式假设（实际场景 `s = n+1` 时由 `goldbachRowSet_card_eq_goldbachCount + card_le_card` 可自动满足，下一步做成无条件实例）。
+- **补记 3（同日，开放点关闭）**：`goldbachCount_le_card_succ : goldbachCount n ≤ n + 1`（`unfold goldbachCount` 后 `List.length_filter_le` + `List.length_range`——根模块的 `goldbachCount` 是 List 层定义，直接用 List 引理，无需 Rank.lean 的 Finset 引理）与 `goldbachCount_refined_ratio_nat`（`s = n+1` 自然维数实例：`hexpo : b·R ≤ q·((n+1)−R)` 与内层同形态直传、`hs : 0 < n+1` 由 `by simp`、`hgc` 由 `goldbachCount_le_card_succ`）——`goldbachCount_refined_ratio` 的假设侧全部自动化完成，剩余前提只有 RankBound 场景 + 增益非负。第 13 轮 exit=0 零警告；build OK（6972 jobs）；公理审计 2 条全标准三。教训：①根模块 `GoldbachATG.lean` 只 import Mathlib（不依赖 Rank.lean），从根拿 `goldbachCount` 时 List 层定义的伴随引理也是 List 层——`List.length_filter_le` 直取，不绕道 Finset；②nat 实例的 `hexpo` 必须与内层同形态 `q·((n+1)−R)`——想当然写 `q·n` 方向反了（`(n+1)−R ≤ n` 当 `R ≥ 1`，弱假设推不出强结论）。
+
+### 6.22 `PhaseMap.lean` —— 相图综合：三刚性分区 × 双预算 × 精化界（2026-12-17 新增，原创）
+
+§6.21 下一步 ① 的落地与 §6.23 相图总览的**形式化闭环**：把既有四条刚性链（ErrorTradeoff §6.14 的误差预算/纯格点刚性、GranularRigidity §6.18 的吸附刚性、ModRigidity §6.17 的模同余刚性）与 RefineBound §6.21 的精化界拼接进同一模块，让 §6.23 的分区叙述成为可编译的 Lean 陈述。
+
+- **`grid_decomp_rat_of_real`（系数层桥接引理）**：ℝ 层分解恒等式 `L i j = Zi i j/2^b + 2^q·Ki i j` 蕴含 ℚ 层恒等式。相图两条主链使用不同系数层——GranularRigidity/ErrorTradeoff 的 `hA` 在 ℝ 层，ModRigidity 的 `hA` 在 ℚ 层——本引理统一分解前提，消除重复假设。证明三段：ℝ 层两端同乘 `2^b`（`mul_div_cancel₀` 消分母）→ `Int.cast_injective` 落回 ℤ 层枢纽 `2^b·L = Zi + 2^b·2^q·Ki` → `congrArg` 投入 ℚ 后用 `mul_left_cancel₀` 消去除法。
+- **主定理 `goldbachCount_joint_bounds`（双界并陈）**：同一分解 + 同一贴近假设（`∑∑((L−flatten)²) < 1`，`q ≥ 1`）下**同时**得到 (i) 吸附刚性 `goldbachCount n ≤ R`（GranularRigidity 的无条件形态——吸附钉死全秩，不需要能量/秩预算/指数前提）；(ii) 误差预算 `goldbachCount n ≤ R + K`（ErrorTradeoff 的较松形态，保留误差部分秩 `K` 的显式角色）。秩前提并列给出两层系数形态：ℚ 层 `rank Zi ≤ R` 供 (i)，ℝ 层 `rank Zi ≤ R`、`rank Ki ≤ K` 供 (ii)——Mathlib 没有 Matrix 级 `injective rank_map` 引理，两层秩前提不可互推，并列直传是干净路线。实现要点：`goldbachCount_error_tradeoff` 的 `hA` 在 ℝ 矩阵 `A = L.map cast` 上陈述，用 `(b := b) (q := q)` 显式给隐参（refine 位置参数推断不出），`Matrix.map_apply` 逐项闭合。
+- **相图分区 `goldbachCount_phase_partition`（三刚性三分支）**：`(hphase : 纯格点相 ∨ 同余相 ∨ 一般吸附相) → goldbachCount n ≤ R`——①纯格点相（`Ki = 0` 且吸附，**无需 `q ≥ 1`**）：ErrorTradeoff 的 `goldbachCount_rank_ge_of_pure_grid`；②同余相（素数行子块模 `2^q` 同余于展平，`q ≥ 1`，**无需吸附**）：ModRigidity 的 `goldbachCount_le_grid_rank_of_modCongr`，其 ℚ 层分解前提由 `grid_decomp_rat_of_real` 从 ℝ 层桥接；③一般吸附相（吸附 + `q ≥ 1`）：GranularRigidity 的 `goldbachCount_le_grid_rank_of_close`。`rcases hphase with ⟨hKi, hclose⟩ | ⟨hq, hcong⟩ | ⟨hq, hclose⟩` 三分支各 `exact` 对应定理——§6.23「相图分区」一段的逐行形式化。
+- **精化界 × 预算联合 `goldbachCount_refined_and_budget`**：RankBound 场景（`s = n+1` 统一 RefineBound 的 `Matrix (Fin s)` 与 GranularRigidity 的 `Matrix (Fin (n+1))` 维数）下同时得到 (i) Feng 精化比 `(1−ε²)·r·(q − log₂(C/s)/2)/(q+b) ≤ R`（`goldbachCount_refined_ratio_nat`，其 `hgc` 由 `goldbachCount_le_card_succ` 自动满足）；(ii) 吸附刚性 `r ≤ R`。两界机制互补：前者行列式整除 + AM–GM，后者格点离散吸附——constructor 两支各调一条。
+- 编译/审计：第 3 轮 `lake env lean` exit=0 零错误零警告；`lake build GoldbachATG.PhaseMap` OK（6996 jobs）；公理审计 4 条全 `[propext, Classical.choice, Quot.sound]`。
+- 教训：①rw 一条即重写全部匹配项，链式 rw 时用局部 `have` 隔离中间恒等式；②`(((z : ℤ) * L i j : ℤ) : ℚ)` 双重 ascription 语法报错——分解恒等式桥接走 `Int.cast_injective`/`congrArg` 而非嵌套 cast 重写；③refine 调用的隐参 `{b q}` 推不出时显式 `(b := b) (q := q)`；④`Int.cast_natCast` 模式匹配不到（cast 链靠 defeq 由 exact 闭合）；⑤`mul_right_cancel₀` 需因子在右侧，`2^b` 在左时用 `mul_left_cancel₀`；⑥命名空间 `GoldbachATG` 下全名不含模块名（审计探针写 `GoldbachATG.定理名` 而非 `GoldbachATG.PhaseMap.定理名`）。
+- 下一步：①开放前沿 1 的相图表述升级——把「`b ≥ 1` 且无贴近且不同余」区域的无界性做成形式化定理（当前三分支分区是该区域外的完备覆盖）；②`R + K` 紧性（§6.23 前沿 2）仍开放；③`densityHyp` 去条件化（§6.20 队列 ③ 仍在）。
+
+### 6.23 相图总览：条件矩阵与开放前沿（2026-12-17 新增）
+
+把 §6.13–§6.21 各模块的主定理放进同一张条件表，按「展平附近的相结构」统一组织。记 `r = goldbachCount n`；格点分解 `A = Zi/2^b + 2^q·Ki`（`b` 为格点分母指数，`q` 为整除误差指数），`R` 为格点部分秩预算，`K` 为乘性误差秩预算，`s` 为两误差模型 `B = Zr + Gr` 的秩。
+
+**条件矩阵**（✓ 需要 / — 不需要）。列名：贴 = 贴近性 `∑∑(A−flatten)² < 1`；q≥1；纯格 = `Ki = 0`；同余 = 素数行子块模 `2^q` 同余于展平；可逆 = 格点和 `Zr + Gr` 可逆；能 = 能量预算 `C`（`hF`/`hE`）；指 = 指数条件 `b·R ≤ q·(r−R)`；密 = 外部 `densityHyp δ`：
+
+| 定理（模块） | 贴 | q≥1 | 纯格 | 同余 | 可逆 | 能 | 指 | 密 | 结论形态 |
+|---|---|---|---|---|---|---|---|---|---|
+| `goldbachFlatten_grid_phase_eq`（DivisibleRank） | — | ✓ | — | — | — | — | — | — | `R = r`（`b=0` 相被钉死） |
+| `goldbachFlatten_grid_phase_no_high_b` | — | ✓ | — | — | — | — | ✓（另需 `b≥1`） | — | `False`（`b≥1` 相无实例） |
+| `goldbachFlatten_grid_phase_zero` | — | — | — | — | — | — | — | — | 存在实例（`q=0` 相：`R = 0`） |
+| `goldbachFlatten_grid_phase_nontrivial` | — | ✓ | — | — | — | — | — | — | 存在非平凡实例（`R = r`） |
+| `flattenInt_eq_of_close`（GranularRigidity） | ✓ | — | — | — | — | — | — | — | `L = flattenInt`（吸附） |
+| `goldbachCount_le_grid_rank_of_close`（GranularRigidity） | ✓ | ✓ | — | — | — | — | — | — | `r ≤ R`（无条件全秩） |
+| `rank_flattenInt_mod_congr_ge`（ModRigidity） | — | ✓ | — | ✓ | — | — | — | — | `rank L ≥ r` |
+| `goldbachCount_le_grid_rank_of_modCongr`（ModRigidity） | — | ✓ | — | ✓ | — | — | — | — | `r ≤ R` |
+| `goldbachCount_error_tradeoff`（ErrorTradeoff） | ✓ | — | — | — | — | — | — | — | `r ≤ R + K` |
+| `goldbachCount_rank_ge_of_pure_grid`（ErrorTradeoff） | ✓ | — | ✓ | — | — | — | — | — | `r ≤ R` |
+| `strongGoldbach_of_density`（Conditional） | — | — | — | — | — | — | — | ✓（+`δ>0`） | `StrongGoldbach` |
+| `R_ge_of_density_of_close`（Conditional） | ✓ | ✓ | — | — | — | — | — | ✓ | `δ·n/log²n ≤ R` |
+| `R_ge_of_density_of_modCongr`（Conditional） | — | ✓ | — | ✓ | — | — | — | ✓ | `δ·n/log²n ≤ R` |
+| `two_sided_rank_lower_of_grid`（RefineBound） | — | — | — | — | ✓ | ✓ | ✓（另需 `R≤s`） | — | 双界并陈（见精化层） |
+| `goldbachCount_refined_ratio_nat`（RefineBound） | — | — | — | — | ✓ | ✓ | ✓（`s=n+1`） | — | `(1−ε²)·r·c/(q+b) ≤ R` |
+
+**相图分区**——从展平点 `goldbachFlatten n` 向外，按刚性机制覆盖的区域分层：
+
+- **精确展平层（DivisibleRank 四相，§6.13）**：相点 `A = goldbachFlatten n`（无误差）被完全分类——「秩下界 + 整除刚性」在此升级为**等式刚性**。
+  - **`b = 0` 相**（`phase_eq`）：`q ≥ 1` 时任何实例的 `R` 被钉死在 `R = r`；
+  - **`b ≥ 1` 高格相**（`phase_no_high_b`）：`hexpo` 强迫 `b·r = 0`，与 `b ≠ 0, r > 0` 矛盾——**该相无实例**；
+  - **`q = 0` 实例相**（`phase_zero`）：`Zi = 0, Ki = flattenInt, b = 1, R = 0` 的平凡实例存在——整除误差指数消失时刚性失效；
+  - **非平凡相**（`phase_nontrivial`）：`b = 0` 侧含显式非平凡实例（`Zi = (1−2^q)·flattenInt`，二者非零）。
+  - 合读：**精确展平这一相点只有 `b = 0`（或平凡 `q = 0`）可行**；真实矩阵要进入格点框架必须允许 `A ≠ goldbachFlatten n` 并取 `b ≥ 1`。
+- **近似层（GranularRigidity vs ErrorTradeoff）**：两条路线共用「贴近性 < 1」但强度不同。
+  - `GranularRigidity`（§6.18）：整数格点离散性 ⇒ 吸附引理把贴近 < 1 的整数矩阵逐项钉死为精确展平，相图刚性随之以最强形式生效——**主定理 `goldbachCount_le_grid_rank_of_close` 无条件给出 `r ≤ R`，`hF`/`hRs`/`hexpo` 全部不需要**，且允许任意 `b ≥ 1` 与非零 `Ki`（吸附后 `Ki` 不再提供降秩自由度）；
+  - `ErrorTradeoff`（§6.14）：不要求 `q ≥ 1`、允许 `Ki ≠ 0`，但结论退为 `r ≤ R + K`——**降秩只能由乘性误差秩预算 `K` 买单**；其推论 `pure_grid`（`Ki = 0`）恢复 `r ≤ R`；
+  - 强弱关系：在交叠区域（贴近 < 1 且 `q ≥ 1`）**Granular 严格强于 ErrorTradeoff**；`q = 0` 区域 Granular 失效（`phase_zero` 的 `R = 0` 实例存在），只剩 ErrorTradeoff 的预算不等式约束可行域。
+- **同余层（ModRigidity，§6.17）**：**覆盖最大的刚性**——只要求素数行子块模 `2^q` 同余于展平（子块 det ≡ ±1 (mod `2^q`) ⇒ 可逆 ⇒ 子块满秩 `r`）。
+  - **完全不需要贴近性**：对任意 `b` 与任意大小的加性误差成立；
+  - 格点推论 `goldbachCount_le_grid_rank_of_modCongr`：同余区域内任何声称 `R < r` 的格点分解直接违约——`DivisibleRank` 的 `b ≥ 1` 无实例结果由此获得无贴近性版本。
+- **外部假设层（Conditional，§6.20）**：`densityHyp δ`（`∀ n ≥ 4, δ·n/log²n ≤ goldbachCount n`）是外部已证结果进入框架的唯一显式假设入口（刻意不用 `axiom`，公理审计零污染）。
+  - **乘积结论**：密度 × 吸附刚性（`R_ge_of_density_of_close`）与密度 × 同余刚性（`R_ge_of_density_of_modCongr`）——同余侧不需贴近性，覆盖更大相图区域；两式均把 `r` 兑换成显式下界 `δ·n/log²n ≤ R`；
+  - **猜想归约**：`strongGoldbach_of_density : densityHyp δ → 0 < δ → StrongGoldbach`——数论重量全部由外部假设承担；
+  - **假设等级**：当前最弱已证入口是「GRH + 谱假设」而非 GRH 单独（§6.20 调研）。
+- **精化层（RefineBound，§6.21）**：两条**独立**下界并陈——(i) 行列式整除链（DetLower→RankBound）给 log 精化割秩下界 `s·(q − log₂(C/s)/2)/(q+b) ≤ R`；(ii) KernelBound 能量链给投影下界 `(1−ε²)·r ≤ rank(Zr+Gr)`。
+  - **显式比值** `goldbachCount_refined_ratio_nat`：**`(1−ε²)·r·c/(q+b) ≤ R`，增益 `c = q − log₂(C/s)/2 ≥ 0`**——定量增益恰是 `log₂(C/s)` 项；
+  - 极端退化：`C = r`（展平自身能量）时 log 项消失，退化为 `q·r ≤ (q+b)·R`；`ε > 1` 时左端为负、界平凡（无需 `ε ≤ 1` 假设）。
+
+**开放前沿**：
+
+1. **真正的开放区**：`b ≥ 1` 且贴近性 ≥ 1 且素数子块不同余的区域——吸附（需贴）、同余（需同余）、精确相图（需 `b=0`）三个机制均不覆盖，**目前对格点部分秩无任何下界**。
+2. `Ki ≠ 0` 实例的误差预算紧性 `R + K = r` 未证（§6.14/6.15 下一步②悬置：尚无 `R < r` 的显式格点实例，紧性只是猜想）。
+3. `densityHyp` 的已证入口需 GRH + 谱假设等级；GRH 单独只给例外集稀疏（`E(x) ≪ x^{1/2}·log³x`），**不蕴含逐点密度**（个别 `n` 仍可能为零）。
+
+下一步建议：①构造 `Ki ≠ 0` 且 `R < r` 的显式实例并验证 `R + K = r` 紧性（关闭前沿 2，同时缩小开放区 1 的相图表述）；②结构化扰动 `E = U·diagonal·U⁻¹`（镜像对称基下对角，相似变换保秩）扩展刚性实例族（§6.18 下一步①）；③把 GRH+谱假设的密度下界做成可形式化的具体形态，逼近 `densityHyp` 的去条件化。
+### 6.24 `SpectralPerturb.lean` —— 结构化扰动的相似不变性：可逆判据的一般化（2026-12-17 新增，原创）
+
+GridInstance（单点）/DiagPerturb（对角）是「可逆扰动」的两个具体实例；本模块把机制抽象到相似型结构化扰动 `U * (diagonal d + c • 1) * U⁻¹`（`K` 域，`m` 有限指标），回答「什么样的扰动保持格点子块可逆」的一般判据。
+
+**六条定理**（全部 `[propext, Classical.choice, Quot.sound]`，零 sorry）：
+
+1. `similarity_det_eq`：行列式相似不变 `det (U * M * U⁻¹) = det M`。`det_mul` 两次展开后剩 `(det U · det M) · det(U⁻¹)`，其中 `det(U⁻¹) = (det U)⁻¹` 由 `h1 : det U · det(U⁻¹) = 1`（`← det_mul` + `mul_nonsing_inv` + `det_one`）经 `eq_inv_of_mul_eq_one_left`（注意其方向是 `a = b⁻¹`，需补 `inv_inv`）给出；末段 `field_simp` 消去 `(det U)⁻¹`。
+2. `rank_similarity_eq`：秩相似不变。上链 `rank_mul_le_left (U*M) U⁻¹` + `rank_mul_le_right U M`；下链经恒等式 `U⁻¹ * (U * M * U⁻¹) * U = M`——**证明技巧**：`simp only [← mul_assoc, nonsing_inv_mul U hU, one_mul]` 左结合归一化（U⁻¹*(U*M) → (U⁻¹*U)*M → M）后剩 `(M*U⁻¹)*U`，再 `rw [mul_assoc, nonsing_inv_mul U hU, mul_one]` 右旋折叠。教训：`← mul_assoc` 的 syntactic 匹配在混合结合形态下会命中最外层 `a*(b*c)` 而非目标位置，分两步（先全左化再右旋）可控。
+3. `diagonal_add_const_det_ne_zero`：对角平移判据 `det (diagonal d + c • 1) = ∏ i (d i + c) ≠ 0`（`diagonal_add` + 逐项 ext + `det_diagonal` + `Finset.prod_ne_zero_iff.mpr (fun a _ => hd a)`）。**判据形式**：谱平移取 `d j + c`（非 `c + d j`），与逐点消去分支的 `mul_eq_zero` 第一分量顺序对齐。
+4. `similarity_mulVec_zero_iff`：核共轭转移 `M *ᵥ v = 0 ↔ (U * M * U⁻¹) *ᵥ (U *ᵥ v) = 0`。核心是 `mulVec_mulVec`（`M *ᵥ N *ᵥ v = (M*N) *ᵥ v`，即嵌套→乘积为正向 rw）与 `mul_assoc` 的配合：折叠后矩阵 `((U*M)*U⁻¹)*U` 经 `mul_assoc`（外层先匹配，恰好右旋出相邻 `U⁻¹*U`）+ `nonsing_inv_mul` + `mul_one` 得 `U*M`，再 `← mulVec_mulVec` 展回嵌套对 `h` 作用。
+5. **主定理** `similarity_kernel_zero`：每个谱平移 `d j + c ≠ 0` ⇒ 结构化扰动核为零。证明路线（比直接折叠 h 干净）：①`hvp : U *ᵥ (U⁻¹ *ᵥ v) = v`（`U`/`U⁻¹` 相邻，一次折叠）；②经 `similarity_mulVec_zero_iff U W hU` 把 `h : (U*W*U⁻¹)*ᵥv = 0` 转移为 `W *ᵥ (U⁻¹*ᵥv) = 0`（`rw [iff, hvp, h]`——**iff 当 rewrite 用**是本轮关键技巧）；③`congrFun hw i` 逐点 + `mulVec_diagonal` + `mul_eq_zero` 消去（`resolve_left (hd i)`）；④`funext` 收拢 + `← hvp` 还原。
+6. `similarity_rank_card`：判据成立 ⇒ 满秩 `rank = card m`（`similarity_det_eq` 桥 + `rank_of_det_ne_zero`）。
+
+**与相图的关系**（§6.23 「可逆」列的一般化）：格点子块扰动可逆 ⇔ 扰动谱在每个基线特征（镜置槽特征 `c₁`）处的平移 `d j + c₁ ≠ 0`。单点扰动是 `d` 集中一点的特例；DiagPerturb 的镜像对判据 `d x·d(mirrorP x) ≠ 1` 与本判据在 `U`-对角化基下相互印证。开放方向：`U` 为整数矩阵时的整环版（`IsUnit det` 在 ℤ 上退化到 ±1）、判据与模 `2^q` 同余刚性的组合。
+
+**教训汇总**：①`eq_inv_of_mul_eq_one_left` 方向是 `a = b⁻¹`（不是 `b = a⁻¹`），补 `inv_inv`；②`simp only [← mul_assoc, ...]` 全左化是处理混合结合形态重排的可控套路；③`mulVec_mulVec` 嵌套→乘积是正向 rw，乘积→嵌套用 ←，别混；④iff 引理可直接 `rw`（`rw [iff_lemma, h1, h2]` 链式转移）；⑤`Finset.prod_ne_zero_iff.mpr` 需要成员形式 `fun a (_ : a ∈ univ) => …`。
+
+### 6.25 OpenRegion：开放区反例实例（2026-12-17，多智能体并行交付 1/3）
+
+`GoldbachATG\OpenRegion.lean`（8 定理）。**目标**：证明相图三分支分区（§6.23：纯格 / 模同余 / 贴近吸附）之外的「开放区」非空，且刚性结论 `goldbachCount n ≤ R` 在该区可假——分区是完备叙述（覆盖区内各有界）而非全域真理。
+
+- 实例（n = 5，素对 (2,3),(3,2)，`goldbachCount 5 = 2`）：`Zi = 0`、`Ki = 全 1`、`b = q = 1`、实版 `L = 全 2`。分解恒等式 2 = 0/2 + 2·1 ✓；非贴近取单项 (2,0)：(2−0)² = 4 ≥ 1（两次 `Finset.single_le_sum` 提升）；`rank (Zi.map cast) ≤ 0`（`Matrix.rank_zero`）；`goldbachCount 5 = 2`（`goldbachCount_eq_goldbachRowSet_card` + `ext p` + `fin_cases p <;> decide`）。
+- **主定理** `openRegion_nonempty`：∃ b q L Zi Ki，`1≤b ∧ 1≤q ∧ Ki≠0 ∧ 分解 ∧ 平方距离和 ≥ 1 ∧ rank ≤ 0 ∧ goldbachCount 5 = 2`。`openRegion_rank_lt_count`：同实例 `rank (Zi.map cast) < goldbachCount 5`——三刚性链结论在开放区被打破。
+- `openRegion_modCongr_premise_fails`：ℤ 版实例（L=全2/Zi=0/Ki=全1/b=q=1/R=0）满足 `goldbachCount_le_grid_rank_of_modCongr` 除同余外全部前提，且 `¬∀ i j : PIdx 5, L ≡ flattenInt (mod 2^q)`（`ZMod.intCast_zmod_eq_zero_iff_dvd` + `dvd_refl 2` 得 1 = 0）——同余前提不可省略。
+- **教训**：①`¬∀` 优先级——`¬(A∧B)` 必须加括号否则匿名构造器字段错位；②Fin 元素统一用 `(2 : Fin 6)` 字面量，`⟨2, by decide⟩` 与 simp 归一化形态不匹配；③hcong 索引须 `PIdx 5`（裸 Fin 元素类型拒绝）；④`ZMod.intCast_eq_intCast` 不存在，走 `ZMod.intCast_zmod_eq_zero_iff_dvd`；⑤**`native_decide` 会引入 `Lean.ofReduceBool` 破坏公理审计**（Convolution.lean 用了它，本模块刻意绕开）。
+
+### 6.26 BudgetTight：误差预算紧性（2026-12-17，多智能体并行交付 2/3）
+
+`GoldbachATG\BudgetTight.lean`（10 声明，249 行）。**目标**：证明 `ErrorTradeoff` 的预算界 `goldbachCount n ≤ R + K` 取等实例存在——预算不可改进。
+
+- `rank_le_one_of_rows_le_span`：通用判据（每行 ∈ span{v} ⇒ rank ≤ 1；`Matrix.finrank_span_range_row` + `Submodule.finrank_mono (span_le.mpr hspan)` + `finrank_span_singleton`/`span_singleton_eq_bot` 分类）。
+- 实例（n = 5）：`Ki` = 素行块 {2,3} 第 2 列单位向量（rank ≤ 1）、`Zi = 2·(flattenInt 5 − Ki)`（rank ≤ 1）、`b = 1, q = 0`、`A = Zi/2 + Ki = flattenInt 5` 精确成立 → 贴近平方和 = 0 < 1。`goldbachCount_error_tradeoff_tight`：全部假设成立且 `goldbachCount 5 = 2 = 1+1 = R+K` 取等。
+- **最小预算定理** `goldbachCount_error_tradeoff_minimal_budget`：任意满足假设（b=1,q=0）的实例必有 `2 ≤ R + K`——与取等实例合并证明预算界在 n=5 恰好紧。
+- **教训**：①`if_pos`/`if_neg` 已弃用，本版 Mathlib 用 `ite_eq_left : c → (if c then t else e) = t` / `ite_eq_right`（直接蕴含非 Iff，勿加 `.mpr`）；②`Fin.val_inj.mpr` 在输出类型约束位置卡死（`↑?m = ↑?m` 统一失败），`.mp` 方向正常——一律 ℕ 级 by_cases + `Fin.val_inj.mp`；③`Submodule.finrank_mono` 参数须先 `span_le.mpr` 转 Set-⊆；④`simp only [tightZi]` 须在 rw 前展开 def；⑤`ErrorTradeoff.lean` 不传递导入 Spectral——`flattenInt_cast` 需显式 `import GoldbachATG.Spectral`。
+
+### 6.27 SpectralPerturbInt：整环版判据 + 模同余组合（2026-12-17，多智能体并行交付 3/3）
+
+`GoldbachATG\SpectralPerturbInt.lean`（8 定理，213 行）。**目标**：§6.24 末开放方向的兑现——`U` 整数时的整环版 + 判据与模 `2^q` 同余刚性的组合。
+
+- 泛化：`similarity_det_eq_int`（`[CommRing K]` + `IsUnit U.det`，不用 `field_simp`——`h1 : U.det * (U⁻¹).det = 1` + `mul_assoc`/`mul_comm` 重排 + `one_mul`）、`similarity_mulVec_zero_iff_int`、`similarity_kernel_zero_int`（+ IsDomain，`mul_eq_zero` 逐点）、`similarity_rank_card_int`。
+- **核心新定理** `similarity_congr_det_ne_zero`：`1 < s` ∧ `IsUnit c` ∧ `∀ j, s ∣ d j` ∧ `IsUnit U.det` ⇒ `(U * (diagonal d + c•1) * U⁻¹).det ≠ 0`。证明：`Matrix.smul_one_eq_diagonal` 把 `c•1` 化成 `diagonal (fun _ => c)`（该引理可匹配加性 zsmul 项）→ det = ∏(c + d j) → `ZMod s` 层 `d j` 项全消（`ZMod.intCast_zmod_eq_zero_iff_dvd`）→ `φ(det) = φ(c)^card` 是单位幂 → `IsUnit.ne_zero`（`Nontrivial (ZMod s)` 由 `Fact (1 < s)`）→ det = 0 矛盾。`similarity_congr_det_ne_zero_two_pow`：`s = 2^q` 特例与 ModRigidity 口径对齐——**谱 2^q 整除、基线 c 为单位、扰动可逆基的结构化扰动恒非奇异**：同余刚性 × 任意可逆基扰动的组合判据。
+- rank 版：`similarity_congr_rank_card`（整环直接版——探针确认 `rank_of_det_ne_zero` 只需 `[CommRing][IsDomain]`）、`similarity_congr_rank_map_rat`（ℚ 化，`RingHom.map_det` 桥）。
+- **教训**：①`c • 1` 的 SMul 实例是加性 zsmul（`ZSMul.toSMul`，非逐点乘法 smul）——逐点 simp 出 `↑c j j` 残余，先 `rw [Matrix.smul_one_eq_diagonal]`；②`(∏ i : m, c + d i)` binder 悬空导致 unknown identifier——显式 `Finset.prod Finset.univ (fun i : m => c + d i)`；③prod_congr 分支里 `↑` 双重身份（`⇑(Int.castRingHom …)` vs 普通 `Int.cast`）pp 同形难分辨——用 `exact (map_add …).trans (by simp only […])` term 级桥接。
+
+### 6.28 多智能体并行批次 II：五模块交付（2026-12-17）
+
+用户指令「默认走三个及以上，最多十个智能体并行」——五个子智能体同时开工，全部交付、逐个 root 验收（编译 + grep sorry/native_decide + 公理审计复核）、全量 build 10 jobs 增量全绿、commit `9f14110` 之后新 commit。
+
+#### 6.28.1 MultiPointPerturb：多点镜像槽扰动（`GoldbachATG\MultiPointPerturb.lean`，5 声明）
+
+单点 `singleEntry` → 任意点集 `T ⊆ 素行集`：`multiEntry T` 每行 i∈T 在镜像槽 (i, mirror i) 放单位扰动。**核刚性**：c₁≠0 ∧ c₁+c₂≠0 ∧ (c₁•permBlockR + c₂•multiEntry T) *ᵥ v = 0 ⇒ v = 0——逐点两种 x 都给 v (mirrorP x) = 0，对合 mirrorP 满射收尾（**比单点版更整齐**：无需两分支讨论）。主定理 `rank_multiPerturb_eq`：任意 T 下 `rank (c•permBlockInt + multiEntry T) = goldbachCount n`（照 rank_singlePerturb_eq 结构：obtain ⟨M,hM⟩ + 支撑上界 + ℚ 层核刚性给 det≠0 + le_antisymm）。
+坑：`Matrix.map_add` 在 ℚ 化上下文把 f 统一成恒等（Application type mismatch）——绕开矩阵级 map_add，`ext i j` 逐点 `map_apply + add_apply`。
+
+#### 6.28.2 ZeroSlice：R=0 切面刻画（`GoldbachATG\ZeroSlice.lean`，9 定理）
+
+**分区空隙精确化**：Zi = 0（ℚ 化秩 ≤ 0 ⇒ Zi = 0）、q ≥ 1、素对存在时三分支**全不可满足**：
+- 禁贴近：`zero_slice_close_absurd`——Zi=0 ⇒ L = 2^q·Ki（Int.cast_injective 逐项读出）⇒ 吸附定理钉死 2^q•Ki = flattenInt n ⇒ 素行镜像项 2^q·Ki = 1 ⇒ 2^q ∣ 1 ⇒ q = 0 矛盾；
+- 禁同余：L ≡ 0 vs flattenInt ≡ 1 (mod 2^q)；
+- 禁纯格：L = 0 距素行项恰平方 1。
+综合定理 `zero_slice_partition_gap`（析取否定，**与 b 无关**）。**对偶正结果** `zero_slice_q_zero_reachable`：q=0 时 R=0 完全可达（L = Ki = flattenInt n，距离恰 0）——禁区精确归因于 q ≥ 1。
+坑：`Matrix.map_zero` 带旁目标 `↑0 = 0`（最隐蔽，pp.explicit 定位）；`rw` 留尾 `⊢ ↑1 = 1` 补 simp；`push_neg` 弃用改 `push Not at h`。
+
+#### 6.28.3 BudgetTightGeneral：一般 n 预算逐点取等（`GoldbachATG\BudgetTightGeneral.lean`，4 定理 + 3 定义）
+
+任意 T ⊆ goldbachRowSet n 的切分构造：genKi = T 行的镜像单位向量（rank ≤ |T|）、genZi = 2(flattenInt − genKi)（T 行与展平行 e_{mirror i} **逐项相消** ⇒ 支撑行 = S∖T ⇒ rank ≤ g−|T|，`flattenInt_row_prime` 新引理）、genA = flattenInt 精确（q=0，贴近 0）。主定理 `budget_tight_general`：**每个切分水平取等** `goldbachCount n = (g−|T|)+|T|`——预算界在所有中间水平都紧。端点：T=∅ 纯格（R=g）、T=S 全误差（Zi=0，衔接 OpenRegion/ZeroSlice）。
+坑：`.row p` 阻挡 `Matrix.map_apply`——先建无 .row 的 have 再 defeq 传入；∃ 绑定顺序 Zi/Ki/A 与匿名构造器顺序错位会静默类型错。
+
+#### 6.28.4 CountBound：goldbachCount 组合计数界（`GoldbachATG\CountBound.lean`，15 条）
+
+- `goldbachCount_le_primeCounting`：素行集 ⊆ Nat.primesLE n ⇒ r ≤ π(n)；
+- `goldbachCount_le_double_primeCounting_half`：按 p ≤ n/2 分半，高半经镜像单射入低半 ⇒ r ≤ 2π(n/2)；
+- 镜像结构：`goldbachRowSet_mirror_image`（S.image mirror = S）、`selfMirror_card_le_one`（不动点至多一个）；
+- **奇偶定理**：`card_mod_two_of_mirror_closed`（镜像封闭集基数奇偶 = 不动点个数奇偶，一般引理）⇒ `goldbachCount_odd_iff : goldbachCount n % 2 = 1 ↔ ∃ k, 2·k = n ∧ Nat.Prime k`（存在形式避开 n 奇时 Prime (n/2) 假命题陷阱）。
+坑：`Nat.primeCounting'` 是 List-based 不通 Finset——改 `Nat.primesLE` + `Nat.primesLE_card_eq_primeCounting`；`card_insert_of_not_mem` 已改名——union+disjoint 路线绕开 ite。
+
+#### 6.28.5 CongrUnit：单位倍数同余刚性（`GoldbachATG\CongrUnit.lean`，4 定理）
+
+同余区扩宽：素行子块 ≡ **c·permBlockInt**（c 奇 = ZMod (2^q) 单位）⇒ det ≠ 0（φ(det) = c'^card·(±1) 单位幂，`IsUnit.ne_zero`）⇒ rank ≥ goldbachCount n ⇒ 主推论 `goldbachCount_le_grid_rank_of_modCongr_unit`（分解 + 单位倍数同余 ⇒ goldbachCount ≤ R）。`modCongr_unit_of_congr`：c=1 与 ModRigidity 一致性检查。
+坑：`Nontrivial (ZMod 2^q)` 手搓（Mathlib 只有 ZMod (n+2) 实例）——⟨⟨0,1,…⟩⟩ + `ZMod.one_eq_zero_iff` + `Nat.one_lt_pow` + omega，linter 要求 `have` 非 `haveI`；`hsub` 加法交换序补 ring；`Mathlib.Algebra.Matrix.Determinant.Basic` 无 olean 用 `Mathlib.LinearAlgebra.Matrix.Determinant.Basic`。
+
+#### 并行工程纪要
+
+- `multi-point` 首派因上下文额度耗尽未产出文件（只完成勘察）——重派 `multi-point-2` 带勘察结论从零写，一次收敛。**经验：brief 内嵌勘察结论（签名、真实形态、坑）能显著缩短新 agent 的探索期**。
+- 五模块相互独立、文件无交集，公共文件（README/研究文档）由主控最后统一同步——零冲突。
+- 全批次验收协议：独立编译 + grep sorry/native_decide + 公理审计（临时 #print axioms 文件用完删）+ 全量 build。43 条新定理全部标准三公理。
+
+## 七、附：外部文献速递（2026-12-17 新增，两篇全文已抽取存 `verification\refs\`）
+
+### 7.1 Pengbin Feng（USC）《Arithmetic Tensor Geometry and the Cost of Sharing Information》
+
+arXiv:2612.21913v1（stat.AP，2026-12-14，142 页），OpenAI ATG 的独立综述/再推导。全文文本：`refs\feng-atg-cost.txt`（440K chars）。
+
+**对本地链条的直接价值——§4.3（"A determinant measured in two ways"）**：作者用矩阵语言独立重证了我们 DivisibleRank→RankBound→DetUpper 整条链。设定 `B = Z + G = I_r − L`，`‖L‖_F ≤ ε√r`（0 ≤ ε < 1），Z 的元素 ∈ 2^{−b}ℤ（b = 分数位）、G 的元素 ∈ 2^qℤ（q = 低位不受扰），s = rank B、R = rank Z：
+
+1. **核空间论证**：s ≥ (1−ε²)r > 0。
+2. **行列式展开下界**：选中 s×s 子式 D，按每行取 Z 行或 G 行展开；取 k 行来自 Z 的项提出 2^{−bk}·2^{q(s−k)}，指数 q(s−k)−bk 在 k = R 处最小，故 **|D| ≥ 2^{q(s−R)−bR}**——与本地 `RankBound.abs_det_ge_pow_of_grid`（指数 q(s−R)−bR）逐字一致。
+3. **投影上界**：P 为 B 行空间正交投影，`‖I_r − B‖²_F = (r−s) + ‖P−B‖²_F ≤ ε²r` ⇒ ‖P−B‖²_F ≤ ε²r − (r−s) ≤ ε²s ⇒ ‖B‖ ≤ (1+ε)√s ⇒ **|D| ≤ (1+ε)^s**——与本地 DetUpper AM–GM 链同结果（本地的 Frobenius/均值路径给同一上界；投影论证是获得 ε²s 精化的更短路径）。
+4. **合并**：R ≥ s[q − log₂(1+ε)]/(q+b)——与本地 `rank_lower_bound_of_grid`（C/s = (1+ε)² 时）逐字一致；**精化形式 R/r ≥ (1−ε²)(q − log₂(1+ε))/(q+b)**（用 s ≥ (1−ε²)r）。
+
+⇒ 本地形式化目标被独立文献确认；**新增形式化靶**：定量核空间步 `rank B ≥ (1−ε²)·r`（需 ‖I−B‖²_F = (r−s) + ‖P−B‖²_F 的投影分解），可作为 ErrorTradeoff 的推广模块。
+
+**§4.5 Theorem 4.1（two-error 渐近价格界，引 OpenAI [39] Thm 1.1/Cor 1.2）**：Y^⊗n = Zn + Gn + Ln，Zn ∈ 2^{−bn}ℤ、Gn ∈ 2^{qn}ℤ，b_n/q_n → 0 且相对误差 → 0 ⇒ liminf P(Zn)/n ≥ w(Y)（几何价格 = 半周长/平均宽度 × log₂ 字母表）。有限版（式 4.3）：α = log₂(1+3ε)、β = b/(b+q)，α+β < 1 时 (1−α−β)[w(Y) − P(Z)] ≤ (α+β)·diam(S)·log₂ D_Y + Δ(S)·log₂ 3。这是「分享信息的代价」框架的渐近引擎。
+
+**§4.4 的警示**：三站点时三种 flattening 秩全为 d 但价格差无界（Y vs U 例，d = 4096 时代价差 ≥ 3.62）——**flattening 秩检验在 ≥3 站点会漏掉代价差**；本地哥德巴赫展平是 2 站点（行/列），flattening 秩路线在此不受影响，这一点值得在文档中记录为适用边界。
+
+
+### 7.2 Matthew Eltgroth《Dynamical Neglectons: A Taxonomy of Invisible Obstructions Across Mathematics》
+
+Zenodo DOI 10.5281/zenodo.19140974（2026-03-20，72 页）。全文文本：`refs\neglecton-taxonomy.txt`（185K chars）。
+
+- 纲领：以非半单张量范畴的 negligible ideal + Geer–Patureau-Mirand–Virelizier modified trace 形式化「从 almost all 到 all」的范畴型障碍；transfer-functor tower、wild-phase 判据 β₁ ≥ 2、自由度阈值 deff = 3（区分已解：三元哥德巴赫；未解：二元哥德巴赫、孪生素数）。
+- **§5 Goldbach neglecton**（对本地最相关）：筛塔 Rm = (Z/ΠmZ)^×（Πm = 前 m 素数之积），转移算子 Pm(r) = (N−r) mod Πm——与本地展平/镜像结构同型（对合配对）。Theorem 5.1（engine-ghost coupling）：(i) 有限层平凡性 Eγ(ωm) = 0；(ii) 若模 Πm 的实特征无 Siegel 零（β > 1 − c/log q），则二元哥德巴赫对充分大 N 成立；(iii) 由 Deuring–Heilbronn 斥力，至多一个 Siegel 零，归约到 O(m) 个 Legendre 符号特征 L(s, (·/pᵢ))。
+- **评估**：本质是对经典「例外零归约」的范畴语言重述（筛塔 + Dirichlet L + Siegel–Walfisz + Deuring–Heilbronn），自承 Riemann/Navier–Stokes 部分形式化、其余为类比；**未 Lean 验证，无可直接引用的新形式化引理**。对本地路线的价值是结构对照：其转移算子与本地 `flatten` 镜像对合同构，其「有限层平凡 + 逆极限衰减」二分与本地「精确展平相图刚性（§6.13）vs 格点近似自由度（§6.14）」二分在方法论上同构。
+
+---
+
+## 八、附：本次已核对的外部事实
+
+- `MathAgent-Local\lean-core\lean-toolchain` = `leanprover/lean4:v4.37.0-rc2`；mathlib rev `0c200c9b54fe785fbaeea52be8f47c60245788bc`（本地 `.lake\packages\mathlib` HEAD 相同）。
+- 本地 `lean-core` 的 `lakefile.toml` 目标：MathCore、MathCore2、Domain*（8 个）、verify-math、verify-math2、verify-math3。
+- 哥德巴赫在 mathlib 中无形式化（仅 `NumberTheory/Fermat.lean:100` 提到 Fermat 数两两互素）。
+- 文中所有 GitHub 仓库均为公开仓库，引用日期 2026-12-15。

@@ -1,0 +1,20 @@
+/.toolchain/
+/.lake/
+/.tools/
+__pycache__/
+
+# 构建产物与临时文件
+*.log
+*.olean
+*.ilean
+*.bak
+*.bak-*
+
+# 探针 / 临时脚本
+_probe*.lean
+_audit*.lean
+*_probe*.lean
+
+# 会话临时文件
+_tmp/
+*.tmp

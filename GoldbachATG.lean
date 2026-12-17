@@ -1,3 +1,7 @@
+/-
+Copyright (c) 2026 murongyunye and contributors
+SPDX-License-Identifier: Apache-2.0
+-/
 import Mathlib.Data.Nat.Prime.Basic
 import Mathlib.Data.Matrix.Basic
 import Mathlib.LinearAlgebra.LinearIndependent.Lemmas

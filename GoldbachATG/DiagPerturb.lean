@@ -1,6 +1,6 @@
 /-
-Copyright (c) 2026 MathAgent. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
+Copyright (c) 2026 murongyunye and contributors
+SPDX-License-Identifier: Apache-2.0
 
 # Goldbach 对角扰动实例机制（DiagPerturb）
 

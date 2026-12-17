@@ -1,6 +1,6 @@
 /-
-Copyright (c) 2026 MathAgent. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
+Copyright (c) 2026 murongyunye and contributors
+SPDX-License-Identifier: Apache-2.0
 
 # Goldbach 模 2^q 同余刚性之单位倍数推广（CongrUnit）
 

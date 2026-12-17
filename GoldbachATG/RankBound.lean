@@ -1,6 +1,6 @@
 /-
-Copyright (c) 2026 GoldbachATG. All rights reserved.
-Released under Apache 2.0 license.
+Copyright (c) 2026 murongyunye and contributors
+SPDX-License-Identifier: Apache-2.0
 
 # Robust cut-rank lower bound with a power-of-two grid
 

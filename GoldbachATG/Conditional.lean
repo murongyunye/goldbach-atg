@@ -1,5 +1,6 @@
 /-
-Copyright (c) 2026 YG. All rights reserved.
+Copyright (c) 2026 murongyunye and contributors
+SPDX-License-Identifier: Apache-2.0
 -/
 import GoldbachATG
 import GoldbachATG.GranularRigidity

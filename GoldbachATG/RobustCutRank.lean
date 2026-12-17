@@ -1,3 +1,7 @@
+/-
+Copyright (c) 2026 murongyunye and contributors
+SPDX-License-Identifier: Apache-2.0
+-/
 import GoldbachATG.LocalSupport
 import GoldbachATG.RankBound
 import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv

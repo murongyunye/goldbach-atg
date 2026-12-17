@@ -1,6 +1,6 @@
 /-
-Copyright (c) 2026 MathAgent. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
+Copyright (c) 2026 murongyunye and contributors
+SPDX-License-Identifier: Apache-2.0
 
 # 对合矩阵的谱投影分解与 Goldbach 镜像置换块（MirrorDecomp）
 

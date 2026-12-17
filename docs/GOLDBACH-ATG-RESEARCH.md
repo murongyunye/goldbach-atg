@@ -618,6 +618,28 @@ GridInstance（单点）/DiagPerturb（对角）是「可逆扰动」的两个�
 - **教训**：①`structure … : Prop` 的字段必须是证明（不能有 `Prop` 字段），接口用 `Type`；②`Iff.mpr` 是 `b → a`（rank→count），
   要 count→rank 用 `.mp`；③`rw [iff]` 在目标为右端形态时可能不匹配，用 `(iff n).mp/.mpr` 项级组合更稳。
 
+### 6.33 `WeightedBridge.lean`：加权桥——把外部圆法结果接到 ATG 秩世界
+
+- **动机**：§6.32 的 bridge 调研定位到唯一缺口是「外部解析输入 ⇒ 秩 ≥ 1」；goldbach.tech 研究台已核验
+  `L-goldbach-effective-arc-endpoint-bridge`（主弧 `c·n` 下界 + 次弧 `−(c/2)n` 下界 ⇒ 加权对数卷积正性），
+  而本仓库已有 `goldbachLogCorr_pos_iff_goldbachCount_pos`（`Weight.lean`）与 `goldbachCount_pos_iff_rank_pos`（`ForwardReduction.lean`）。
+  本模块把这两环接起来，使缺口精确压缩到外部解析命题「次弧节省」。
+- **6 条声明**（全部零 sorry，公理仅标准三）：
+  * `isGoldbachSum_of_logCorr_pos (n) (h : 0 < goldbachLogCorr n) : IsGoldbachSum n`；
+  * `rank_pos_of_logCorr_pos (n) (h) : 0 < rank(ℚ化 flattenInt n)`——**非循环桥**，组合
+    `goldbachLogCorr_pos_iff_goldbachCount_pos` 与 `goldbachCount_pos_iff_rank_pos`；
+  * `logCorrForwardInput (n) (h) : ForwardInput n`——以 `0 < goldbachLogCorr n` 为 `input` 的实例（不含 flattenInt/count）；
+  * `logCorrForwardInput_rank_pos`：实例输出与直接桥一致；
+  * `structure ArcDecomposition (n)`：`major : ℝ`、`minor : ℝ`、`decomp : goldbachLogCorr n = major + minor`（外部圆法提供）；
+  * `rank_pos_eventually_of_arc_bounds (D) (hc) (hmajor) (hminor) : ∀ n≥4 偶, 0 < rank`——主弧 `c·n` 下界 + 次弧 `−(c/2)n` 下界 ⇒ 秩正（`nlinarith` 从 `decomp` 得卷积正）；
+  * `arcForwardInput (n) (hn4) (hne) (d) (hc) (hmajor) (hminor) : ForwardInput n`。
+- **诚实边界**：`ArcDecomposition` 由外部提供，本模块不构造它，也不证明主弧/次弧下界——因此**不**证明哥德巴赫；
+  它把整条「圆法 ⇒ 秩正」链条形式化到只剩两个外部解析输入（主弧下界已由 goldbach.tech 核验，次弧节省仍开放）。
+- **验证**：`lake build GoldbachATG.WeightedBridge` OK（6988 jobs）；6 条声明 `#print axioms` 全为
+  `[propext, Classical.choice, Quot.sound]`；全量审计 448/448（理论链 439，native_decide 9）。
+- **教训**：`goldbachLogCorr_pos_iff` 是带 `(n : ℕ)` 参数的定理，须写 `(goldbachLogCorr_pos_iff n).mp`，不能写 `goldbachLogCorr_pos_iff.mp`；
+  `noncomputable def` 中未使用的证明参数改名前加 `_` 消除 linter warning；`nlinarith` 可直接从 `decomp` + 两个弧界 + `0 < (n:ℝ)` 推出卷积正。
+
 ## 七、附：外部文献速递与引用关系（2026-12-17）
 
 引用规范：外部素材一律以**官方 GitHub 仓库、Discussion、arXiv/Zenodo 预印本与论文**为准；

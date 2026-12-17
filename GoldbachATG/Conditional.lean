@@ -42,7 +42,9 @@ namespace GoldbachATG
 /-- **密度假设接口**（外部已证结果的引入点）：存在绝对常数 `δ > 0` 使
 每个 `n ≥ 4` 的有序 Goldbach 表示数满足 `goldbachCount n ≥ δ·n/(log n)²`。
 
-GRH 蕴含此式（δ 取某个绝对正常数）；有限 n 由数值验证覆盖；
+GRH 单独只给例外集上界 `E(X) ≪ X^(1/2+ε)`，不足以推出对每个偶数成立的正密度下界；
+当前公开文献中该全称下界需额外谱假设（Li–Liu 2026 的 Hypothesis S）或零对关联假设 PC，
+详见 `docs/BRIDGE-PREREQUISITES-ANALYSIS.md`。有限 n 由数值验证覆盖；
 启发式（singular series 主项 `2·C₂`）给出 δ ≈ 1.32。 -/
 def densityHyp (δ : ℝ) : Prop :=
   ∀ n : ℕ, 4 ≤ n → δ * n / (Real.log n) ^ 2 ≤ (goldbachCount n : ℝ)

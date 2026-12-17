@@ -585,6 +585,39 @@ GridInstance（单点）/DiagPerturb（对角）是「可逆扰动」的两个�
   ④`mem_sup` 的 `refine` 分量顺序是 `⟨y, hy, z, hz, hsum⟩`；⑤`one_add_mulVec` 改写前不要重复 `rw`
   （`rw` 已把目标闭合时再加一条会 "No goals"）。
 
+### 6.32 `ForwardReduction.lean`：前向归约骨架 + 候选桥闸门筛选（方向缺口的显式化）
+
+- **背景**：外部审计（2026-12-17）指出库内全部结论是「计数 → 秩」上界或等价重编码，距
+  `goldbachCount n > 0` 存在方向缺口；并给出硬约束：不做横向铺模块、不循环论证、三道闸门
+  （非循环性 / 奇偶性诱饵 / 数值证伪）先行。
+- **`GoldbachATG/ForwardReduction.lean`**（import `GoldbachATG.DivisibleRank`，7 条声明）：
+  * `goldbachCount_pos_iff_rank_pos (n) : 0 < goldbachCount n ↔ 0 < rank (ℚ化 (flattenInt n))`（`rw [rank_flattenInt_eq n]` 一行闭合）；
+  * `goldbachCount_pos_of_rank_pos`、`isGoldbachSum_of_rank_pos`（`goldbachCount_pos_iff.mp`）；
+  * `goldbachCount_pos_of_imp_rank_pos (n) {H : Prop} (hH : H) (h : H → 0 < rank …) : 0 < goldbachCount n`；
+  * `structure ForwardInput (n : ℕ) : Type`（字段 `input : Prop`、`hinput : input`、`bridge : input → 0 < rank …`）
+    + `goldbachCount_pos_of_forwardInput` / `isGoldbachSum_of_forwardInput`——**唯一未证的是 `bridge`**，
+    作为显式字段而非 `sorry`；`Prop`-值 structure 不能含 `Prop` 字段（投影生成报错），故用 `Type`；
+  * `strongGoldbach_iff_rank_pos : StrongGoldbach ↔ ∀ n, 4 ≤ n → Even n → 0 < rank (ℚ化 (flattenInt n))`
+    （`goldbachCount_pos_iff_rank_pos` 的 `.mp/.mpr` 与 `goldbachCount_pos_iff` 桥接；`.mpr` 方向是 rank→count）。
+  * 循环性警告写入模块 docstring：因 `rank = goldbachCount` 精确，任何只涉及 `flattenInt` 自身的充分条件都与结论等价。
+- **已排除的弱假设**（模块 docstring 与研究文档 `docs/FORWARD-REDUCTION.md` §2）：
+  `OpenRegion`（三刚性前提全假的开放区非空、刚性下界失效）；`SharedLabel`（`a_S = m/n² < 1`，非 shared-label 对角积支撑）；
+  `SingularSeries`（`main_term_positivity_not_counting`：主项正性与 `goldbachCount 2 = 0` 并存）。
+- **候选桥闸门筛选**（`docs/FORWARD-REDUCTION.md` §3；脚本 `scripts/screen_candidates.py`）：
+  * **C1 逐项 HL 主项/误差分离**（M1）：non_circular PASS；parity_decoy FAIL（只用筛法型大小信息，奇偶盲诱饵同样满足）；
+    python_check **FAIL**：`max_{odd i≥3} S(n)/(ln i·ln(n−i))` 在偶数 `n ≤ 200000` 上最后超过 1/2 的是
+    **n = 4620**（样本 n=1000→0.23207、10000→0.17399、100000→0.13918；渐近 `S(n)/(ln3·ln n) → 0`）。
+    → **DROP**。失败项：逐项主项 `1/ln n` 衰减；圆法必须走全局弧积分/平均。
+  * **C2 三元 3-site 张量**（M2）：non_circular PASS；parity_decoy PASS（无奇偶障碍）；python_check 仅一致性
+    （`r_3(n)>0` 对 `[7,20001]` 全部 9998 个奇数成立，最小 3 在 n=7）——无 ATG 特有可证伪定量不等式 → 本轮 **DROP**。
+  * **C3 Chen 1+2**（M3）：non_circular PASS；parity_decoy PASS；python_check 仅一致性（`c_12(n)>0` 对 `[4,20001]` 偶数成立，最小 1 在 n=4）→ 本轮 **DROP**。
+  * 结论：无候选通过全部三闸门进入 Lean 形式化；**最高杠杆瓶颈**是「算术/解析输入 ⇒ 秩 ≥ 1」的桥不存在，
+    下一步以 M2 为试验台写出显式定量副弧假设并证「定量假设 ⇒ 秩 ≥ 1 ⇒ IsTernaryGoldbachSum n」的条件归约。
+- **验证**：lean-core `lake env lean` exit=0；发布仓库 `lake build GoldbachATG.ForwardReduction` OK；
+  `scripts/audit.ps1` 覆盖根模块 + 40 子模块 = 41 个 `.lean`，**442/442 PASS**，native_decide 9 条单独归类，理论链 433 条仅标准三公理。
+- **教训**：①`structure … : Prop` 的字段必须是证明（不能有 `Prop` 字段），接口用 `Type`；②`Iff.mpr` 是 `b → a`（rank→count），
+  要 count→rank 用 `.mp`；③`rw [iff]` 在目标为右端形态时可能不匹配，用 `(iff n).mp/.mpr` 项级组合更稳。
+
 ## 七、附：外部文献速递与引用关系（2026-12-17）
 
 引用规范：外部素材一律以**官方 GitHub 仓库、Discussion、arXiv/Zenodo 预印本与论文**为准；

@@ -2,7 +2,7 @@
 
 ## 结论
 
-**435 条顶层声明（根模块 `GoldbachATG.lean` + 39 个子模块，共 40 个 `.lean` 文件）全部仅依赖标准三公理的子集，零 `sorry`。**
+**442 条顶层声明（根模块 `GoldbachATG.lean` + 40 个子模块，共 41 个 `.lean` 文件）全部仅依赖标准三公理的子集，零 `sorry`。**
 
 ```
 [propext, Classical.choice, Quot.sound]
@@ -17,7 +17,7 @@
 - `BoundedCheck.lean`：`goldbach_verified_upto_20002`、`goldbach_up_to_20002`、`goldbach_even_up_to_20002`（4..20002 偶数）；
 - `BoundedCheck20000.lean`：`goldbach_verified_upto_40002`、`goldbach_up_to_40002`、`goldbach_even_up_to_40002`（4..40002 偶数）。
 
-理论证明链（其余 426 条声明）严格标准三公理。
+理论证明链（其余 433 条声明）严格标准三公理。
 
 ## 可复现审计
 
@@ -43,6 +43,7 @@ $env:DOTNET_EnableDiagnostics = "0"
 | 2026-12-17 | 391 | 38 | PASS（+CauchyPrice/SharedLabel/SingularSeries；BoundedCheck20000 六条数值声明归类） |
 | 2026-12-17 | 391 | 38 | PASS（工具链升级 Lean 4.37.0-rc2 → 4.37.0 正式版 `8ace68f`；mathlib 全量重建 6640 jobs，审计脚本改自动探测 `.toolchain` 下最新正式版，避免硬编码路径失效） |
 | 2026-12-17 | 435 | 39 子模块 + 根模块 | PASS（+MirrorDecomp；审计脚本纳入根模块 `GoldbachATG.lean`，native_decide 数值声明 9 条单独归类；理论证明链 426 条仅标准三公理） |
+| 2026-12-17 | 442 | 40 子模块 + 根模块 | PASS（+ForwardReduction 前向归约骨架 7 条声明；native_decide 数值声明仍 9 条单独归类；理论证明链 433 条仅标准三公理） |
 
 ## 方法说明
 

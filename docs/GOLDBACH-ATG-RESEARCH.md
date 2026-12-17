@@ -695,6 +695,64 @@ GridInstance（单点）/DiagPerturb（对角）是「可逆扰动」的两个�
   `theorem`（Lean 不允许 theorem 类型是 Prop 之外的 Sort）；③ `densityHyp_of_analytic` 用 `let hd := …; exact ⟨hd.1, hd.2.1, hd.2.2⟩`
   从 subtype 投影，比 `rcases` 更稳。
 
+### 6.36 `OpenRegionUnbounded.lean`：开放区反例的一般化 + 前向归约链接（2026-12-17，任务3A）
+
+- **动机**：§6.23 开放前沿①（真正的开放区 `b≥1` 且非贴近且不同余无下界）此前只有 `n=5` 单例
+  （§6.25 `OpenRegion.lean`）。本模块把反例一般化到**任意有 Goldbach 表示的 `n`**，并把结论接进
+  `ForwardReduction` 主链（"强化链接"）。
+- **4 条声明**（零 sorry，公理仅标准三）：
+  * `openRegion_unbounded (n) (hg : 0 < goldbachCount n)`：∃ `b q L Zi Ki`，`1≤b ∧ 1≤q ∧ Ki≠0 ∧`
+    格点分解 ∧ 平方距离和 ≥ 1 ∧ `rank(Zi.map cast) ≤ 0 ∧ 0 < goldbachCount n`；构造 `b=q=1, Zi=0, Ki=全1, L=常数2`，
+    非贴近取 `(0,0)` 处 `goldbachFlatten n 0 0=0`（`Nat.not_prime_zero`）得 `(2−0)²=4≥1`，两级 `Finset.single_le_sum`。
+  * `openRegion_not_modCongr (n) (hg)`：同构造下某素行 `(p, n−p)` 处 ZMod 2 不同余——`2 ≡ 0` 而 `flattenInt n p (n−p)=1`，
+    由 `hg → goldbachConv_pos_iff_exists` 取素对。
+  * `noncomputable def forwardInput_of_openRegion (n) (hg)`：把具体算术输入 `0 < goldbachCount n` 装进
+    `ForwardInput n`，`bridge := (goldbachCount_pos_iff_rank_pos n).mp`（来自 ATG 自身 `rank_flattenInt_eq`，非循环）；
+  * `isGoldbachSum_of_openRegion` 链：经 `isGoldbachSum_of_forwardInput` 复原 `IsGoldbachSum n`。
+- **意义**：开放区三刚性前提（纯格/同余/贴近）全失效，故 `ForwardInput.bridge` 必须由外部算术/解析输入承担——
+  这正是"开放区无下界"的精确含义，也是 §6.32 候选桥闸门的反例依据。
+- **验证**：`lake env lean`/`lake build GoldbachATG.OpenRegionUnbounded` exit=0（7006 jobs）；4 条声明公理审计全标准三。
+- **教训**：①`theorem` 不能返回 `Type`（`ForwardInput n` 是 Type）→ 用 `noncomputable def`；②`norm_num` 不化简 ZMod 等式，
+  改用 `(1 : ZMod 2)` 字面量 + `ZMod.natCast_self 2`；`Int.cast 1` 与 numeral `1` 在 `rw` 中不统一。
+
+### 6.37 `TightBudgetLink.lean`：误差预算取等的一般化 + 前向归约链接（2026-12-17，任务3B）
+
+- **动机**：§6.23 开放前沿②（`Ki≠0` 且 `R<r` 的 `R+K=r` 紧性）此前只有 `n=5`、`q=0` 单例（§6.26 `BudgetTight.lean`）。
+  本模块对任意 `n` 给出**真实秩取等**并接进前向归约。
+- **15 条声明**（零 sorry，公理仅标准三），分四组：
+  * 秩线性代数：`tight_rank_smul_eq_of_ne_zero`（域上非零标量倍不改秩）、`tight_matrix_rank_pos_of_ne_zero`、
+    `tight_rank_pos_of_int_matrix_ne_zero`（整数矩阵非零 ⇒ 实化秩正）；
+  * 误差可分性：`tight_one_le_budgetK_of_nonzero_error`——`q≥1` 分解下 `Ki≠0 ∧ rank(Kiℝ)≤K ⇒ 1≤K`
+    （一般切分 `R+K≥r+1` 会被 Z 侧预算下降抵消，故采用此稳定版本）；
+  * 真实秩取等：`tight_rank_flattenInt_real_eq`（`rank(flattenInt n ℝ)=goldbachCount n`）、
+    `tight_pure_grid_decomp/close/z_rank/k_rank`（`T=∅` 的纯格端点：`genZi n ∅` 实化秩 = `goldbachCount n`，`genKi n ∅=0`）、
+    **`tight_budget_rank_equality`**（任意 `n` 存在 `Zi Ki A` 满足分解+贴近且 `goldbachCount n = rank(Ziℝ)+rank(Kiℝ)`）；
+  * 前向归约：`structure TightBudgetInput`、`goldbachCount_pos_of_tightBudgetInput`、
+    `isGoldbachSum_of_tightBudgetInput`、`budget_tight_forwardInput`、`isGoldbachSum_of_budget_tight_forwardInput`。
+- **与 §6.27 BudgetTightGeneral 的差异**：后者给出任意 `T⊆goldbachRowSet n` 的预算 Split（上界语义）；
+  本模块取纯格端点 `T=∅` 证明**真实秩取等**（非仅预算上界），并把紧预算结构封装成 `TightBudgetInput` 接通 `ForwardInput n`。
+- **验证**：`lake env lean`/`lake build GoldbachATG.TightBudgetLink` exit=0（6992 jobs）；15 条声明公理审计全标准三。
+- **教训**：①标量秩等式避免 `rw [hM]`（会改掉目标里全部 `M`）→ 用 `congrArg Matrix.rank hM`；
+  ②Finset → Set membership 需显式过 `Finset.mem_coe`；③贴近平方和证明中 `hzero` 左端须与 `simp` 展开形态完全一致，否则成闲置假设。
+
+### 6.38 `LiuNormCondition.lean`：Hypothesis S 算子范数条件的具体化（2026-12-17，任务1，强化链接）
+
+- **动机**：§6.35 `GRHPlusSBridge.lean` 的 `AnalyticDensityInput.spectral` 目前是空 `Prop`，无法核对。
+  本模块按调研 §3 的 Li–Liu 论文（Hexagon 2612.01076v1）把它具体化为**解析算子范数条件**，并本地证明其内部算术一致性，
+  完成"外部解析假设 ↔ ATG 秩接口"的形态桥接。
+- **结构 `LiuSpectralData`**（字段全为解析量及正性，**不含** `goldbachCount`/`densityHyp`/`flattenInt`/ATG 秩，保证非循环）：
+  `S h TNorm : ℕ → ℝ`，`hSpos : ∀ N≥4, 0<S N`，`hhpos : ∀ N≥4, 0<h N`，`hTnonneg : ∀ N≥4, 0≤TNorm N`。
+  * `liuEta d N = h(N)²·(log N)³/((N:ℝ)·S N)`，`liuDelta d N = S N/(N:ℝ)·√((log N)³)`（用 `sqrt` 避开 rpow 分数幂）；
+  * `liuHypothesisS d := ∀ᶠ N in atTop, Even N → η_N ≤ 1/4 ∧ ‖T_N‖ ≤ δ_N/(2η_N(1−η_N))`（论文 Theorem 6.1 的算子范数形式）。
+- **本地算术一致性引理（核心本地贡献，全部真证）**：`liuEta_pos`（`Real.log_pos`+`pow_pos`+`div_pos`）、
+  `liu_one_sub_eta_pos`、`liu_denom_pos`、`liu_eta_le_quarter_iff`（`div_le_iff₀` 消去除法后 `nlinarith` 得交叉乘）、
+  **`liu_norm_bound_simplify`**（`Real.sq_sqrt` 改写 `log³N=(√(log³N))²` + `field_simp` 得范数界的闭式化简）。
+- **接回主链**：`liuInput GRHcond d bridge : AnalyticDensityInput`（`spectral` 取 `liuHypothesisS d`）与
+  `strongGoldbach_of_liu`（调 `strongGoldbach_of_analytic`）。
+- **诚实边界**：`hypothesisS ⇒ densityHyp` 的数论重量仍由显式 `bridge` 参数（外部 Li–Liu 定理）承担，本模块只形式化解析条件形态与算术一致性。
+- **验证**：`lake env lean`/`lake build GoldbachATG.LiuNormCondition` exit=0（6998 jobs）；7 条声明公理审计全标准三。
+- **教训**：①`ring` 不闭合 `√(r²)²=r²` → `field_simp` 后 `simp`；②`rw [← hsq]` 会同时改写外层 `sqrt` 内的 `log³N`，域化简后须靠 `simp` 归一 `sqrt(r²)`；③`simp [abs_of_pos hrpos]` 触发未用参数警告 → 改 `simp`。
+
 ## 七、附：外部文献速递与引用关系（2026-12-17）
 
 引用规范：外部素材一律以**官方 GitHub 仓库、Discussion、arXiv/Zenodo 预印本与论文**为准；

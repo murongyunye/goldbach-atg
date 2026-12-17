@@ -1,7 +1,7 @@
 # goldbach-atg
 
 算术张量几何（Arithmetic Tensor Geometry, ATG）视角下的哥德巴赫猜想形式化：Lean 4 + Mathlib，
-43 个子模块（`GoldbachATG/` 下 43 个 `.lean`，加根模块 `GoldbachATG.lean` 共 44 个文件），全部定理零 `sorry`。
+46 个子模块（`GoldbachATG/` 下 46 个 `.lean`，加根模块 `GoldbachATG.lean` 共 47 个文件），全部定理零 `sorry`。
 理论证明链公理审计仅标准三公理 `[propext, Classical.choice, Quot.sound]`；另有 9 条有限数值核验声明
 使用 `native_decide`（oracle 计算检验，非理论证明链，单独归类，见「公理审计」）。
 
@@ -86,6 +86,9 @@ lake build GoldbachATG
 - `WeightedBridge.lean` — 加权桥：把外部圆法结果接到 ATG 秩世界——`rank_pos_of_logCorr_pos`（加权对数卷积正性 ⇒ 展平秩 > 0，非循环）、`logCorrForwardInput`（以 `0 < goldbachLogCorr n` 为输入的 `ForwardInput` 实例）、`ArcDecomposition` + `rank_pos_eventually_of_arc_bounds`（把主弧 `c·n` 下界与次弧 `−(c/2)n` 下界压缩成充分大偶数的秩正性；缺口精确落在外部解析命题「次弧节省」）
 - `ExceptionalSet.lean` — 例外集接口：`goldbachExceptions X`（到 X 为止无 Goldbach 表示的偶数集）、`exceptionHyp θ`（E(X) ≤ X^θ，GRH 真正能承担的输入，θ=1/2+ε）、`rank_pos_iff_not_mem_exceptions`（偶数在范围内时非例外 ⇔ 展平秩 > 0，无条件）、`goldbachExceptions_empty_iff_strong`（例外集全空 ⇔ 强哥德巴赫），把 GRH 例外集上界接进 ATG 秩世界，修正「GRH ⇒ 全称密度下界」的过度声称
 - `GRHPlusSBridge.lean` — GRH + Hypothesis S 条件桥（Li–Liu 路线）：`AnalyticDensityInput`（外部解析输入包，`bridge : GRH → S → {δ // 0<δ ∧ densityHyp δ}`）、`strongGoldbach_of_analytic`（外部 GRH+S ⇒ StrongGoldbach）、`forwardInput_of_analytic`（把外部输入装进 ForwardInput 桥）、`gridRank_ge_of_analytic_close/modCongr`（叠加 ATG 刚性得格点秩下界）；不证 GRH/S/猜想，只固定接口并接到 ATG 秩世界
+- `OpenRegionUnbounded.lean` — 开放区反例一般化：`openRegion_unbounded`（任意有 Goldbach 表示的 n，∃ b≥1,q≥1,Ki≠0 满足分解+非贴近+`rank(Zi)≤0<goldbachCount n`，三刚性前提全失效）、`openRegion_not_modCongr`（素行 ZMod 2 不同余）、`forwardInput_of_openRegion`（把开放区算术输入装进 ForwardInput，bridge 来自 ATG 自身），证明开放区无下界且桥必须由外部输入承担
+- `TightBudgetLink.lean` — 误差预算取等的一般化：`tight_budget_rank_equality`（任意 n 存在 Zi Ki A 满足分解+贴近且 `goldbachCount n = rank(Ziℝ)+rank(Kiℝ)` 真实秩取等）、`tight_one_le_budgetK_of_nonzero_error`（Ki≠0 ⇒ K≥1）、`TightBudgetInput` + `budget_tight_forwardInput`（紧预算结构接进前向归约主链）
+- `LiuNormCondition.lean` — Hypothesis S 算子范数条件具体化：`LiuSpectralData`（纯解析字段，非循环）、`liuEta`/`liuDelta`/`liuHypothesisS`（`∀ᶠ N, Even N → η_N≤1/4 ∧ ‖T_N‖≤δ_N/(2η(1−η))`，论文 Thm 6.1 形态）、本地算术引理 `liuEta_pos`/`liu_eta_le_quarter_iff`/`liu_norm_bound_simplify`、`liuInput`/`strongGoldbach_of_liu` 接回主链；把空 Prop 的 `spectral` 变成可核对解析命题
 - `RefineBound.lean` — 无条件自然维数实例
 - `CountBound.lean` — 素计数上界与模 2 结构
 - `Residue.lean` / `Weight.lean` — 剩余类与权重
@@ -148,7 +151,7 @@ lake build GoldbachATG
 - `BoundedCheck.lean`：`goldbach_verified_upto_20002` 及由它推出的 `goldbach_up_to_20002`、`goldbach_even_up_to_20002`；
 - `BoundedCheck20000.lean`：`goldbach_verified_upto_40002` 及由它推出的 `goldbach_up_to_40002`、`goldbach_even_up_to_40002`。
 
-一键复核（构建后运行；脚本扫描根模块与全部子模块，当前覆盖 464/464 条声明）：
+一键复核（构建后运行；脚本扫描根模块与全部子模块，当前覆盖 494/494 条声明）：
 
 ```pwsh
 .\scripts\audit.ps1    # 扫描全部模块逐条 #print axioms，覆盖不足即 FAIL

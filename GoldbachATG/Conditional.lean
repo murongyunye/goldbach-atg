@@ -14,8 +14,10 @@ ATG 方法（格点相图、模同余刚性、粒度吸附、割秩界）是本�
 本模块把这类**外部已证结论**以显式假设接口的形式引入：
 
 * `densityHyp δ`：表示数密度下界 `goldbachCount n ≥ δ·n / (log n)²`
-  （GRH 可给出绝对正常数 δ；Helfgott 类数值验证覆盖有限 n；
-  singular series 启发式给出 δ ≈ 2C₂ ≈ 1.32）。
+  （GRH **单独只给例外集上界** `E(X) ≪ X^(1/2+ε)`，不足以逐点推出此式；
+  该全称下界需额外谱假设——Li–Liu 2026 Hypothesis S 或零对关联假设 PC，
+  见 `docs/BRIDGE-PREREQUISITES-ANALYSIS.md`；有限 n 由数值验证覆盖；
+  singular series 主项启发式给出 δ ≈ 2C₂ ≈ 1.32）。
 
 引入方式刻意采用**假设参数**而非 `axiom` 命令：所有定理在实例化假设后
 才为真，公理审计保持 `[propext, Classical.choice, Quot.sound]`，

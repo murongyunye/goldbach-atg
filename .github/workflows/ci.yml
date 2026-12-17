@@ -14,13 +14,22 @@ jobs:
 
       - name: Install elan (lean-toolchain pinned by repo)
         run: |
-          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          set -euo pipefail
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
-      - name: Fetch mathlib cache and build all modules
+      - name: Show toolchain
         run: |
-          lake exe cache get
-          lake build
+          set -euo pipefail
+          lake --version
+          lean --version
+
+      - name: Fetch mathlib olean cache
+        run: lake exe cache get
+
+      - name: Build all modules
+        run: lake build
 
       - name: Axiom audit (per-module #print axioms; 442 declarations expected)
         shell: pwsh
@@ -28,6 +37,7 @@ jobs:
 
       - name: native_decide boundary check (only root + BoundedCheck* modules may use it)
         run: |
+          set -euo pipefail
           hits=$(grep -rn "native_decide" GoldbachATG.lean GoldbachATG --include="*.lean" \
             | grep -vE "^(GoldbachATG\.lean|GoldbachATG/BoundedCheck[0-9]*\.lean):" || true)
           if [ -n "$hits" ]; then

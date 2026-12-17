@@ -549,6 +549,42 @@ GridInstance（单点）/DiagPerturb（对角）是「可逆扰动」的两个�
   `#print axioms`，native_decide 声明单独归类，覆盖不足即 FAIL；部分模块为自含拷贝，
   合并 import 环境冲突故逐模块审计；`#print axioms` 公理列表跨行需折叠解析）。
 
+### 6.31 `MirrorDecomp.lean`：对合矩阵的 ±1 谱投影分解与 Goldbach 镜像实例
+
+- **动机**：镜像置换块 `permBlockR n ℚ`（`p ↦ n − p`）是对合 `P * P = 1`。把对合的
+  `+1 / −1` 特征空间分解形式化，给出 `rank (1 + P) + rank (1 − P) = card m` 这一谱投影
+  秩和恒等式，并实例化到 Goldbach 素行子块（`card (PIdx n) = goldbachCount n`）。
+- **一般对合版（§1–§4，`section General`，任意有限 `m`）**：
+  * `involution_mulVec`：`P * P = 1 → P *ᵥ (P *ᵥ v) = v`（`Matrix.mulVec_mulVec` + `one_mulVec`）。
+  * `involutionEven P : Submodule ℚ (m → ℚ)`：`{v | P *ᵥ v = v}`；`involutionOdd P`：`{v | P *ᵥ v = -v}`
+    （`carrier/zero_mem'/add_mem'/smul_mem'` 手写，`Matrix.mulVec_add/mulVec_smul/mulVec_zero`）。
+  * `involution_isCompl`：`IsCompl even odd`——`disjoint_def` 用 `v = −v ⇒ 2 v = 0`（`linear_combination hx`
+    得 `v x + v x = 0`，`two_mul` 转 `2 * v x = 0`，`(mul_eq_zero.mp hx3).resolve_left (by norm_num)`）；
+    互补用 `rw [codisjoint_iff_le_sup]`（不是 `eq_top_iff`）+ `Submodule.mem_sup` 显式
+    `v = (1/2)•(v + P v) + (1/2)•(v − P v)`（`refine ⟨…, ?_, …, ?_, ?_⟩` 顺序须 `y, hy, z, hz, hsum`）。
+  * `finrank_involutionEven_add_finrank_involutionOdd`：`finrank even + finrank odd = card m`
+    （`Submodule.finrank_add_eq_of_isCompl` + `Module.finrank_fintype_fun_eq_card`——**不是** `finrank_fin_fun`）。
+  * `one_add_mulVec` / `one_sub_mulVec`：`(1 ± P) *ᵥ v = v ± P *ᵥ v`（`add_mulVec/sub_mulVec + one_mulVec`）。
+  * `range_one_add` / `range_one_sub`：`(mulVecLin (1 + P)).range = involutionEven P`，
+    `(mulVecLin (1 − P)).range = involutionOdd P`（`le_antisymm`；反向取 `(1/2)•e`）。
+  * **主定理 `rank_one_add_add_rank_one_sub`**：`P * P = 1 → (1 + P).rank + (1 − P).rank = Fintype.card m`
+    （`Matrix.finrank_range_mulVecLin` 两次桥接 + `range_one_add/sub` + 维数守恒）。
+- **Goldbach 实例（§5）**：
+  * `permBlockQ_mul_self n : permBlockR n ℚ * permBlockR n ℚ = 1`——`Matrix.mul_apply/one_apply` +
+    `Finset.sum_eq_single_of_mem (mirrorP n i)`；主项 `permBlockR n ℚ i (mirrorP n i) = 1`；
+    `i = j` 分支 `rw [mirrorP_val, Nat.sub_sub_self hle]; simp`，否则 `ite_eq_right` 两侧；
+    旁项 `if_neg` + `Subtype.ext (Fin.ext hh)`。
+  * `rank_one_add_permBlockQ_add_rank_one_sub_permBlockQ n`：
+    `(1 + permBlockR n ℚ).rank + (1 − permBlockR n ℚ).rank = goldbachCount n`
+    （一般版 + `Fintype.card_coe` + `goldbachRowSet_card_eq_goldbachCount`）。
+- **验证**：`lake build GoldbachATG.MirrorDecomp` OK；`_audit_mirror.lean` 10 条定理公理审计全
+  `[propext, Classical.choice, Quot.sound]`；发布仓库同步后 `scripts/audit.ps1` **435/435 PASS**
+  （审计脚本本版起纳入根模块 `GoldbachATG.lean`，native_decide 数值声明 9 条单独归类，理论链 426 条仅标准三公理）。
+- **教训**：①`ℚ` 上 `linarith` 对函数应用的等式（`v x + v x = 0`）会失败，用 `linear_combination`；
+  ②`Codisjoint` 用 `codisjoint_iff_le_sup`；③`finrank` 用 `Module.finrank_fintype_fun_eq_card`；
+  ④`mem_sup` 的 `refine` 分量顺序是 `⟨y, hy, z, hz, hsum⟩`；⑤`one_add_mulVec` 改写前不要重复 `rw`
+  （`rw` 已把目标闭合时再加一条会 "No goals"）。
+
 ## 七、附：外部文献速递与引用关系（2026-12-17）
 
 引用规范：外部素材一律以**官方 GitHub 仓库、Discussion、arXiv/Zenodo 预印本与论文**为准；

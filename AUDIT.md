@@ -2,17 +2,22 @@
 
 ## 结论
 
-**391 条顶层声明（38 个模块）全部仅依赖标准三公理的子集，零 `sorry`。**
+**435 条顶层声明（根模块 `GoldbachATG.lean` + 39 个子模块，共 40 个 `.lean` 文件）全部仅依赖标准三公理的子集，零 `sorry`。**
 
 ```
 [propext, Classical.choice, Quot.sound]
 ```
 
-其中 6 条**数值验证声明**（`BoundedCheck20000.lean`，覆盖 4..40002 全部偶数的
-`goldbachCheck` 机器检验）额外使用 `native_decide`：其专用公理
+其中 9 条**数值验证声明**额外使用 `native_decide`：其专用公理
 `GoldbachATG.goldbach_verified_upto_*.native_decide.ax_1_1` 是 Lean 对 oracle
 计算的显式声明——结果是可复现的机器检验记录，**不属于理论证明链**，
-与本目录全部结构性定理分离。理论证明链（其余 385 条声明）严格标准三公理。
+与全部结构性定理分离。逐条为：
+
+- 根模块 `GoldbachATG.lean`：`goldbach_verified_upto_2002`、`goldbach_up_to_2002`（4..2002 偶数）、`goldbachCount_twenty`（`goldbachCount 20 = 4`）；
+- `BoundedCheck.lean`：`goldbach_verified_upto_20002`、`goldbach_up_to_20002`、`goldbach_even_up_to_20002`（4..20002 偶数）；
+- `BoundedCheck20000.lean`：`goldbach_verified_upto_40002`、`goldbach_up_to_40002`、`goldbach_even_up_to_40002`（4..40002 偶数）。
+
+理论证明链（其余 426 条声明）严格标准三公理。
 
 ## 可复现审计
 
@@ -25,8 +30,8 @@ $env:DOTNET_EnableDiagnostics = "0"
 
 脚本行为：
 
-1. 扫描 `GoldbachATG/` 全部模块，提取顶层 `theorem / lemma / def / instance / abbrev` 声明（`private` 声明跨模块不可见，跳过）；
-2. 逐模块生成 `#print axioms` 审计文件并编译（部分模块为自含拷贝，合并 import 会环境冲突，故逐模块审计）；
+1. 扫描根模块 `GoldbachATG.lean` 与 `GoldbachATG/` 全部模块，提取顶层 `theorem / lemma / def / instance / abbrev` 声明（`private` 声明跨模块不可见，跳过）；
+2. 逐模块生成 `#print axioms` 审计文件并编译（个别模块存在同名声明，合并 import 会环境冲突，故逐模块审计）；
 3. 解析输出（公理列表可能跨行），逐条核对公理 ∈ `{propext, Classical.choice, Quot.sound}`；
 4. `native_decide` 声明单独归类列出；发现 `sorryAx`、未知公理或**审计覆盖不足**即 FAIL。
 
@@ -37,6 +42,7 @@ $env:DOTNET_EnableDiagnostics = "0"
 | 2026-12-17 | 340 | 35 | PASS（发布初版全量复核；Convolution 四处小数值 `native_decide` 已改 `decide`） |
 | 2026-12-17 | 391 | 38 | PASS（+CauchyPrice/SharedLabel/SingularSeries；BoundedCheck20000 六条数值声明归类） |
 | 2026-12-17 | 391 | 38 | PASS（工具链升级 Lean 4.37.0-rc2 → 4.37.0 正式版 `8ace68f`；mathlib 全量重建 6640 jobs，审计脚本改自动探测 `.toolchain` 下最新正式版，避免硬编码路径失效） |
+| 2026-12-17 | 435 | 39 子模块 + 根模块 | PASS（+MirrorDecomp；审计脚本纳入根模块 `GoldbachATG.lean`，native_decide 数值声明 9 条单独归类；理论证明链 426 条仅标准三公理） |
 
 ## 方法说明
 

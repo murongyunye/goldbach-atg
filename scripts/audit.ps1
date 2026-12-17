@@ -19,9 +19,10 @@ if (-not (Test-Path $Lake) -and $Lake -ne "lake") {
     Write-Host "FAIL: lake 不存在：$Lake" -ForegroundColor Red; exit 1
 }
 
-$modules = Get-ChildItem "GoldbachATG" -Filter *.lean | ForEach-Object {
+# 根模块 GoldbachATG.lean 同样纳入审计（其内也有 native_decide 数值声明与核心定义）
+$modules = @("GoldbachATG") + @(Get-ChildItem "GoldbachATG" -Filter *.lean | ForEach-Object {
     "GoldbachATG." + $_.BaseName
-} | Sort-Object
+} | Sort-Object)
 
 # 从每个模块源码提取顶层声明名（private 声明跨模块不可见，跳过）
 # 注：部分模块为自含拷贝（同名声明存在于多个模块），合并 import 会环境冲突，
@@ -33,7 +34,8 @@ $total = 0
 $covered = 0
 $nativeDecideDecls = New-Object System.Collections.Generic.List[string]
 foreach ($mod in $modules) {
-    $file = Join-Path "GoldbachATG" (($mod -split '\.')[-1] + ".lean")
+    if ($mod -eq "GoldbachATG") { $file = "GoldbachATG.lean" }
+    else { $file = Join-Path "GoldbachATG" (($mod -split '\.')[-1] + ".lean") }
     $names = Select-String -Path $file -Pattern $declPattern | ForEach-Object { $_.Matches[0].Groups[1].Value }
     $lines = @("import $mod") + ($names | ForEach-Object { "#print axioms GoldbachATG.$_" })
     Set-Content $auditFile ($lines -join "`n") -Encoding UTF8

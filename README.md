@@ -1,7 +1,9 @@
 # goldbach-atg
 
 算术张量几何（Arithmetic Tensor Geometry, ATG）视角下的哥德巴赫猜想形式化：Lean 4 + Mathlib，
-35 个模块，全部定理零 `sorry`，公理审计仅标准三公理 `[propext, Classical.choice, Quot.sound]`。
+39 个子模块（`GoldbachATG/` 下 39 个 `.lean`，加根模块 `GoldbachATG.lean` 共 40 个文件），全部定理零 `sorry`。
+理论证明链公理审计仅标准三公理 `[propext, Classical.choice, Quot.sound]`；另有 9 条有限数值核验声明
+使用 `native_decide`（oracle 计算检验，非理论证明链，单独归类，见「公理审计」）。
 
 **诚实边界**：强哥德巴赫猜想仍是公开未决问题；本仓库是可验证的形式化推进（结构化扰动、
 模同余刚性、误差预算与相图分区），不是完整证明。所有原创证明不移植、不改名外部工作。
@@ -70,6 +72,7 @@ lake build GoldbachATG
 - `SpectralPerturbInt.lean` — 整环版判据 + 模 2^q 同余组合
 - `MultiPointPerturb.lean` — 多点扰动核空间刚性
 - `CongrUnit.lean` — 同余刚性推广到单位倍数基线
+- `MirrorDecomp.lean` — 镜像对合 `mirrorP` 的 ±1 特征空间分解（`range(1+P)` 与 `range(1−P)` 互补直和、秩和恒等式），置换块的谱分解工具
 - `KernelBound.lean` — 定量核空间步（能量支付 Bessel 论证）
 - `CauchyPrice.lean` — 素数 Cauchy 矩阵 `(1/(p+q))` 满秩（核空间多项式论证）+ ab-cut 展平秩 = |image f| 精确等式
 - `SharedLabel.lean` — Goldbach 支撑的投影基数谱系 + `a_S = m/n² < 1`：不满足 shared-label 对角积支撑必要条件
@@ -129,13 +132,19 @@ lake build GoldbachATG
 
 ## 公理审计
 
-全部主定理经 `#print axioms` 核验仅依赖：
+**理论证明链**（除下列 9 条有限数值核验声明外的全部定理与定义）经 `#print axioms` 核验仅依赖：
 
 ```
 [propext, Classical.choice, Quot.sound]
 ```
 
-无 `sorry`、无 `native_decide`、无额外公理。一键复核（构建后运行）：
+零 `sorry`、无额外公理。**有限数值核验声明**（`native_decide`，Lean 的 oracle 计算检验，不属于理论证明链，单独归类）共 9 条：
+
+- 根模块 `GoldbachATG.lean`：`goldbach_verified_upto_2002`、`goldbach_up_to_2002`（4..2002 偶数核验）、`goldbachCount_twenty`（`goldbachCount 20 = 4` 的计数核验）；
+- `BoundedCheck.lean`：`goldbach_verified_upto_20002` 及由它推出的 `goldbach_up_to_20002`、`goldbach_even_up_to_20002`；
+- `BoundedCheck20000.lean`：`goldbach_verified_upto_40002` 及由它推出的 `goldbach_up_to_40002`、`goldbach_even_up_to_40002`。
+
+一键复核（构建后运行；脚本扫描根模块与全部子模块，当前覆盖 435/435 条声明）：
 
 ```pwsh
 .\scripts\audit.ps1    # 扫描全部模块逐条 #print axioms，覆盖不足即 FAIL

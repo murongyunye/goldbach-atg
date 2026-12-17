@@ -71,6 +71,9 @@ lake build GoldbachATG
 - `MultiPointPerturb.lean` — 多点扰动核空间刚性
 - `CongrUnit.lean` — 同余刚性推广到单位倍数基线
 - `KernelBound.lean` — 定量核空间步（能量支付 Bessel 论证）
+- `CauchyPrice.lean` — 素数 Cauchy 矩阵 `(1/(p+q))` 满秩（核空间多项式论证）+ ab-cut 展平秩 = |image f| 精确等式
+- `SharedLabel.lean` — Goldbach 支撑的投影基数谱系 + `a_S = m/n² < 1`：不满足 shared-label 对角积支撑必要条件
+- `SingularSeries.lean` — Hardy–Littlewood 有限奇异级数正性 + 「主项正性 ≠ 计数正性」分离定理
 
 **相图与综合**
 - `PhaseMap.lean` — 三刚性分区 × 双预算综合、精化界
@@ -85,10 +88,44 @@ lake build GoldbachATG
 
 ## 独立文献对照
 
-Feng《Arithmetic Tensor Geometry and the Cost of Sharing Information》
-（arXiv:2612.21913）§4.3 独立重证了本仓库 RankBound/DetUpper/rank_lower_bound 对应的
-三条不等式（核空间步、行列式指数计账、投影上界），合并结果与本仓库一致。
-详见 `docs/GOLDBACH-ATG-RESEARCH.md` §七。
+研究过程中的外部素材与引用关系（全部以官方仓库、预印本与论文为准；逐条核对记录见
+[`docs/GOLDBACH-ATG-RESEARCH.md`](docs/GOLDBACH-ATG-RESEARCH.md) §七）：
+
+### 论文与预印本
+
+- **Feng, *Arithmetic Tensor Geometry and the Cost of Sharing Information***（USC），
+  arXiv:2612.21913（stat.AP，2026-12-14）。§4.3 独立重证了本仓库 RankBound/DetUpper/
+  rank_lower_bound 对应的三条不等式（核空间步、行列式指数计账、投影上界），合并结果一致；
+  §4.4 的三站点 flattening 秩失效警告不适用于本仓库的两站点展平。
+  本仓库 `KernelBound.lean`（定量核空间步 `rank B ≥ r − C`）形式化其 step 1。
+
+### GitHub 仓库与讨论（Goldbach-Proofs 协作生态）
+
+- [CGandGameEngineLearner/goldbach-proofs](https://github.com/CGandGameEngineLearner/goldbach-proofs)
+  Discussion #11250（2026-12-16）：ATG price 对 Goldbach 张量 `T_P` 的精确夹逼
+  `d_ab·log₂|P| ≤ H(T_P;x) ≤ (d_ac+d_bc)·log₂|P|`、1+2 下界与模 2 证书障碍。
+  本仓库吸收其两个可形式化核：
+  - 结果 A 的代数核（素数 Cauchy 矩阵 `(1/(p+q))` 满秩）→ `CauchyPrice.lean`；
+  - 结果 D 的 Goldbach 支撑实例（投影基数恒等式 + `a_S = m/n² < 1` 排除）→ `SharedLabel.lean`。
+- [Ruqing1963/6N-goldbach-autocorrelation](https://github.com/Ruqing1963/6N-goldbach-autocorrelation)：
+  「HL 奇异级数主项的正性 ≠ 计数的正性」。本仓库 `SingularSeries.lean` 将其严格化：
+  有限奇异级数 `S_X(n) ≥ c_X > 0` 与 `goldbachCount 2 = 0` 并存的分离定理。
+- [Goldbach-Proofs/binary-goldbach-chowla](https://github.com/Goldbach-Proofs/binary-goldbach-chowla)：
+  二元 Corrádi–Kátai 猜想 Lean 形式化（2026-12-08，含公理审计）。
+- [OurGoldbachProofs/char2-twin-primes-goldbach](https://github.com/OurGoldbachProofs/char2-twin-primes-goldbach)：
+  特征二有限域上的多项式孪生素数与强二元哥德巴赫化归报告（2026-12-14）。
+- [429349613/fq-char2-superpoly-chowla](https://github.com/429349613/fq-char2-superpoly-chowla)：
+  v1.0.0（118 个 Lean 4.36 模块）——固定有限域上的一致 moving-shift 孪生素数与
+  强二元哥德巴赫；协作讨论见其 Issue #1。
+- [zhu-chen/ProofMesh](https://github.com/zhu-chen/ProofMesh)：协作基础设施（beta）；
+  [goldbach-proofs-cli](https://github.com/Goldbach-Proofs/goldbach-proofs-cli)。
+
+### 预印本存档
+
+- Eltgroth, *Dynamical Neglectons: A Taxonomy of Invisible Obstructions*，
+  Zenodo DOI [10.5281/zenodo.19140974](https://doi.org/10.5281/zenodo.19140974)（2026-03-20）。
+  其 §5 的筛塔/转移算子构型与本地 `flattenInt`/`mirror` 合同构造同构；
+  经评估为经典例外零归约的范畴语言重述，无新引理可吸收（记录于研究文档 §七）。
 
 ## 公理审计
 
@@ -98,5 +135,11 @@ Feng《Arithmetic Tensor Geometry and the Cost of Sharing Information》
 [propext, Classical.choice, Quot.sound]
 ```
 
-无 `sorry`、无 `native_decide`、无额外公理。研究日志（每模块的证明要点、编译坑、
+无 `sorry`、无 `native_decide`、无额外公理。一键复核（构建后运行）：
+
+```pwsh
+.\scripts\audit.ps1    # 扫描全部模块逐条 #print axioms，覆盖不足即 FAIL
+```
+
+方法与历史记录见 [`AUDIT.md`](AUDIT.md)；研究日志（每模块的证明要点、编译坑、
 设计决策）见 [`docs/GOLDBACH-ATG-RESEARCH.md`](docs/GOLDBACH-ATG-RESEARCH.md)。

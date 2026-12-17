@@ -513,11 +513,50 @@ GridInstance（单点）/DiagPerturb（对角）是「可逆扰动」的两个�
 - 工程：无 gh CLI，用 Windows 凭证管理器 PAT（`git credential fill` 带 `username=murongyunye` 才命中，不带会走交互卡死）调 API `POST /user/repos` 建仓；remote 用带用户名 URL 避开 GCM 交互。
 - 后续：lean-core 本仓库继续开发；发布仓库随里程碑手动同步（commit 对齐 `9fffb65` → `b2fbc28` 内容一致）。
 
-## 七、附：外部文献速递（2026-12-17 新增，两篇全文已抽取存 `verification\refs\`）
+### 6.30 多智能体并行批次 III：CauchyPrice / SharedLabel / SingularSeries（2026-12-17）
+
+吸收 goldbach-proofs Discussion #11250 与 Ruqing1963 声明的三个可形式化核，三 agent 并行交付
+（lean-core 38 模块，发布仓库同步；全部零 sorry、公理仅标准三）：
+
+- **`CauchyPrice.lean`**（230 行，#11250 结果 A 的代数核）：素数 Cauchy 矩阵
+  `(1/(p+q))_{p,q∈P}` 满秩——核空间多项式论证：`q_j := ∏_{k≠j}(X + y k)`（次数 ≤ n−1）、
+  `g := ∑ v j • q j`、`(C*ᵥv) i = 0` 两边乘 `∏(x i + y k) ≠ 0` 得 `g(x i) = 0`，
+  n 个互异根（`eq_zero_of_natDegree_lt_card_of_eval_eq_zero`）⇒ `g = 0` ⇒ 在 `−y j` 处
+  孤立出 `v j · ∏_{k≠j}(y k − y j) = 0` ⇒ 核为零 ⇒ det ≠ 0（`exists_mulVec_eq_zero_iff` 逆否）。
+  一般版 `x y : Fin n → ℚ` 互异 + 和非零；素数应用推论；**ab-cut 展平秩定理双向精确等式**
+  `cutFlatten_rank_eq_card_image`（行 = `Pi.single (f r) 1`，`Pi.linearIndependent_single_one`
+  经 `LinearIndependent.comp Subtype.val Subtype.val_injective` 拉回 image 指标）——未降级为单边。
+  即「c-cut flattening rank = |P+P| 会高估 price」的注记的形式化。
+- **`SharedLabel.lean`**（337 行，#11250 结果 D 的 Goldbach 支撑实例）：Finset 型支撑
+  `X_P = (S ×ˢ S).image fun pq => (pq.1, pq.2, pq.1 + pq.2)`；投影基数谱系
+  `|X| = n²`、`π_ab = π_ac = π_bc = n²`（三单射：对角/ac/bc 投影在 S×ˢS 上 InjOn）、
+  `π_c = m = |P+P|`；核心障碍 `m < n²`（取 a<b∈S，(a,b)≠(b,a) 同和——删去 (b,a) 像不变）；
+  `a_S = n²·1·(m/n)·(m/n)/(n·n·m) = m/n² < 1`；组装定理
+  `goldbach_support_not_sharedLabel_prod`：三条投影基数恒等式 + `1 ≤ |X|QabQacQbc/(DaDbDc)`
+  的必要条件组对 Goldbach 支撑不可满足（恒等式组强制 `Q_ab = 1`、`Q_ac = Q_bc = m/n`，
+  代入整数性下界得 `a_S = m/n² < 1` 矛盾）。
+- **`SingularSeries.lean`**（172 行，Ruqing1963/6N-goldbach-autocorrelation 声明的严格化）：
+  有限奇异级数 `S_X(n) := 2·∏_{2<p≤X}(1−1/(p−1)²)·(if p∣n then (p−1)/(p−2) else 1)`；
+  `S_X(n) ≥ c_X = 2∏(1−1/(p−1)²)`、`c_X > 0`、显式常数下界
+  `c_X ≥ 2·(3/4)^{#{primes ≤ X, p>2}}`（每因子 ≥ 3/4）；
+  **分离定理 `main_term_positivity_not_counting`**：`goldbachCount 2 = 0 ∧ 0 < c_X ∧ c_X ≤ S_X(2)`
+  ——「主项正性 ≠ 计数正性」。坑：`MulLeftMono ℚ` 实例不存在 → 自写 `prod_le_prod_q`
+  归纳（PosMulMono-scoped 引理）；`goldbachCount 2 = 0` 纯 `decide`。
+  同批：发布仓库 `Convolution.lean` 四处小数值 `native_decide`（goldbachCount 4/6/8/10）改
+  `decide` 消除 oracle 依赖；`BoundedCheck20000` 六条大数值声明保留 `native_decide` 并在
+  AUDIT.md 单独归类（oracle 机器检验，非理论证明链）。
+- 验证：发布仓库 `scripts/audit.ps1` **391/391 条声明 PASS**（覆盖全部模块逐条
+  `#print axioms`，native_decide 声明单独归类，覆盖不足即 FAIL；部分模块为自含拷贝，
+  合并 import 环境冲突故逐模块审计；`#print axioms` 公理列表跨行需折叠解析）。
+
+## 七、附：外部文献速递与引用关系（2026-12-17）
+
+引用规范：外部素材一律以**官方 GitHub 仓库、Discussion、arXiv/Zenodo 预印本与论文**为准；
+本节不再引用本地文件路径（早期全文抽取副本仅供离线阅读，非引用依据）。
 
 ### 7.1 Pengbin Feng（USC）《Arithmetic Tensor Geometry and the Cost of Sharing Information》
 
-arXiv:2612.21913v1（stat.AP，2026-12-14，142 页），OpenAI ATG 的独立综述/再推导。全文文本：`refs\feng-atg-cost.txt`（440K chars）。
+arXiv:2612.21913v1（stat.AP，2026-12-14，142 页），OpenAI ATG 的独立综述/再推导。
 
 **对本地链条的直接价值——§4.3（"A determinant measured in two ways"）**：作者用矩阵语言独立重证了我们 DivisibleRank→RankBound→DetUpper 整条链。设定 `B = Z + G = I_r − L`，`‖L‖_F ≤ ε√r`（0 ≤ ε < 1），Z 的元素 ∈ 2^{−b}ℤ（b = 分数位）、G 的元素 ∈ 2^qℤ（q = 低位不受扰），s = rank B、R = rank Z：
 
@@ -535,17 +574,60 @@ arXiv:2612.21913v1（stat.AP，2026-12-14，142 页），OpenAI ATG 的独立综
 
 ### 7.2 Matthew Eltgroth《Dynamical Neglectons: A Taxonomy of Invisible Obstructions Across Mathematics》
 
-Zenodo DOI 10.5281/zenodo.19140974（2026-03-20，72 页）。全文文本：`refs\neglecton-taxonomy.txt`（185K chars）。
+Zenodo DOI [10.5281/zenodo.19140974](https://doi.org/10.5281/zenodo.19140974)（2026-03-20，72 页）。
 
 - 纲领：以非半单张量范畴的 negligible ideal + Geer–Patureau-Mirand–Virelizier modified trace 形式化「从 almost all 到 all」的范畴型障碍；transfer-functor tower、wild-phase 判据 β₁ ≥ 2、自由度阈值 deff = 3（区分已解：三元哥德巴赫；未解：二元哥德巴赫、孪生素数）。
 - **§5 Goldbach neglecton**（对本地最相关）：筛塔 Rm = (Z/ΠmZ)^×（Πm = 前 m 素数之积），转移算子 Pm(r) = (N−r) mod Πm——与本地展平/镜像结构同型（对合配对）。Theorem 5.1（engine-ghost coupling）：(i) 有限层平凡性 Eγ(ωm) = 0；(ii) 若模 Πm 的实特征无 Siegel 零（β > 1 − c/log q），则二元哥德巴赫对充分大 N 成立；(iii) 由 Deuring–Heilbronn 斥力，至多一个 Siegel 零，归约到 O(m) 个 Legendre 符号特征 L(s, (·/pᵢ))。
 - **评估**：本质是对经典「例外零归约」的范畴语言重述（筛塔 + Dirichlet L + Siegel–Walfisz + Deuring–Heilbronn），自承 Riemann/Navier–Stokes 部分形式化、其余为类比；**未 Lean 验证，无可直接引用的新形式化引理**。对本地路线的价值是结构对照：其转移算子与本地 `flatten` 镜像对合同构，其「有限层平凡 + 逆极限衰减」二分与本地「精确展平相图刚性（§6.13）vs 格点近似自由度（§6.14）」二分在方法论上同构。
 
+### 7.3 Goldbach-Proofs 协作生态坐标与本仓库引用关系（2026-12-17）
+
+以下条目按「外部坐标 → 本仓库吸收点」整理；未标注吸收点的条目仅为进展追踪记录，
+尚未进入形式化（开放前沿清单见 §6.23 相图总览）。
+
+**核心协作仓库**
+
+- [CGandGameEngineLearner/goldbach-proofs](https://github.com/CGandGameEngineLearner/goldbach-proofs)：
+  协作主仓库（ProofMesh 任务板 + Goldbach CI）。已吸收：
+  - **Discussion #11250**（yangliangzhuhu，ATG price 对 Goldbach 张量的精确夹逼
+    `d_ab·log₂|P| ≤ H(T_P;x) ≤ (d_ac+d_bc)·log₂|P|`、1+2 下界、模 2 证书障碍、
+    结果 A/D）→ 结果 A 代数核进 `CauchyPrice.lean`（素数 Cauchy 矩阵满秩 + ab-cut
+    秩精确等式）、结果 D 实例进 `SharedLabel.lean`（支撑投影基数谱系 + `a_S = m/n²`
+    排除 shared-label 对角积支撑必要条件）。
+  - **CI 机制**（ci(merge-train) PR 序列，`goldbach-proof-ci[bot]` 逐 PR
+    "verified proof(s)" 徽章）：本仓库 `scripts/audit.ps1` 的逐模块 `#print axioms`
+    审计与其核验思路同源（见 AUDIT.md）。
+- [OurGoldbachProofs/char2-twin-primes-goldbach](https://github.com/OurGoldbachProofs/char2-twin-primes-goldbach)：
+  特征二有限域上的多项式孪生素数、强二元哥德巴赫及整数 Skolem 问题化归报告
+  （2026-12-14，含独立复现 discussion）。追踪中，暂无直接吸收点。
+- [429349613/fq-char2-superpoly-chowla](https://github.com/429349613/fq-char2-superpoly-chowla)：
+  v1.0.0（118 个 Lean 4.36 模块）——固定有限域上的一致 moving-shift 孪生素数与
+  强二元哥德巴赫；协作讨论在其 Issue #1（CappuChira 发起，平滑项圈 + 共享核验
+  的奇特征延拓倡议）。追踪中，暂无直接吸收点。
+- [Goldbach-Proofs/binary-goldbach-chowla](https://github.com/Goldbach-Proofs/binary-goldbach-chowla)：
+  二元 Corrádi–Kátai 猜想 Lean 形式化（2026-12-08，全整数版本独立构建 + 公理审计；
+  依赖的 Dirichlet GRH 形式化仍在复核）。方法论参照（公理审计流程）。
+
+**独立研究者仓库与声明**
+
+- [Ruqing1963/6N-goldbach-autocorrelation](https://github.com/Ruqing1963/6N-goldbach-autocorrelation)：
+  「HL 奇异级数主项的正性 ≠ 计数的正性」→ `SingularSeries.lean` 将其严格化为
+  分离定理（有限奇异级数下界 + `goldbachCount 2 = 0` 并存）。
+- goldbach-proofs Discussion：二次变/有限域工具分享（xu123456for，
+  `L-goldbach-tgfqt-short` 等模块族）与 farey-centered divisor variance
+  （mmjYumengJin）：进展追踪，暂无直接吸收点。
+
+**基础设施**
+
+- [zhu-chen/ProofMesh](https://github.com/zhu-chen/ProofMesh)（协作任务板，beta）、
+  [Goldbach-Proofs/goldbach-proofs-cli](https://github.com/Goldbach-Proofs/goldbach-proofs-cli)（CLI）。
+- 允许引用的外部形式化依赖：`ResearchSupport.GRH`（五条 Dirichlet GRH 定理，
+  社区维护）——本仓库当前未使用（全部模块自含，无外部数学假设）。
+
 ---
 
-## 八、附：本次已核对的外部事实
+## 八、附：环境与核对事实
 
-- `MathAgent-Local\lean-core\lean-toolchain` = `leanprover/lean4:v4.37.0-rc2`；mathlib rev `0c200c9b54fe785fbaeea52be8f47c60245788bc`（本地 `.lake\packages\mathlib` HEAD 相同）。
-- 本地 `lean-core` 的 `lakefile.toml` 目标：MathCore、MathCore2、Domain*（8 个）、verify-math、verify-math2、verify-math3。
+- 工具链 `leanprover/lean4:v4.37.0-rc2`；mathlib rev `0c200c9b54fe785fbaeea52be8f47c60245788bc`（见仓库 `lean-toolchain` / `lake-manifest.json`）。
 - 哥德巴赫在 mathlib 中无形式化（仅 `NumberTheory/Fermat.lean:100` 提到 Fermat 数两两互素）。
 - 文中所有 GitHub 仓库均为公开仓库，引用日期 2026-12-15。

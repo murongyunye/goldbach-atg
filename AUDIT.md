@@ -1,0 +1,45 @@
+# 公理审计（AUDIT）
+
+## 结论
+
+**391 条顶层声明（38 个模块）全部仅依赖标准三公理的子集，零 `sorry`。**
+
+```
+[propext, Classical.choice, Quot.sound]
+```
+
+其中 6 条**数值验证声明**（`BoundedCheck20000.lean`，覆盖 4..40002 全部偶数的
+`goldbachCheck` 机器检验）额外使用 `native_decide`：其专用公理
+`GoldbachATG.goldbach_verified_upto_*.native_decide.ax_1_1` 是 Lean 对 oracle
+计算的显式声明——结果是可复现的机器检验记录，**不属于理论证明链**，
+与本目录全部结构性定理分离。理论证明链（其余 385 条声明）严格标准三公理。
+
+## 可复现审计
+
+任何人可在本仓库根目录一键复核（PowerShell 7，需先完成 `lake build GoldbachATG`）：
+
+```pwsh
+$env:DOTNET_EnableDiagnostics = "0"
+.\scripts\audit.ps1
+```
+
+脚本行为：
+
+1. 扫描 `GoldbachATG/` 全部模块，提取顶层 `theorem / lemma / def / instance / abbrev` 声明（`private` 声明跨模块不可见，跳过）；
+2. 逐模块生成 `#print axioms` 审计文件并编译（部分模块为自含拷贝，合并 import 会环境冲突，故逐模块审计）；
+3. 解析输出（公理列表可能跨行），逐条核对公理 ∈ `{propext, Classical.choice, Quot.sound}`；
+4. `native_decide` 声明单独归类列出；发现 `sorryAx`、未知公理或**审计覆盖不足**即 FAIL。
+
+## 历史审计记录
+
+| 日期 | 声明数 | 模块数 | 结果 |
+|---|---|---|---|
+| 2026-12-17 | 340 | 35 | PASS（发布初版全量复核；Convolution 四处小数值 `native_decide` 已改 `decide`） |
+| 2026-12-17 | 391 | 38 | PASS（+CauchyPrice/SharedLabel/SingularSeries；BoundedCheck20000 六条数值声明归类） |
+
+## 方法说明
+
+- `#print axioms` 是 Lean 4 内核级命令，反映声明实际使用的公理，与源码文本无关——
+  即使证明脚本写作失误混入 `sorry`，审计也会显示 `sorryAx` 而被拦截。
+- 每个模块合入前的例行审计流程与逐模块记录见
+  [`docs/GOLDBACH-ATG-RESEARCH.md`](docs/GOLDBACH-ATG-RESEARCH.md)。

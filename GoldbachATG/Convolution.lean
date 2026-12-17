@@ -226,19 +226,19 @@ theorem isGoldbachSum_two_add {p : ℕ} (hp : Nat.Prime p) : IsGoldbachSum (2 + 
 
 /-- 4 = 2 + 2，有序计数为 1。 -/
 theorem goldbachCount_four : goldbachCount 4 = 1 := by
-  native_decide
+  decide
 
 /-- 6 = 3 + 3，有序计数为 1（1 与 5 不构成表示，5 + 1 亦不成立）。 -/
 theorem goldbachCount_six : goldbachCount 6 = 1 := by
-  native_decide
+  decide
 
 /-- 8 = 3 + 5 = 5 + 3，有序计数为 2。 -/
 theorem goldbachCount_eight : goldbachCount 8 = 2 := by
-  native_decide
+  decide
 
 /-- 10 = 3 + 7 = 5 + 5 = 7 + 3，有序计数为 3。 -/
 theorem goldbachCount_ten : goldbachCount 10 = 3 := by
-  native_decide
+  decide
 
 theorem goldbachConv_four : goldbachConv 4 = 1 := by
   rw [goldbachConv_eq_goldbachCount, goldbachCount_four]

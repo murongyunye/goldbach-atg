@@ -660,8 +660,40 @@ GridInstance（单点）/DiagPerturb（对角）是「可逆扰动」的两个�
 - **验证**：`lake env lean GoldbachATG/ExceptionalSet.lean` exit=0；正式版 `lake build GoldbachATG.ExceptionalSet`
   OK（6986 jobs）；7 条声明 `#print axioms` 全为 `[propext, Classical.choice, Quot.sound]`。
 - **教训**：`Finset.filter` 谓词含 `¬ IsGoldbachSum n`（∃ 两个 Nat 素数）时 `DecidablePred` 不可自动合成，
-  定义体须 `by classical exact …` 并把 `def` 标为 `noncomputable`；证明 `¬b → a` 型分支时 `intro h; by_contra` 比
-  `intro h h'` 更稳（后者在箭头目标是命题而非蕴含时会报 introN 失败）。
+   定义体须 `by classical exact …` 并把 `def` 标为 `noncomputable`；证明 `¬b → a` 型分支时 `intro h; by_contra` 比
+   `intro h h'` 更稳（后者在箭头目标是命题而非蕴含时会报 introN 失败）。
+
+### 6.35 `GRHPlusSBridge.lean`：GRH + Hypothesis S 条件桥（Li–Liu 路线 × ATG 秩接口）
+
+- **动机**：bridge 前置引理调研（§6.32）确认，唯一被 Lean 核对过、能真正承担全称密度下界的路线
+  是 Jiamin Li + Jianya Liu《A conditional proof of the Goldbach conjecture》(Hexagon 2612.01076v1)
+  的「GRH + Hypothesis S ⇒ 加权 HL 渐近 ⇒ 正密度」。本模块把这条路线写成**显式假设接口**，
+  再与 ATG 秩语言拼接；不证明 GRH、S 或强哥德巴赫本身。
+- **外部来源**：https://hexagonmath.org/2612.01076 ；Zhou 条件 Lean 库
+  https://github.com/subfish-zhou/conditional-goldbach-lean (c55db645) ；Shoal 项目
+  https://shoal.club/shoal/goldbach-spectral-bridge （GRH+S⇒Goldbach 已形式化并 Comparator 核对，S 开放、R 已反证）。
+- **7 条声明**（全部零 sorry，公理仅标准三）：
+  * `structure AnalyticDensityInput : Type`——外部解析输入包：`GRH : Prop`、`spectral : Prop`（S 或 PC）、
+    `bridge : GRH → spectral → {δ : ℝ // 0 < δ ∧ densityHyp δ}`（**subtype 见证**，非 `∃`，见教训）；
+  * `abbrev LiLiuInput` / `abbrev PairCorrelationInput`——谱假设 S / 零对关联 PC 两路接口别名；
+  * `densityHyp_of_analytic`——取出密度假设 witness；
+  * `strongGoldbach_of_analytic`——外部 GRH+S ⇒ `StrongGoldbach`（接 `strongGoldbach_of_density`）；
+  * `isGoldbachSum_of_analytic` / `goldbachCount_pos_of_analytic`——逐点条件形式（`4 ≤ n`）；
+  * `noncomputable def forwardInput_of_analytic`——**核心接口定理**：把外部解析输入装进 `ForwardInput n` 桥结构；
+  * `gridRank_ge_of_analytic_close` / `gridRank_ge_of_analytic_modCongr`——与 ATG 刚性拼接：
+    外部 GRH+S + 贴近/同余刚性 ⇒ 格点部分秩下界 `δ·n/(log n)² ≤ R`。
+- **本地贡献（ATG 侧）**：外部解析假设只负责给出 `densityHyp δ`；本仓库完成
+  `densityHyp ⇒ 0 < rank(ℚ化 flattenInt n) ⇒ IsGoldbachSum`（`ForwardReduction` 的
+  `goldbachCount_pos_iff_rank_pos` + `rank_flattenInt_eq`），并把它与两条刚性拼接成格点秩下界。
+- **诚实边界**：`bridge` 字段类型要求外部输入推出**全称** `densityHyp δ`，无法用单点计数或结论退化实例化；
+  GRH 单独只给例外集上界 `E(X) ≪ X^{1/2+ε}`（§6.34），不足以实例化本接口。全部声明条件于开放解析假设。
+- **验证**：`lake env lean GoldbachATG/GRHPlusSBridge.lean` exit=0；`lake build GoldbachATG.GRHPlusSBridge`
+  OK（6996 jobs）；7 条声明 `#print axioms` 全为 `[propext, Classical.choice, Quot.sound]`。
+- **教训**：①`structure` 的 `bridge` 字段若返回 `∃ δ, …`（Prop），在构造 `ForwardInput n`（Type）时
+  `cases` 报 `Exists.casesOn can only eliminate into Prop`——改用 subtype `{δ // …}`（Type）即可消除到 Type；
+  ②据此 `forwardInput_of_analytic` 返回值是 `ForwardInput n`（Type 值），必须声明为 `noncomputable def` 而非
+  `theorem`（Lean 不允许 theorem 类型是 Prop 之外的 Sort）；③ `densityHyp_of_analytic` 用 `let hd := …; exact ⟨hd.1, hd.2.1, hd.2.2⟩`
+  从 subtype 投影，比 `rcases` 更稳。
 
 ## 七、附：外部文献速递与引用关系（2026-12-17）
 

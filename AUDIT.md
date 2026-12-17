@@ -2,7 +2,7 @@
 
 ## 结论
 
-**455 条顶层声明（根模块 `GoldbachATG.lean` + 42 个子模块，共 43 个 `.lean` 文件）全部仅依赖标准三公理的子集，零 `sorry`。**
+**464 条顶层声明（根模块 `GoldbachATG.lean` + 43 个子模块，共 44 个 `.lean` 文件）全部仅依赖标准三公理的子集，零 `sorry`。**
 
 ```
 [propext, Classical.choice, Quot.sound]
@@ -17,7 +17,7 @@
 - `BoundedCheck.lean`：`goldbach_verified_upto_20002`、`goldbach_up_to_20002`、`goldbach_even_up_to_20002`（4..20002 偶数）；
 - `BoundedCheck20000.lean`：`goldbach_verified_upto_40002`、`goldbach_up_to_40002`、`goldbach_even_up_to_40002`（4..40002 偶数）。
 
-理论证明链（其余 446 条声明）严格标准三公理。
+理论证明链（其余 455 条声明）严格标准三公理。
 
 ## 可复现审计
 
@@ -46,6 +46,7 @@ $env:DOTNET_EnableDiagnostics = "0"
 | 2026-12-17 | 442 | 40 子模块 + 根模块 | PASS（+ForwardReduction 前向归约骨架 7 条声明；native_decide 数值声明仍 9 条单独归类；理论证明链 433 条仅标准三公理） |
 | 2026-12-17 | 448 | 41 子模块 + 根模块 | PASS（+WeightedBridge 加权桥 6 条声明：加权对数卷积正性 ⇒ 展平秩正性 + ForwardInput 实例 + 弧界压缩；native_decide 仍 9 条；理论证明链 439 条仅标准三公理） |
 | 2026-12-17 | 455 | 42 子模块 + 根模块 | PASS（+ExceptionalSet 例外集接口 7 条声明：GRH 真正能承担的例外集上界 X^θ、非例外 ⇔ 展平秩正（无条件）、例外集全空 ⇔ 强哥德巴赫；native_decide 仍 9 条；理论证明链 446 条仅标准三公理） |
+| 2026-12-17 | 464 | 43 子模块 + 根模块 | PASS（+GRHPlusSBridge GRH+S 条件桥 9 条声明：外部解析输入包 AnalyticDensityInput、StrongGoldbach/ForwardInput/格点秩下界拼接；native_decide 仍 9 条；理论证明链 455 条仅标准三公理） |
 
 ## 方法说明
 

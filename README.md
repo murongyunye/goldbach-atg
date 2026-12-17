@@ -11,12 +11,12 @@
 ```pwsh
 # Windows（本仓库开发环境）
 $env:DOTNET_EnableDiagnostics = "0"
-.\.toolchain\lean-4.37.0-rc2-windows\bin\lake.exe build GoldbachATG
+.\.toolchain\lean-4.37.0-windows\bin\lake.exe build GoldbachATG
 # 或通用路径
 lake build GoldbachATG
 ```
 
-依赖：Lean 4.37.0-rc2（见 `lean-toolchain`）、mathlib4 @ `0c200c9b`（见 `lakefile.toml`）。
+依赖：Lean 4.37.0 正式版（见 `lean-toolchain`，commit `8ace68f`）、mathlib4 @ `0c200c9b`（见 `lakefile.toml`）。
 首次构建会拉取并编译 mathlib（建议预留约 8 GB 磁盘与较长时间）。
 
 ## 核心思想

@@ -2,7 +2,7 @@
 
 生成日期：2026-12-15（Asia/Shanghai）
 工作区：`C:\Users\13005\Desktop\数学-老师`
-Lean 工程：`MathAgent-Local\lean-core`（Lean 4.37.0-rc2，mathlib rev `0c200c9b54fe785fbaeea52be8f47c60245788bc`）
+Lean 工程：`MathAgent-Local\lean-core`（Lean 4.37.0 正式版，mathlib rev `0c200c9b54fe785fbaeea52be8f47c60245788bc`）
 形式化文件：`MathAgent-Local\lean-core\GoldbachATG.lean`（181 行，`lake env lean GoldbachATG.lean` exit=0，16.7s，无 sorry）
 
 ---
@@ -93,7 +93,7 @@ Lean 工程：`MathAgent-Local\lean-core`（Lean 4.37.0-rc2，mathlib rev `0c200
 
 ---
 
-## 六、2026-12-16 新增形式化模块（Lean 4.37.0-rc2 / mathlib 0c200c9b）
+## 六、2026-12-16 新增形式化模块（Lean 4.37.0 正式版 / mathlib 0c200c9b）
 
 均在 `MathAgent-Local/lean-core/GoldbachATG/`，`lake build` 通过（6657 jobs），无 `sorry`，`#print axioms` 仅 `[propext, Classical.choice, Quot.sound]`。
 
@@ -628,6 +628,6 @@ Zenodo DOI [10.5281/zenodo.19140974](https://doi.org/10.5281/zenodo.19140974)（
 
 ## 八、附：环境与核对事实
 
-- 工具链 `leanprover/lean4:v4.37.0-rc2`；mathlib rev `0c200c9b54fe785fbaeea52be8f47c60245788bc`（见仓库 `lean-toolchain` / `lake-manifest.json`）。
+- 工具链 `leanprover/lean4:v4.37.0`（正式版，commit `8ace68f`）；mathlib rev `0c200c9b54fe785fbaeea52be8f47c60245788bc`（见仓库 `lean-toolchain` / `lake-manifest.json`）。
 - 哥德巴赫在 mathlib 中无形式化（仅 `NumberTheory/Fermat.lean:100` 提到 Fermat 数两两互素）。
 - 文中所有 GitHub 仓库均为公开仓库，引用日期 2026-12-15。

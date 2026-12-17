@@ -36,6 +36,7 @@ $env:DOTNET_EnableDiagnostics = "0"
 |---|---|---|---|
 | 2026-12-17 | 340 | 35 | PASS（发布初版全量复核；Convolution 四处小数值 `native_decide` 已改 `decide`） |
 | 2026-12-17 | 391 | 38 | PASS（+CauchyPrice/SharedLabel/SingularSeries；BoundedCheck20000 六条数值声明归类） |
+| 2026-12-17 | 391 | 38 | PASS（工具链升级 Lean 4.37.0-rc2 → 4.37.0 正式版 `8ace68f`；mathlib 全量重建 6640 jobs，审计脚本改自动探测 `.toolchain` 下最新正式版，避免硬编码路径失效） |
 
 ## 方法说明
 

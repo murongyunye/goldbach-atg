@@ -1,14 +1,23 @@
 # GoldbachATG 可复现公理审计
 # 用法（在仓库根目录，PowerShell 7）：
 #   $env:DOTNET_EnableDiagnostics = "0"
-#   .\scripts\audit.ps1 [-Lake ".\.toolchain\lean-4.37.0-rc2-windows\bin\lake.exe"]
+#   .\scripts\audit.ps1 [-Lake ".\.toolchain\lean-4.37.0-windows\bin\lake.exe"]
 # 行为：为 GoldbachATG 全部模块生成 #print axioms 审计文件，编译并逐条核对，
 #       全部定理仅依赖标准三公理 [propext, Classical.choice, Quot.sound]（或不依赖任何公理）时输出 PASS。
 param(
-    [string]$Lake = ".\.toolchain\lean-4.37.0-rc2-windows\bin\lake.exe"
+    [string]$Lake = ""
 )
 $ErrorActionPreference = "Stop"
 $env:DOTNET_EnableDiagnostics = "0"
+if ([string]::IsNullOrEmpty($Lake)) {
+    $tc = Get-ChildItem ".toolchain" -Directory -Filter "lean-4.*-windows" -ErrorAction SilentlyContinue |
+        Sort-Object Name -Descending | Select-Object -First 1
+    if ($tc) { $Lake = Join-Path $tc.FullName "bin\lake.exe" }
+    else { $Lake = "lake" }
+}
+if (-not (Test-Path $Lake) -and $Lake -ne "lake") {
+    Write-Host "FAIL: lake 不存在：$Lake" -ForegroundColor Red; exit 1
+}
 
 $modules = Get-ChildItem "GoldbachATG" -Filter *.lean | ForEach-Object {
     "GoldbachATG." + $_.BaseName

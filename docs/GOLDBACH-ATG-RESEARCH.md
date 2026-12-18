@@ -1226,6 +1226,38 @@ flattening 秩。19 条声明、纯 Mathlib 零外部假设、标准三公理、
 
 **诚实边界**：本模块是 det 上界工具链**内部**的关系定理与预算推广，不引入新猜想假设，不触碰 `ForwardInput.bridge`（input → 0<rank 需非循环解析输入），也不提供哥德巴赫正性。4 条声明、纯 Mathlib 零外部假设、标准三公理、零 `sorry`。
 
+### 6.58 `UnitRestriction.lean`：从参考仓 MA10 借鉴的单位限制 vs 原始和接口（2026-12-18，任务书 A2）
+
+任务书 Part A 任务 A2 要求核查参考仓 `fuck-tecent/goldbach-atg` 的 `ma10_bridge.lean`
+是否给本仓带来「原始和 vs 单位限制和」的桥接隐患。核查结论：**本仓不存在该隐患**——
+`GoldbachATG/WeightedBridge.lean`（99 行，走 `goldbachLogCorr` + `ArcDecomposition` 路径）
+全仓无 `DirichletCharacter` / `splitDot` / `rawTypeII` / `vonMangoldt` 概念。
+但参考仓 MA10 的接口约束本身有形式化价值，故抽象成自包含模块落地。
+
+参考仓源码事实（`ma10_bridge.lean`）：`sign_normalized_bridge` 的右端是单位限制和
+`unitTypeIIAt`（`(N−mn).Coprime N`），有恒等式 `rawTypeII_eq_unit_add_nonUnit`；
+MA1 §5 把右端字面替换为原始和 `rawTypeII(N)` 在 `N=12` 被核证伪
+（`R_12 = −(log 2)² ≠ 0`，`T×(12)=0`）。
+
+**十四条声明**：
+
+1. `unitRestrictedSum (s) (p) [DecidablePred p] (w)` / `nonUnitSum` —— 对谓词 `p` 的互斥划分求和，
+   定义在 `Finset` 上，抽象掉具体数论背景。
+2. `raw_eq_unit_add_nonUnit` —— 原始和 = 单位限制和 + 非单位和（划分恒真，无公理）。
+3. `unitRestrictedSum_eq_zero` / `raw_eq_unit_iff_nonUnit_eq_zero` —— 单位限制和为零、以及
+   「原始和 = 单位限制和 ⇔ 非单位和 = 0」的等价。
+4. `typeIIPairsPure (U N) : Finset (ℕ × ℕ)`（`U<m ∧ U<n ∧ 2mn<N`）与
+   `typeIIPairsPure_one_twelve : typeIIPairsPure 1 12 = {(2,2)}` —— `N=12` 唯一合法素数对。
+5. `reflectedUnit (N) (q) := (N − q.1*q.2).Coprime N`（附 Decidable 实例）与
+   `not_reflectedUnit_12 : ¬ reflectedUnit 12 (2,2)`（`¬Coprime 8 12`，`by decide` 零公理）。
+6. `unitRestrictedSum_twelve_zero`、`rawSum_twelve_one`、`raw_ne_unitRestricted_twelve`、
+   `nonUnitSum_twelve_ne_zero` —— `N=12` 处单位限制和为 0 而原始和为 1，字面替代被证伪。
+
+**诚实边界**：本模块不引入任何外部数学假设，不触碰 `ForwardInput.bridge`，
+不提供 `goldbachCount` 正性；它只固化「桥右端只能是单位限制和，不能是原始和」这一接口约束，
+供未来若把圆法特征桥接入 ATG 时使用。14 条声明（3 个定义 + 1 个 instance + 10 条定理）、纯 Mathlib、标准三公理、零 `sorry`
+（`not_reflectedUnit_12` 甚至零公理，纯 `decide`）。
+
 ## 七、附：外部文献速递与引用关系（2026-12-17）
 
 引用规范：外部素材一律以**官方 GitHub 仓库、Discussion、arXiv/Zenodo 预印本与论文**为准；

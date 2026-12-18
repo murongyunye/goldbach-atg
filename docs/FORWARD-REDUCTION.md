@@ -75,7 +75,30 @@
 * 数值上仅验证了结论在有限范围成立（一致性检查），没有可被证伪的 ATG 特有定量不等式——
   候选桥陈述尚未成形，强行写进 Lean 只会是又一个 `H := 结论` 的循环接口。
 
-## 4. 复现
+## 4. 参考仓已证伪 / 已阻塞路线（MA1–MA11，2026-12-18 调研）
+
+来源：参考仓 `fuck-tecent/goldbach-atg` 的 `ATG.md`（经 GitHub raw 读取原文，逐条核对，
+非任务书转述）。该仓工具链为 Lean 4.36.0 / Mathlib `fc4f59e`，本仓为 4.37.0 / `435c53e`；
+**参考仓源码本身未在本地编译**，以下结论仅为原文声明 + 其自带 `#print axioms` 记录，
+引入任何结论前仍须本地复核。记录目的是避免重复投入已证伪或已证等价的路线。
+
+| 编号 | 出处 | 结论（原文要点） | 对本仓的含义 |
+|---|---|---|---|
+| **M270** | `ATG.md` §2；`LocalEstimates/EmbeddingRates/Rates.lean:135 rate_abs_log` | `actual_incidence_gain_budget_conflict`：`e·N ≤ r log p ≤ log|A| ≤ δ·N` 且 `δ<e` 不可能——预算不能放在携带 `p^r` 整除性的**同一个非零整数**的阿基米德对数大小上 | 不要设计「同一整数同时供整除性增益和对数预算」的编码；`ErrorTradeoff` 的格点/能量预算必须留在独立量上 |
+| **M271** | `ATG.md` §2 | `not_fixedTypeIIHeightGain`：逐点增益命题在 `N=24` 假（`|rawTypeII 24| = 2(log 2)² ≈ 0.9609 > 3/4`，而 `fixedTypeIIHeight 24 ≈ 0.6533 < 3/4`） | 逐点型高度增益不能作为通用桥输入；与 §3 中 C1 的逐项主项判据被数值证伪同类 |
+| **M276** | `ATG.md` §2 | `rawTypeIILittleO_iff_nonempty_bombieriInterface`：`gain + bridge + budget` **等价**于未决的 Type-II 估计本身——是重述，不是新路线 | 任何声称「增益 + 桥 + 预算 ⇒ `rawTypeII=o(N)`」的三件套都要先检查是否只是 Type-II 的换名 |
+| **M279 / M281** | `ATG.md` §2 | 整数非消失见证的行列式是 `2^e`、`e=mn+1=Θ(N)`，log-size 为 `Θ(N)`；`BombieriTypeIIGain N C ⟺ ‖C.signedValue‖ ≤ C.independentDegree`，`independentDegree ≈ N^{4/5}`，是比 `o(N)` 更强的幂节省 | 不要把该类增益当作 `o(N)` 的弱输入使用；量级不匹配 |
+| **MA1 §4** | `ATG.md` §4 | `a=b` 退化：`splitDot f j a a = C(n,j)·splitDot f 0 a a`，所有导数正比于函数值，`PairVanishes f θ a a` 坍缩为 `F(a)=0`；单腿编码没有重数空间 | 任何 ATG 双线性桥必须是真正 `a≠b` 的双线性形式；单腿展平不可用 |
+| **MA9** | `ATG.md` §3、§5 | 规定的「两相等特征坐标」支撑使整条 `PairVanishes` 结构因子化为一个二次多项式，消失阶封顶在 **2**；Branch A 框架估计严格弱于同一正交条件直接给出的三角不等式，Branch B 对所有 `n≥3, ε<1` 预算不可行 | 不要把重数消失 `θ·n` 当作该支撑下的增益来源；封顶 2 时框架不产生任何超出直接三角不等式的东西 |
+| **MA10** | `ATG.md` §3；`ma10_bridge.lean` | 精确桥右端是**单位限制**和 `T×(N)`；MA1 §5 用原始和 `rawTypeII(N)` 的字面替代在 `N=12` 被核证伪（`R_12 = -(log 2)² ≠ 0`，`T×(12)=0`）。本仓已把该约束抽象为 `GoldbachATG/UnitRestriction.lean`：原始和 = 单位限制和 + 非单位余项，字面替代 ⇔ 余项为零，`N=12` 反例（14 条声明，标准三公理） | 未来若把圆法特征桥接入 `ForwardInput`，算术右端只能是 `T×`，不能是 `rawTypeII`；见 `UnitRestriction.lean` |
+| **MA11 / MA11.1** | `ATG.md` §7 起 | 初始「一致性义务为假」的宽泛宣称已**撤回**；保留的是核证的压缩下界引理与 `budget_absurd` 预算不等式，MA11.1 给出修正后的两引理拆分与残存的条件式预算阻塞。`MA11-B3` 的 `TP`-包含仍为显式前提（此条为参考仓声明，未本地复核原文） | 不要把 MA11 当作「不存在可用拷贝数」的已证结论；残存阻塞是有条件的 |
+
+MA1–MA11 全线的共同边界：这些障碍都在**圆法 / 特征求和**框架内，与本仓 ATG 展平秩主线的
+`ForwardInput.bridge`（算术/解析输入 ⇒ 秩 ≥ 1）互补而非重合。本仓不引入 DirichletCharacter /
+vonMangoldt / GRH-30 万行子目录；可借鉴的是「哪些编码被证伪、桥右端必须单位限制、重数支撑封顶」
+这类接口约束，已分别落到 §3 闸门表与本小节。
+
+## 5. 复现
 
 ```pwsh
 # 构建与审计（在仓库根目录）
@@ -101,7 +124,7 @@ largest n with some entry >= 1/2: 4620
 == C3 ==  even n in [4, 20001]; minimum c_12(n) = 1 at n = 4; all positive: True
 ```
 
-## 5. 结论与下一步
+## 6. 结论与下一步
 
 **单一最高杠杆瓶颈**：从算术/解析输入到 `rank (ℚ化 (flattenInt n)) ≥ 1` 的桥不存在；
 纯矩阵内部判据全部循环，局部同余/刚性/奇异级数正性已被 `OpenRegion`/`SharedLabel`/`SingularSeries` 排除，

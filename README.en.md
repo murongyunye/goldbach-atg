@@ -2,7 +2,7 @@
 
 > Language: **English** | [中文](README.md)
 
-A Lean 4 + Mathlib formalization of Goldbach's conjecture from the perspective of **Arithmetic Tensor Geometry (ATG)**: 66 submodules (66 `.lean` files under `GoldbachATG/`, plus the root module `GoldbachATG.lean`, 67 files in total), all theorems with zero `sorry`.
+A Lean 4 + Mathlib formalization of Goldbach's conjecture from the perspective of **Arithmetic Tensor Geometry (ATG)**: 67 submodules (67 `.lean` files under `GoldbachATG/`, plus the root module `GoldbachATG.lean`, 68 files in total), all theorems with zero `sorry`.
 The theory chain's axiom audit shows dependence only on the standard three axioms `[propext, Classical.choice, Quot.sound]`; 9 additional finite numerical verification declarations use `native_decide` (oracle computation checks, not part of the theory chain, classified separately — see "Axiom Audit").
 
 **Honest boundary**: the strong Goldbach conjecture remains an open problem. This repository is verifiable formal progress (structured perturbations, modular congruence rigidity, error budgets, and phase-map partitioning), not a complete proof. All original proofs are independent — nothing is transplanted or renamed from external work.
@@ -99,6 +99,7 @@ The error budget `goldbachCount n ≤ R + K` (ErrorTradeoff/BudgetTight) is atta
 - `FengRankPos.lean` — removes `SingularFeng`'s `rank B>0` premise (pure Mathlib, zero external hypotheses): `rank_pos_of_energy_budget_lt_one` derives `0<rank B` from the same energy budget `‖1−B‖²_F ≤ ε²(n+1)` and `0≤ε<1` via KernelBound's kernel-space step; main theorem `goldbachCount_feng_singular_no_hd` removes the `hd` premise entirely — for `ε<1` it derives rank B>0 from §1 then applies SingularFeng, for `ε≥1` the left side is non-positive and R≥0 makes it trivial. The caller only needs an energy budget, `R≤rank B`, `q+b>0`, nonnegative gain; still a conditional refinement, not an unconditional positivity proof
 - `HadamardDetBound.lean` — the classical Hadamard determinant inequality (det² ≤ the product of squared L2 norms of the rows, pure Mathlib): view the row-vector family as vectors in Euclidean space, using the Gram–Schmidt orthonormal-basis determinant identity + that the determinant of a change between two orthonormal bases has absolute value 1 + Cauchy–Schwarz to get `abs_det_le_prod_row_norm`, then squaring to recover the row-wise sum of squares as `abs_det_sq_le_prod_row_sum_sq`; strictly stronger than DetUpper's AM–GM version (AM ≥ GM). Honest boundary: a strengthening of the determinant upper-bound toolchain, does not touch ForwardInput.bridge and provides no positivity
 - `HadamardEnergy.lean` — the relation between Hadamard's row-wise bound and DetUpper's AM–GM global bound (connecting the two determinant toolchains, formalizing the §6.56 "strictly stronger" claim): `prod_row_sum_sq_le_pow_sum_sq_div_card` (product of row-wise squared sums ≤ (total energy/n)^n, AM–GM), `det_sq_le_amgm_via_hadamard` (the Hadamard path independently derives the AM–GM determinant upper bound, a second proof), `det_sq_le_prod_of_row_energy` (row-wise budgets cᵢ ⇒ det² ≤ ∏cᵢ), `prod_row_energy_le_pow_of_sum_le` (row-wise budget sum ≤ C ⇒ ∏cᵢ ≤ (C/n)^n, both sides are 1 when n=0). Honest boundary: an internal relation theorem of the determinant toolchain, does not touch ForwardInput.bridge and provides no positivity
+- `UnitRestriction.lean` — the "unit restriction vs. raw sum" interface borrowed from the reference repo's MA10 (pure Mathlib, zero external hypotheses): `raw_eq_unit_add_nonUnit` (raw sum = unit-restricted sum + non-unit sum, a tautology for any complementary predicate split), `raw_eq_unit_iff_nonUnit_eq_zero`; for `N=12` it formalizes the pointwise counterexample from the reference `ma10_bridge.lean` — `typeIIPairsPure_one_twelve = {(2,2)}`, `reflectedUnit` as `(N−mn).Coprime N`, `not_reflectedUnit_12` (¬Coprime 8 12), hence `rawSum_twelve_one`, `unitRestrictedSum_twelve_zero`, `raw_ne_unitRestricted_twelve`. Honest boundary: this repo's WeightedBridge uses the goldbachLogCorr path with no splitDot/rawTypeII notion, so the hazard is absent here; the module only fixes an interface constraint, does not touch ForwardInput.bridge and provides no positivity
 - `RefineBound.lean` — an unconditional natural-dimension instance
 - `CountBound.lean` — prime-count upper bound and mod-2 structure
 - `Residue.lean` / `Weight.lean` — residue classes and weights
@@ -143,7 +144,7 @@ Zero `sorry`, no extra axioms. The **finite numerical verification declarations*
 - `BoundedCheck.lean`: `goldbach_verified_upto_20002` and the derived `goldbach_up_to_20002`, `goldbach_even_up_to_20002`;
 - `BoundedCheck20000.lean`: `goldbach_verified_upto_40002` and the derived `goldbach_up_to_40002`, `goldbach_even_up_to_40002`.
 
-One-command recheck (after building; the script scans the root module and all submodules, currently covering 643/643 declarations):
+One-command recheck (after building; the script scans the root module and all submodules, currently covering 657/657 declarations):
 
 ```pwsh
 .\scripts\audit.ps1    # scans all modules with #print axioms; FAILs on insufficient coverage

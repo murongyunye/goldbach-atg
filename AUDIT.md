@@ -2,7 +2,7 @@
 
 ## 结论
 
-**639 条顶层声明（根模块 `GoldbachATG.lean` + 65 个子模块，共 66 个 `.lean` 文件）全部仅依赖标准三公理的子集，零 `sorry`。**
+**643 条顶层声明（根模块 `GoldbachATG.lean` + 66 个子模块，共 67 个 `.lean` 文件）全部仅依赖标准三公理的子集，零 `sorry`。**
 
 ```
 [propext, Classical.choice, Quot.sound]
@@ -64,6 +64,7 @@ $env:DOTNET_EnableDiagnostics = "0"
 | 2026-12-18 | 630 | 63 子模块 + 根模块 | PASS（+SingularFeng Feng §4.3 完整精化比 2 条声明：把 SubspaceDet 的奇异行列式下界、KernelBound 的能量核空间步 `(1−ε²)(n+1)≤rank B`、FengConstant 的 Frobenius 上界 `C=(1+ε)²(n+1)`、RefineBound 的 log 重排/精化比拼接为 `(1−ε²)·goldbachCount n·(q−log₂(C/rank B)/2)/(q+b) ≤ R`，**同时去掉 hdet（B 可逆）与 hexpo**；`goldbachCount_feng_singular_full_rank` 在 `rank B=n+1` 时退化到 Feng 精确 `q−log₂(1+ε)`，前提严格弱于 FengConstant（不需 det≠0、不需 hexpo）；诚实边界：仍需能量预算、`rank B>0`、`R≤rank B`、`q+b>0`、增益非负，非无条件证明；纯 Mathlib 零外部假设，native_decide 仍 9 条；理论证明链 621 条仅标准三公理） |
 | 2026-12-18 | 632 | 64 子模块 + 根模块 | PASS（+FengRankPos 去掉 SingularFeng 的 `rank B>0` 前提 2 条声明：`rank_pos_of_energy_budget_lt_one` 从能量预算 `‖1−B‖²_F≤ε²(n+1)` 与 `0≤ε<1` 经 KernelBound 核空间步自动推出 `0<rank B`（核步下界 `(1−ε²)(n+1)>0` 传递正性）；主定理 `goldbachCount_feng_singular_no_hd` 完全去掉 `hd` 前提——`ε<1` 时由 §1 推 rank B>0 后接 SingularFeng，`ε≥1` 时 `(1−ε²)≤0` 使左端非正而 `R≥0` 平凡成立；调用方只需能量预算、`R≤rank B`、`q+b>0`、增益非负，仍是条件精化非无条件正性证明；纯 Mathlib 零外部假设，native_decide 仍 9 条；理论证明链 623 条仅标准三公理） |
 | 2026-12-18 | 639 | 65 子模块 + 根模块 | PASS（+HadamardDetBound 经典 Hadamard 行列式不等式 7 条声明：行向量族视为欧氏空间向量，`euc_norm_sq_eq_sum_sq`（‖x‖²=坐标平方和）、`euc_inner_basis_left/right`（内积=坐标）、`det_euc_std_basis`（标准正交基下行向量族 det=矩阵 det）、`abs_det_orthonormal_change`（两正交基变换 det 绝对值=1，正交矩阵 M·Mᵀ=1 取 det）、`abs_det_le_prod_row_norm`（Gram-Schmidt 正交规范基 det 恒等式 + det 基变换 + Cauchy-Schwarz ⇒ |det A|≤∏‖行ᵢ‖）、主定理 `abs_det_sq_le_prod_row_sum_sq`（det²≤∏∑Aᵢⱼ²，严强于 DetUpper 的 AM–GM 版）；诚实边界：det 上界工具链加强，不触碰 ForwardInput.bridge、不提供正性；纯 Mathlib 零外部假设，native_decide 仍 9 条；理论证明链 630 条仅标准三公理） |
+| 2026-12-18 | 643 | 66 子模块 + 根模块 | PASS（+HadamardEnergy 两条 det 工具链关系 4 条声明：把 §6.55 Hadamard 逐行界与 §6.48 DetUpper AM–GM 全局界链接，形式化此前只是文档声称的「严格更强」——`prod_row_sum_sq_le_pow_sum_sq_div_card`（逐行平方和之积 ≤ (总能量/n)^n，把 AM–GM 作用到行能量族，等号当且仅当各行能量相等）、`det_sq_le_amgm_via_hadamard`（det²≤∏行能量≤(总能量/n)^n，给出 AM–GM det 界的第二证明）、`det_sq_le_prod_of_row_energy`（逐行预算 cᵢ ⇒ det²≤∏cᵢ）、`prod_row_energy_le_pow_of_sum_le`（逐行预算和≤C ⇒ ∏cᵢ≤(C/n)^n，n=0 时两边为 1）；诚实边界：det 工具链内部关系定理，不触碰 ForwardInput.bridge、不提供正性；纯 Mathlib 零外部假设，native_decide 仍 9 条；理论证明链 634 条仅标准三公理） |
 
 ## 方法说明
 

@@ -1,7 +1,7 @@
 # goldbach-atg
 
 算术张量几何（Arithmetic Tensor Geometry, ATG）视角下的哥德巴赫猜想形式化：Lean 4 + Mathlib，
-65 个子模块（`GoldbachATG/` 下 65 个 `.lean`，加根模块 `GoldbachATG.lean` 共 66 个文件），全部定理零 `sorry`。
+66 个子模块（`GoldbachATG/` 下 66 个 `.lean`，加根模块 `GoldbachATG.lean` 共 67 个文件），全部定理零 `sorry`。
 理论证明链公理审计仅标准三公理 `[propext, Classical.choice, Quot.sound]`；另有 9 条有限数值核验声明
 使用 `native_decide`（oracle 计算检验，非理论证明链，单独归类，见「公理审计」）。
 
@@ -108,6 +108,7 @@ lake build GoldbachATG
 - `SingularFeng.lean` — Feng §4.3 完整精化比（奇异 B、无 hexpo，纯 Mathlib 零外部假设）：`goldbachCount_feng_singular` 把 SubspaceDet 的奇异行列式下界、KernelBound 的能量核空间步 `(1−ε²)(n+1) ≤ rank B`、FengConstant 的 Frobenius 上界 `C=(1+ε)²(n+1)` 与 RefineBound 的 log 重排/精化比拼接为 `(1−ε²)·goldbachCount n·(q−log₂(C/rank B)/2)/(q+b) ≤ R`，**同时去掉 hdet（B 可逆）与 hexpo**；`goldbachCount_feng_singular_full_rank` 在 `rank B=n+1` 时退化到 Feng 精确常数 `q−log₂(1+ε)`，前提严格弱于 FengConstant（不需 det≠0、不需 hexpo）。诚实边界：仍需能量预算、`rank B>0`、`R≤rank B`、`q+b>0` 与增益非负，非无条件证明
 - `FengRankPos.lean` — 去掉 `SingularFeng` 的 `rank B>0` 前提（纯 Mathlib 零外部假设）：`rank_pos_of_energy_budget_lt_one` 从同一能量预算 `‖1−B‖²_F≤ε²(n+1)` 与 `0≤ε<1` 经 KernelBound 核空间步自动推出 `0<rank B`；主定理 `goldbachCount_feng_singular_no_hd` 完全去掉 `hd` 前提——`ε<1` 时由 §1 推 rank B>0 后接 SingularFeng，`ε≥1` 时左端非正而 R≥0 平凡成立。调用方只需能量预算、`R≤rank B`、`q+b>0`、增益非负，仍是条件精化非无条件正性证明
 - `HadamardDetBound.lean` — 经典 Hadamard 行列式不等式（det² ≤ 各行 L2 范数平方之积，纯 Mathlib）：把行向量族看成欧氏空间向量，用 Gram-Schmidt 正交规范基 det 恒等式 + 两正交基变换行列式绝对值为 1 + Cauchy-Schwarz 得 `abs_det_le_prod_row_norm`，平方后还原逐行平方和得 `abs_det_sq_le_prod_row_sum_sq`；严强于 DetUpper 的 AM–GM 版（AM≥GM）。诚实边界：det 上界工具链的加强，不触碰 ForwardInput.bridge、不提供正性
+- `HadamardEnergy.lean` — Hadamard 逐行界与 DetUpper AM–GM 全局界的关系（把两条 det 工具链接起来，形式化 §6.56「严格更强」声称）：`prod_row_sum_sq_le_pow_sum_sq_div_card`（逐行平方和之积 ≤ (总能量/n)^n，AM–GM）、`det_sq_le_amgm_via_hadamard`（Hadamard 路径独立推出 AM–GM det 上界，第二证明）、`det_sq_le_prod_of_row_energy`（逐行预算 cᵢ ⇒ det² ≤ ∏cᵢ）、`prod_row_energy_le_pow_of_sum_le`（逐行预算和 ≤ C ⇒ ∏cᵢ ≤ (C/n)^n，n=0 时两边为 1）。诚实边界：det 工具链内部关系定理，不触碰 ForwardInput.bridge、不提供正性
 - `RefineBound.lean` — 无条件自然维数实例
 - `CountBound.lean` — 素计数上界与模 2 结构
 - `Residue.lean` / `Weight.lean` — 剩余类与权重
@@ -170,7 +171,7 @@ lake build GoldbachATG
 - `BoundedCheck.lean`：`goldbach_verified_upto_20002` 及由它推出的 `goldbach_up_to_20002`、`goldbach_even_up_to_20002`；
 - `BoundedCheck20000.lean`：`goldbach_verified_upto_40002` 及由它推出的 `goldbach_up_to_40002`、`goldbach_even_up_to_40002`。
 
-一键复核（构建后运行；脚本扫描根模块与全部子模块，当前覆盖 639/639 条声明）：
+一键复核（构建后运行；脚本扫描根模块与全部子模块，当前覆盖 643/643 条声明）：
 
 ```pwsh
 .\scripts\audit.ps1    # 扫描全部模块逐条 #print axioms，覆盖不足即 FAIL

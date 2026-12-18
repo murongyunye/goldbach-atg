@@ -1213,6 +1213,19 @@ flattening 秩。19 条声明、纯 Mathlib 零外部假设、标准三公理、
 
 **诚实边界**：本模块只加强 det 上界工具链，是 Feng §4.3 det 上界的另一种更紧形式；它**不触碰** `ForwardInput.bridge`（input → 0<rank 需非循环解析输入），也不提供哥德巴赫正性。7 条声明、纯 Mathlib 零外部假设、标准三公理、零 `sorry`。
 
+### 6.57 `HadamardEnergy.lean`：两条 det 上界的关系与逐行能量预算（2026-12-18）
+
+§6.55 的 Hadamard 逐行界 `det² ≤ ∏ᵢ ∑ⱼ Aᵢⱼ²` 与 §6.48 的 DetUpper 全局 AM–GM 界 `det² ≤ ((∑ᵢⱼ Aᵢⱼ²)/n)^n` 此前并存于工具链，但「前者严格强于后者」只是文档声称、无形式化证据。本模块填补这个缺口，并把 Hadamard 界推广到逐行能量预算。
+
+**四条声明**：
+
+1. `prod_row_sum_sq_le_pow_sum_sq_div_card`：`∏ᵢ∑ⱼAᵢⱼ² ≤ ((∑ᵢ∑ⱼAᵢⱼ²)/n)^n` —— 直接把 `DetUpper.prod_le_pow_sum_div_card`（AM–GM）作用在行能量族 `z i = ∑ⱼAᵢⱼ² ≥ 0` 上。等号当且仅当各行能量相等，故 Hadamard 界严格强于 AM–GM 界（只在各行等能量时取齐）。
+2. `det_sq_le_amgm_via_hadamard`：`det² ≤ (总能量/n)^n` —— §6.55 主定理接 §1，给出 DetUpper 的 AM–GM det 界的**第二证明**（不经 `MᵀM` 特征值/迹，走 Gram–Schmidt + Cauchy–Schwarz + AM–GM）。
+3. `det_sq_le_prod_of_row_energy`：若逐行预算 `∑ⱼAᵢⱼ² ≤ cᵢ`（∀i），则 `det² ≤ ∏ᵢ cᵢ` —— Hadamard 主定理接 `Finset.prod_le_prod'`。这是能量预算的逐行版，允许各行能量上界不同。
+4. `prod_row_energy_le_pow_of_sum_le`：若 `cᵢ ≥ 0` 且 `∑ᵢcᵢ ≤ C`，则 `∏ᵢcᵢ ≤ (C/n)^n`（`n=0` 时两边同为 1）—— AM–GM + `div_le_div_of_nonneg_right` + `pow_le_pow_left₀`。与 §3 串成完整链 `det² ≤ ∏cᵢ ≤ (C/n)^n`：逐行预算收回到全局能量界。
+
+**诚实边界**：本模块是 det 上界工具链**内部**的关系定理与预算推广，不引入新猜想假设，不触碰 `ForwardInput.bridge`（input → 0<rank 需非循环解析输入），也不提供哥德巴赫正性。4 条声明、纯 Mathlib 零外部假设、标准三公理、零 `sorry`。
+
 ## 七、附：外部文献速递与引用关系（2026-12-17）
 
 引用规范：外部素材一律以**官方 GitHub 仓库、Discussion、arXiv/Zenodo 预印本与论文**为准；

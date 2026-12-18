@@ -2,7 +2,7 @@
 
 ## 结论
 
-**594 条顶层声明（根模块 `GoldbachATG.lean` + 58 个子模块，共 59 个 `.lean` 文件）全部仅依赖标准三公理的子集，零 `sorry`。**
+**613 条顶层声明（根模块 `GoldbachATG.lean` + 59 个子模块，共 60 个 `.lean` 文件）全部仅依赖标准三公理的子集，零 `sorry`。**
 
 ```
 [propext, Classical.choice, Quot.sound]
@@ -17,7 +17,7 @@
 - `BoundedCheck.lean`：`goldbach_verified_upto_20002`、`goldbach_up_to_20002`、`goldbach_even_up_to_20002`（4..20002 偶数）；
 - `BoundedCheck20000.lean`：`goldbach_verified_upto_40002`、`goldbach_up_to_40002`、`goldbach_even_up_to_40002`（4..40002 偶数）。
 
-理论证明链（其余 585 条声明）严格标准三公理。
+理论证明链（其余 604 条声明）严格标准三公理。
 
 ## 可复现审计
 
@@ -57,6 +57,7 @@ $env:DOTNET_EnableDiagnostics = "0"
 | 2026-12-18 | 584 | 56 子模块 + 根模块 | PASS（+FrobeniusProjection Feng §4.3 投影分解恒等式 12 条声明：`frobenius_projection_decomposition`（`∑∑(1−B)²=(r−B.rank)+∑∑(P−B)²`，r−rank 个自由参数逼近单位矩阵的最优残差下界）、逐行勾股 `row_pythagorean_identity`、正交补能量 `orthogonal_complement_energy`（首项 = r − rank B）、`rowVec`/`matrixRowSpace`/`rowSpaceOrthogonalProjection` 行空间投影设施；纯 Mathlib 零外部假设，native_decide 仍 9 条；理论证明链 575 条仅标准三公理） |
 | 2026-12-18 | 591 | 57 子模块 + 根模块 | PASS（+ProjectionDetUpper Feng §4.3 step 3 投影路径 det 上界 7 条声明：`rowSpaceOrthogonalProjection_frobenius_sq`（`‖P‖²_F = rank B`）、能量到残差步 `proj_det_upper_of_frobenius`（`‖1−B‖²_F≤ε²r ∧ 0≤ε≤1 ⇒ ‖P−B‖²_F≤ε²·rank B`，复用 FrobeniusProjection 分解 + `(1−ε²)(r−s)≥0`）、Frobenius 三角 `frobenius_sq_le_of_proj_residual`（`‖B‖²_F≤(1+ε)²s`）、子块单调 `submatrix_frobenius_sq_le`、主 det 平方界 `proj_det_sq_le_of_frobenius`（`det²≤(1+ε)^(2s)`）与开方版 `proj_abs_det_le_of_frobenius`（`|det|≤(1+ε)^s`，达 Feng step 3 所需强度）、互补区间反向事实 `frobenius_energy_le_of_proj_residual_of_one_le`；走 Frobenius/AM–GM 路径复用 `det_sq_le_pow_sum_sq_div_card`，纯 Mathlib 零外部假设，native_decide 仍 9 条；理论证明链 582 条仅标准三公理） |
 | 2026-12-18 | 594 | 58 子模块 + 根模块 | PASS（+NonzeroErrorTight 闭合「开放前沿 2」3 条声明：`nonzero_error_tight_instance` 在 n=4 处构造 `Ki ≠ 0`、`R=0 < goldbachCount 4=1` 的显式格点实例，取 T={2} 把唯一 Goldbach 行从格点侧转到误差侧，`Zi=genZi 4 T=0`（实秩 0）、`Ki=genKi 4 T`（实秩 1，非零点 (2,2)=1）、`A=genA 4 T=flattenInt` 实化（贴近误差 0），由误差预算夹出 `goldbachCount 4=1`，从而 `rank Zi + rank Ki = goldbachCount 4` 成立——把此前仅为猜想的紧性 `R+K=r` 在 Ki≠0 情形变成可机检定理；`nonzero_error_row4`、`nonzero_error_t4` 为实例设施；纯 Mathlib 零外部假设，native_decide 仍 9 条；理论证明链 585 条仅标准三公理） |
+| 2026-12-18 | 613 | 59 子模块 + 根模块 | PASS（+ThreeSiteBoundary ATG 三站点适用边界 19 条声明：`flatten_ab`/`flatten_ac`/`flatten_bc` 三种 site-vs-rest 展平、`tensorY`（偶校验 4 支撑点）与 `tensorU`（+`(0,0,1)` 共 5 点）、`priceProxy`（支撑基数离散价格代理）、`rank_eq_two_of_det_ne_zero`（二阶非奇异子式 ⇒ rank=2，用 `rank_le_card_height`+`rank_of_det_ne_zero`+`rank_submatrix_le_of_finite_width`）、六个 flattening 秩精确 =2、`tensorY_price_proxy=4`/`tensorU_price_proxy=5`（kernel `decide`，无 native_decide）、主定理 `flatten_rank_blind_to_price`（三 flattening 秩相等但价格代理 4<5）——形式化 Feng §4.4 警示：≥3 站点时 flattening 秩检验漏掉 price 差；本地哥德巴赫 2 站点不受影响；纯 Mathlib 零外部假设，native_decide 仍 9 条；理论证明链 604 条仅标准三公理） |
 
 ## 方法说明
 

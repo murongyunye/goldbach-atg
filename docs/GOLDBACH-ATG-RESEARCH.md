@@ -1077,6 +1077,30 @@ subagent 初稿用 `module` + `public` 修饰消除 mathlib 迁移警告，主�
 表述空间；但实例是 n=4 的最小情形（r=1），一般 n 的 `R < r` 紧实例仍待构造。3 条声明、
 纯 Mathlib 零外部假设、标准三公理、零 `sorry`。
 
+### 6.50 `ThreeSiteBoundary.lean`：ATG 三站点适用边界——flattening 秩盲于 price（2026-12-18）
+
+把 §7.1 Feng §4.4 的警示做成可机检定理：当站点数 ≥ 3 时，三个 site-vs-rest flattening
+秩相等**不保证**张量的 price（几何/熵价格）相等——flattening 秩检验会漏掉 price 差。
+
+**反例**：`Fin 2 × Fin 2 × Fin 2` 上的两个有理张量——`tensorY`（偶校验，4 个支撑点
+(0,0,0)/(0,1,1)/(1,0,1)/(1,1,0)）与 `tensorU`（多加 (0,0,1)，共 5 点）。定义三种展平
+`flatten_ab`/`flatten_ac`/`flatten_bc`（分别 A|(B,C)、B|(A,C)、C|(A,B)）。
+
+**两族结果**：
+- `rank_eq_two_of_det_ne_zero`（二阶非奇异子式 ⇒ rank=2，上界 `rank_le_card_height` +
+  下界 `rank_of_det_ne_zero` + `rank_submatrix_le_of_finite_width`）给出六个 flattening 秩
+  精确为 2（`firstTwoCols` 抽取的 2×2 子式 det=1≠0）——Y/U 三者秩逐项相等；
+- `priceProxy`（支撑基数）给 `tensorY_price_proxy=4`、`tensorU_price_proxy=5`（kernel
+  `decide`，无 native_decide），严格差 4<5。
+
+**主定理** `flatten_rank_blind_to_price`：三个 flattening 秩逐项相等 ∧ `priceProxy Y < priceProxy U`。
+作为离散价格代理，支撑基数单调反映 Feng 几何/熵价格的支撑代价；完整的 log-price 形式化代价高，
+本模块停在可机检的最小反例。
+
+**适用边界**：本地哥德巴赫展平是行/列**两站点**（§6.4 `rank_flatten_row_scale_eq`、
+§6.48/6.47），本边界不适用于本地主线；它标记 ATG 价格理论在 ≥3 站点时不能只看 pairwise
+flattening 秩。19 条声明、纯 Mathlib 零外部假设、标准三公理、零 `sorry`。
+
 ## 七、附：外部文献速递与引用关系（2026-12-17）
 
 引用规范：外部素材一律以**官方 GitHub 仓库、Discussion、arXiv/Zenodo 预印本与论文**为准；
@@ -1097,7 +1121,7 @@ arXiv:2612.21913v1（stat.AP，2026-12-14，142 页），OpenAI ATG 的独立综
 
 **§4.5 Theorem 4.1（two-error 渐近价格界，引 OpenAI [39] Thm 1.1/Cor 1.2）**：Y^⊗n = Zn + Gn + Ln，Zn ∈ 2^{−bn}ℤ、Gn ∈ 2^{qn}ℤ，b_n/q_n → 0 且相对误差 → 0 ⇒ liminf P(Zn)/n ≥ w(Y)（几何价格 = 半周长/平均宽度 × log₂ 字母表）。有限版（式 4.3）：α = log₂(1+3ε)、β = b/(b+q)，α+β < 1 时 (1−α−β)[w(Y) − P(Z)] ≤ (α+β)·diam(S)·log₂ D_Y + Δ(S)·log₂ 3。这是「分享信息的代价」框架的渐近引擎。
 
-**§4.4 的警示**：三站点时三种 flattening 秩全为 d 但价格差无界（Y vs U 例，d = 4096 时代价差 ≥ 3.62）——**flattening 秩检验在 ≥3 站点会漏掉代价差**；本地哥德巴赫展平是 2 站点（行/列），flattening 秩路线在此不受影响，这一点值得在文档中记录为适用边界。
+**§4.4 的警示**：三站点时三种 flattening 秩全为 d 但价格差无界（Y vs U 例，d = 4096 时代价差 ≥ 3.62）——**flattening 秩检验在 ≥3 站点会漏掉代价差**；本地哥德巴赫展平是 2 站点（行/列），flattening 秩路线在此不受影响。此适用边界已于 2026-12-18 形式化为 §6.50 `ThreeSiteBoundary.lean` 的最小反例（`flatten_rank_blind_to_price`：三 flattening 秩相等但支撑基数价格代理 4<5）。
 
 
 ### 7.2 Matthew Eltgroth《Dynamical Neglectons: A Taxonomy of Invisible Obstructions Across Mathematics》

@@ -1,7 +1,7 @@
 # goldbach-atg
 
 算术张量几何（Arithmetic Tensor Geometry, ATG）视角下的哥德巴赫猜想形式化：Lean 4 + Mathlib，
-58 个子模块（`GoldbachATG/` 下 58 个 `.lean`，加根模块 `GoldbachATG.lean` 共 59 个文件），全部定理零 `sorry`。
+59 个子模块（`GoldbachATG/` 下 59 个 `.lean`，加根模块 `GoldbachATG.lean` 共 60 个文件），全部定理零 `sorry`。
 理论证明链公理审计仅标准三公理 `[propext, Classical.choice, Quot.sound]`；另有 9 条有限数值核验声明
 使用 `native_decide`（oracle 计算检验，非理论证明链，单独归类，见「公理审计」）。
 
@@ -100,6 +100,7 @@ lake build GoldbachATG
 - `GlobalChenRank.lean` — 全局 1+2 拼接与 1+a 谱系（外部结果作显式 Prop 假设，不新增公理）：`GlobalChenTheorem`（∀ n≥4 偶数，无「充分大」阈值）、`global_of_eventual_and_finite`（解析阈值 + 有限验证 ⇒ 全称的拼接内核）、`globalChen_of_eventual_and_finite`/`globalChen_of_chen`/`chen_of_globalChen`、`strongGoldbach_of_eventual_and_finite`、`rank_chenFlatten_pos_of_globalChen`（每个偶数 Chen 展平 ℚ 化秩 ≥ 1）、`globalChen_gap_at`；`IsOnePlusAlphaSum k d n`（n=p+r·q，r^k≤q^d，a=(k+d)/k）统一 1+2(1,1)/1+1.9(10,9)/1+1.75(4,3)/1+1.894(500,447)，给出 `isChenSum_of_isOnePlusAlpha`、`onePlusAlpha_witness_branch`（r=1 直接 Goldbach / r 素数则 r·q 非素数）、`onePlusAlpha_gap_exact`（对任意 k,d 含 1+1.75，无 Goldbach 表示时 Chen 秩正而 Goldbach 秩零，大小约束不缩小秩盲缺口）。
 - `FrobeniusProjection.lean` — Feng §4.3 投影分解恒等式的独立重证（纯 Mathlib，零外部假设）：`euclidean_norm_sq_eq_sum_sq`、`rowVec`/`matrixRowSpace`/`rowSpaceOrthogonalProjection`（行空间与其正交投影矩阵）、`rowVec_mem_matrixRowSpace`/`finrank_matrixRowSpace`/`rowVec_norm_sq`、`one_sub_rowVec_norm_sq`、`projection_sub_rowVec_norm_sq`、`row_pythagorean_identity`（逐行勾股分解）、`orthogonal_complement_energy`（第一项 = r − rank B）、主定理 `frobenius_projection_decomposition`（`∑∑(1−B)² = (r − B.rank) + ∑∑(P−B)²`，用 r−rank 个自由参数逼近单位矩阵的最优残差下界）
 - `ProjectionDetUpper.lean` — Feng §4.3 step 3 投影路径 det 上界的独立重证（纯 Mathlib，零外部假设，复用 `FrobeniusProjection` + `DetUpper`）：`rowSpaceOrthogonalProjection_frobenius_sq`（`‖P‖²_F = rank B`）、`proj_det_upper_of_frobenius`（能量假设 `‖1−B‖²_F≤ε²r ∧ 0≤ε≤1 ⇒ ‖P−B‖²_F≤ε²·rank B`）、互补区间反向 `frobenius_energy_le_of_proj_residual_of_one_le`、Frobenius 三角 `frobenius_sq_le_of_proj_residual`（`‖B‖²_F≤(1+ε)²s`）、子块单调 `submatrix_frobenius_sq_le`、主界 `proj_det_sq_le_of_frobenius`（`det²≤(1+ε)^(2s)`）与最终 `proj_abs_det_le_of_frobenius`（`|det|≤(1+ε)^s`，达 Feng 该步所需强度）
+- `ThreeSiteBoundary.lean` — ATG 三站点适用边界（Feng §4.4）：`tensorY`（偶校验 4 支撑点）与 `tensorU`（+`(0,0,1)` 共 5 点）的三个 site-vs-rest flattening 秩均 =2（`flatten_ab`/`flatten_ac`/`flatten_bc` + `rank_eq_two_of_det_ne_zero`），但离散价格代理 `priceProxy`（支撑基数）4<5——主定理 `flatten_rank_blind_to_price`：≥3 站点时 flattening 秩检验漏掉 price 差；本地哥德巴赫 2 站点主线不受此边界影响
 - `NonzeroErrorTight.lean` — 闭合「开放前沿 2」：n=4 处 `Ki≠0`、`R=0<goldbachCount 4=1` 的显式紧实例，验证 `rank Zi + rank Ki = goldbachCount 4`（`nonzero_error_tight_instance`）；取 `T={2}` 把唯一 Goldbach 行从格点侧转到误差侧，`Zi=0`、`Ki` 单行单位、`A=flattenInt` 实化（贴近误差 0），误差预算夹出 `goldbachCount 4=1`
 - `RefineBound.lean` — 无条件自然维数实例
 - `CountBound.lean` — 素计数上界与模 2 结构
@@ -163,7 +164,7 @@ lake build GoldbachATG
 - `BoundedCheck.lean`：`goldbach_verified_upto_20002` 及由它推出的 `goldbach_up_to_20002`、`goldbach_even_up_to_20002`；
 - `BoundedCheck20000.lean`：`goldbach_verified_upto_40002` 及由它推出的 `goldbach_up_to_40002`、`goldbach_even_up_to_40002`。
 
-一键复核（构建后运行；脚本扫描根模块与全部子模块，当前覆盖 594/594 条声明）：
+一键复核（构建后运行；脚本扫描根模块与全部子模块，当前覆盖 613/613 条声明）：
 
 ```pwsh
 .\scripts\audit.ps1    # 扫描全部模块逐条 #print axioms，覆盖不足即 FAIL

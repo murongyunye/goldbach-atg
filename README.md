@@ -3,7 +3,7 @@
 > 语言：[中文](README.md) | [English](README.en.md)
 
 算术张量几何（Arithmetic Tensor Geometry, ATG）视角下的哥德巴赫猜想形式化：Lean 4 + Mathlib，
-73 个子模块（`GoldbachATG/` 下 73 个 `.lean`，加根模块 `GoldbachATG.lean` 共 74 个文件），全部定理零 `sorry`。
+74 个子模块（`GoldbachATG/` 下 74 个 `.lean`，加根模块 `GoldbachATG.lean` 共 75 个文件），全部定理零 `sorry`。
 理论证明链公理审计仅标准三公理 `[propext, Classical.choice, Quot.sound]`；另有 9 条有限数值核验声明
 使用 `native_decide`（oracle 计算检验，非理论证明链，单独归类，见「公理审计」）。
 
@@ -113,6 +113,7 @@ lake build GoldbachATG
 - `HadamardEnergy.lean` — Hadamard 逐行界与 DetUpper AM–GM 全局界的关系（把两条 det 工具链接起来，形式化 §6.56「严格更强」声称）：`prod_row_sum_sq_le_pow_sum_sq_div_card`（逐行平方和之积 ≤ (总能量/n)^n，AM–GM）、`det_sq_le_amgm_via_hadamard`（Hadamard 路径独立推出 AM–GM det 上界，第二证明）、`det_sq_le_prod_of_row_energy`（逐行预算 cᵢ ⇒ det² ≤ ∏cᵢ）、`prod_row_energy_le_pow_of_sum_le`（逐行预算和 ≤ C ⇒ ∏cᵢ ≤ (C/n)^n，n=0 时两边为 1）。诚实边界：det 工具链内部关系定理，不触碰 ForwardInput.bridge、不提供正性
 - `KroneckerBlock.lean` — Step 1 多共享指标 Kronecker 推广（纯 Mathlib 零外部假设）：`kronecker_frobenius_sq`（Kronecker 元素平方和 = 各因子之积，Step 2 归一化基础）、`kron_submatrix_constRow_eq_one`（两 diagMat 张量积在常值子块 = `I_{d₁·d₂}`）、`kron_submatrix_constRow_rank`（子块秩 = `d₁·d₂`，多指标展平秩为各指标之积）、`kron_frobenius_sq_eq_prod`（‖diagMat⊗diagMat‖²_F = `d₁·d₂` = 子块秩）。诚实边界：只做双指标（`kronecker_assoc` 可归纳推广），不触碰 ForwardInput.bridge、不提供正性
 - `DensityBoundary.lean` — 密度假设的去条件化边界 × 渐近密度衔接（纯 Mathlib 零外部假设）：渐近侧 `densityHypEventually`（∃N₀ 使 max N₀ 4 ≤ n 时密度下界成立）、`densityHyp_of_eventually_and_finite`（渐近 + [4,N₀) 有限验证 ⇒ 全称 densityHyp）、`densityHyp_iff_eventually_and_finite`、`strongGoldbach_of_eventualDensity`（衔接强哥德巴赫，解析输入降到渐近部分）；边界侧 `densityZeroHyp_of_densityHyp`（正密度 ⇒ 密度零）、`countDensityHyp`/`predDensityZero`/`oneExceptionCount`（单点反例 c4=0）、`oneExceptionCount_predDensityZero`（反例密度零）、`oneExceptionCount_not_countDensityHyp`（δ=1 下界在 n=4 失败）、主定理 `densityZero_not_sufficient_for_density`（密度零 ⇏ 逐点密度）。诚实边界：不证 GRH 与任何数论密度内容，只给拼接骨架 + 严格性反例
+- `AsymptoticAnalyticBridge.lean` — GRH+S 渐近密度输入到全称解析输入的拼接内核（承接 `DensityBoundary` 与 `GRHPlusSBridge`，纯 Mathlib 零外部假设）：`AnalyticEventuallyInput`（GRH/谱假设/桥给 `{δ // 0<δ ∧ densityHypEventually δ}`，解析输入降到渐近侧）、`LiLiuEventuallyInput`/`PairCorrelationEventuallyInput` 两种外部来源、`EventuallyFiniteVerifier`（∀ 4≤n<N₀ 逐点有限验证）、`analyticInput_of_eventually` + `densityHyp_of_eventually_and_finite`（渐近下界 + 有限验证 ⇒ 全称 `densityHyp`）、`densityHypEventually_of_analytic`/`strongGoldbach_of_analyticEventually`/`isGoldbachSum_of_analyticEventually`/`goldbachCount_pos_of_analyticEventually`、`forwardInput_of_analyticEventually`、`gridRank_ge_of_analyticEventually_close`/`_modCongr`（接回 `GRHPlusSBridge` 的秩下界）。闭合 goal 点名的「条件链衔接 goldbachCount 渐近下界」增量；诚实边界：不证 GRH、谱假设或渐近密度本身，只给拼接骨架，外部分析输入仍为显式前提
 - `ShortIntervalWitness.lean` — 短窗口表示存在的有限充分条件（任务书第四章方向 (i)，纯组合接口）：`isGoldbachSum_of_mem_localPrimeRows`（局部素数行直接编码表示）、`rank_goldbachBlock_pos_iff`（局部秩正 ⇔ 局部素数行非空）、核心 `isGoldbachSum_of_rank_goldbachBlock_pos`（ATG 局部秩正 ⇒ 表示存在）；局部无序版 `localUnorderedIndexSet`/`localUnorderedCount`/`isGoldbachSum_of_localUnorderedCount_pos`、有序无序非空等价 `localPrimeRows_nonempty_iff_unordered`（镜像封闭性）。诚实边界：只做存在到存在的重言式接口补全，局部秩正本身就要先有表示，不构成对猜想的推进
 - `SieveResidue.lean` — 小素数 2/3/5 筛法剩余类（任务书第四章方向 (ii)，纯 Mathlib 零外部假设）：`prime_mod_two/three/five`（素数等于小素数或落非零剩余类）、`reducedResidueThirty = {1,7,11,13,17,19,23,29}` 与 `residue_thirty_coprime_iff_mem`、`prime_gt_five_residue_thirty`（>5 素数模 30 落八大缩剩余类）、`goldbachCount_eq_sum_residue_mod30`（按 `p % 30` 纤维分解）、`goldbachIndexSet_ne_two/three/five` 与 `goldbachIndexSet_residue_thirty`（`n ≡ 0 mod 30, n>30` 时指标全落缩剩余类）。诚实边界：只形式化筛法必要条件侧，不提供下界/构造/正性，不触碰 ForwardInput.bridge
 - `ConvexSpanRank.lean` — 离散凸包跨度控制展平秩（任务书第四章方向 (iii)，一维离散影子）：`convexSpan` = `max'−min'`、`card_le_span_add_one`（`S ⊆ Icc(min',max')`，区间基数 `diameter+1`）、`goldbachCount_le_span_add_one`、`flatten_rank_le_span_add_one`（`rank(ℚ-flattenInt n) ≤ convexSpan + 1`）、`convexSpan_mono`。诚实边界：一维离散影子，非 ATG 连续 `Δ`/权重不等式，非密度或正性结果，不触碰 ForwardInput.bridge
@@ -180,7 +181,7 @@ lake build GoldbachATG
 - `BoundedCheck.lean`：`goldbach_verified_upto_20002` 及由它推出的 `goldbach_up_to_20002`、`goldbach_even_up_to_20002`；
 - `BoundedCheck20000.lean`：`goldbach_verified_upto_40002` 及由它推出的 `goldbach_up_to_40002`、`goldbach_even_up_to_40002`。
 
-一键复核（构建后运行；脚本扫描根模块与全部子模块，当前覆盖 707/707 条声明）：
+一键复核（构建后运行；脚本扫描根模块与全部子模块，当前覆盖 718/718 条声明）：
 
 ```pwsh
 .\scripts\audit.ps1    # 扫描全部模块逐条 #print axioms，覆盖不足即 FAIL

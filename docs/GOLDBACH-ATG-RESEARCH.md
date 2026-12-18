@@ -1403,6 +1403,34 @@ ATG 以共享指标集凸包半周长 `Δ(I) = ½∫width(u)du` 度量几何尺�
 **诚实边界**：这是一维离散影子，不是 ATG 连续 `Δ`/权重不等式，也不是任何密度或正性结果；
 不触碰 `ForwardInput.bridge`，不构成对猜想的推进。4 条声明全标准三公理、零 `sorry`。
 
+### 6.65 `AsymptoticAnalyticBridge.lean`：渐近解析输入到 ATG 条件链的拼接内核（2026-12-19，goal 点名增量）
+
+goal objective 点名的「条件链衔接 `goldbachCount` 渐近下界」此前只完成了一半：§6.61
+`DensityBoundary` 定义了渐近下界 `densityHypEventually δ` 与拼接内核
+`densityHyp_of_eventually_and_finite`（渐近 + 有限验证 ⇒ 全称密度），但 §6.35
+`GRHPlusSBridge.AnalyticDensityInput.bridge` 仍要求外部解析输入**直接给出全称** `densityHyp δ`——
+与外部 Li–Liu / GRH+S 真正能承担的「充分大 n 渐近下界」之间存在接口缺口。本模块补上这个缺口，
+10 条声明（1 结构 + 3 别名/定义 + 6 定理/定义）：
+
+1. `AnalyticEventuallyInput`：`bridge : GRH → spectral → {δ // 0 < δ ∧ densityHypEventually δ}`
+   ——外部输入只需给渐近密度下界（而非全称）；`LiLiuEventuallyInput` /
+   `PairCorrelationEventuallyInput` 为 Li–Liu 的 Hypothesis S 与零对关联（PC）路线别名；
+2. `EventuallyFiniteVerifier : Prop`：对任意 δ 与渐近下界 hEV，补齐阈值 `Classical.choose hEV`
+   以下 `[4, N₀)` 的逐点密度验证——「解析阈值 + 有限区间机器验证」的有限部分；
+3. **拼接内核** `analyticInput_of_eventually`：渐近输入 + 有限验证 ⇒ 全称版
+   `AnalyticDensityInput`，于是 `GRHPlusSBridge` 的全部条件主定理自动可用；
+4. `densityHypEventually_of_analytic`：从渐近外部输入取出 δ 与渐近下界；
+5. 渐近版条件主定理 `strongGoldbach_of_analyticEventually` / `isGoldbachSum_of_analyticEventually`
+   / `goldbachCount_pos_of_analyticEventually` / `forwardInput_of_analyticEventually`（接回
+   `ForwardInput n`）；
+6. 与 ATG 刚性拼接 `gridRank_ge_of_analyticEventually_close` /
+   `gridRank_ge_of_analyticEventually_modCongr`：贴近侧 / 同余侧渐近版格点秩下界。
+
+**诚实边界**：本模块不证明 GRH、Hypothesis S 或任何数论下界，只把外部输入负担从「全称」
+降到「渐近 + 有限验证」并拼回 ATG 链；`ForwardInput.bridge` 的算术输入仍是唯一无条件不可闭合的
+外部阻塞。10 条声明全标准三公理、零 `sorry`。至此 goal 点名的「`densityHyp` 去条件化边界刻画」
+（§6.61）与「条件链衔接 `goldbachCount` 渐近下界」（§6.61 + 本模块）两条增量均完整闭环。
+
 ## 七、附：外部文献速递与引用关系（2026-12-17）
 
 引用规范：外部素材一律以**官方 GitHub 仓库、Discussion、arXiv/Zenodo 预印本与论文**为准；

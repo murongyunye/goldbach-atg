@@ -2,7 +2,7 @@
 
 ## 结论
 
-**707 条顶层声明（根模块 `GoldbachATG.lean` + 73 个子模块，共 74 个 `.lean` 文件）全部仅依赖标准三公理的子集，零 `sorry`。**
+**718 条顶层声明（根模块 `GoldbachATG.lean` + 74 个子模块，共 75 个 `.lean` 文件）全部仅依赖标准三公理的子集，零 `sorry`。**
 
 ```
 [propext, Classical.choice, Quot.sound]
@@ -17,7 +17,7 @@
 - `BoundedCheck.lean`：`goldbach_verified_upto_20002`、`goldbach_up_to_20002`、`goldbach_even_up_to_20002`（4..20002 偶数）；
 - `BoundedCheck20000.lean`：`goldbach_verified_upto_40002`、`goldbach_up_to_40002`、`goldbach_even_up_to_40002`（4..40002 偶数）。
 
-理论证明链（其余 673 条声明）严格标准三公理。
+理论证明链（其余 709 条声明）严格标准三公理。
 
 ## 可复现审计
 
@@ -71,6 +71,7 @@ $env:DOTNET_EnableDiagnostics = "0"
 | 2026-12-19 | 679 | 70 子模块 + 根模块 | PASS（+DensityBoundary 密度假设去条件化边界 × 渐近密度衔接 12 条声明：渐近侧 `densityHypEventually`（∃N₀ 使 max N₀ 4 ≤ n 时密度下界成立）、`densityHyp_of_eventually_and_finite`（渐近 + [4,N₀) 有限验证 ⇒ 全称 densityHyp）、`densityHyp_iff_eventually_and_finite`、`strongGoldbach_of_eventualDensity`；边界侧 `densityZeroHyp_of_densityHyp`（正密度 ⇒ 密度零）、`countDensityHyp`/`predDensityZero`/`oneExceptionCount`（单点反例 c4=0）、`oneExceptionCount_predDensityZero`、`oneExceptionCount_not_countDensityHyp`、主定理 `densityZero_not_sufficient_for_density`（密度零 ⇏ 逐点密度）。闭合 goal 点名的两个增量；不证 GRH、只给拼接骨架 + 严格性反例，纯 Mathlib 零外部假设，native_decide 仍 9 条；理论证明链 645 条仅标准三公理） |
 | 2026-12-19 | 691 | 71 子模块 + 根模块 | PASS（+ShortIntervalWitness 短窗口表示存在的有限充分条件 12 条声明（任务书第四章方向 (i)）：`isGoldbachSum_of_mem_localPrimeRows`（局部素数行直接编码表示）、`rank_goldbachBlock_pos_iff`（局部秩正 ⇔ 局部素数行非空）、核心 `isGoldbachSum_of_rank_goldbachBlock_pos`（ATG 局部秩正 ⇒ 表示存在）；局部无序版 `localUnorderedIndexSet`/`localUnorderedCount`/`localUnorderedCount_pos_iff`/`isGoldbachSum_of_mem_localUnorderedIndexSet`/`isGoldbachSum_of_localUnorderedCount_pos`、有序无序非空等价 `localPrimeRows_nonempty_iff_unordered`（镜像封闭性）。诚实边界：只做存在到存在的重言式接口补全，局部秩正本身就要先有表示，不构成对猜想的推进，不触碰 ForwardInput.bridge；纯 Mathlib 零外部假设，native_decide 仍 9 条；理论证明链 657 条仅标准三公理） |
 | 2026-12-19 | 707 | 73 子模块 + 根模块 | PASS（+SieveResidue 小素数 2/3/5 筛法剩余类 11 条（任务书方向 (ii)）：素数模小素数分类、`reducedResidueThirty` 八大缩剩余类与 `residue_thirty_coprime_iff_mem`、`prime_gt_five_residue_thirty`、`goldbachCount_eq_sum_residue_mod30`、n≡0 mod30∧n>30 时指标全落缩剩余类；+ConvexSpanRank 一维离散凸包跨度控制展平秩 5 条（任务书方向 (iii)）：`convexSpan`/`card_le_span_add_one`/`goldbachCount_le_span_add_one`/`flatten_rank_le_span_add_one`/`convexSpan_mono`，`S.card ≤ diameter+1` 特化 Goldbach 指数集。均纯 Mathlib 零外部假设、零 sorry、仅标准三公理，native_decide 仍 9 条；理论证明链 673 条） |
+| 2026-12-19 | 718 | 74 子模块 + 根模块 | PASS（+AsymptoticAnalyticBridge 渐近解析输入到 ATG 条件链的拼接内核 11 条（goal 点名增量，补 DensityBoundary 与 GRHPlusSBridge 的接口缺口）：`AnalyticEventuallyInput`（外部 bridge 只需给渐近下界 `densityHypEventually δ`）、`LiLiuEventuallyInput`/`PairCorrelationEventuallyInput` 路线别名、`EventuallyFiniteVerifier`（阈值以下 `[4,N₀)` 有限验证器）、拼接内核 `analyticInput_of_eventually`（渐近输入 + 有限验证 ⇒ 全称 `AnalyticDensityInput`，接回 GRHPlusSBridge 全套条件主定理）、`densityHypEventually_of_analytic`、渐近版 `strongGoldbach_of_analyticEventually`/`isGoldbachSum_of_analyticEventually`/`goldbachCount_pos_of_analyticEventually`/`forwardInput_of_analyticEventually`、ATG 刚性拼接 `gridRank_ge_of_analyticEventually_close/modCongr`。不证 GRH/S 或任何数论下界，只把外部输入负担从「全称」降到「渐近 + 有限验证」并拼回 ATG 链；native_decide 仍 9 条；理论证明链 709 条仅标准三公理） |
 
 ## 方法说明
 

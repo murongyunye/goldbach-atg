@@ -913,6 +913,30 @@ ATG 意义：从 toy 到真实展平的桥梁完成——秩对纯行符号缩�
 两仓 README/AUDIT 计数与文档同步。编译坑：对角因子需显式标注 `(1 : ℚ)` 避免 `if` 分支被推成 ℤ；
 `rw [← hleft]` 会改写等式两侧，改用 `calc` 链只重写一侧。
 
+### 6.45 `FlattenRowSign.lean`：秩盲性特化到真实展平——素数行符号翻转不改秩（2026-12-18）
+
+把 §6.44 的一般定理 `rank_row_scale_eq` **显式特化到真实展平** `flattenInt n`，
+得到 ATG 可直接使用的具体推论。纯 Mathlib，3 条定理（另有 1 个 noncomputable abbrev）全标准三公理。
+
+- `flattenQ n := (flattenInt n).map (fun z : ℤ => (z : ℚ))`：`flattenInt n` 是 `Fin (n+1) × Fin (n+1)`
+  上的有限 ℤ 矩阵，ℚ 化后正是 `RowScaleCriterion` 适用的有限矩阵（标 `noncomputable` 因 `flattenInt` 非计算）。
+- `rank_flatten_row_scale_eq (n) (s) (hs : ∀i, s i ≠ 0)`：
+  `rank (diag(s) · flattenQ n) = goldbachCount n`——任意非零行因子（含 ±1 符号翻转）作用于
+  真实展平后秩不变，收尾用 `rank_flattenInt_eq n`。
+- `primeSignFlip n i := if i ∈ goldbachRowSet n then -1 else 1`（素数行 = p 与 n−p 均素，
+  即所有 Goldbach 表示所在行，取 −1；其余取 +1）；`primeSignFlip_ne_zero`。
+- `rank_prime_sign_flip_eq (n)`：`rank (diag(primeSignFlip n) · flattenQ n) = goldbachCount n`。
+  把全部 Goldbach 表示行的符号取反（逐点和改变），秩与计数仍不变。
+
+ATG 意义：`goldbachCount n` 由非零行数精确编码（`rank_flattenInt_eq`），而行符号是纯行缩放
+（`BoardRes`），秩对其盲——这是「秩看不到带符号结构」在真实展平上的具体实例，
+与 §6.43 `SignDetection` 非单调见证、§6.44 同秩推论、§6.40 `chen_rank_gap_exact`
+（Chen 展平秩正而 Goldbach 展平秩零）一致。
+
+工程记录：单模块纯 Mathlib，`lake build` 零错误，3 条 `#print axioms` 全标准三公理；
+两仓 README/AUDIT 计数与文档同步。编译坑：`flattenQ` 依赖 noncomputable `flattenInt`，
+缩写须标 `noncomputable`；符号因子作用在 ℚ 层，避开 `map`/`diagonal` 交换。
+
 ## 七、附：外部文献速递与引用关系（2026-12-17）
 
 引用规范：外部素材一律以**官方 GitHub 仓库、Discussion、arXiv/Zenodo 预印本与论文**为准；

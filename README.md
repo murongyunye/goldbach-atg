@@ -96,6 +96,7 @@ lake build GoldbachATG
 - `SignMatrixBarrier.lean` — 符号矩阵限制的单调性障碍（#11360 `AtgBarrier` 独立重证，自足不依赖外部 TensorLayout）：2×2 棋盘上 `white` 与 `stripeBoard` 互相 `BoardRes`，故任何 `BoardRes`-单调泛函 `H` 满足 `H white = H stripeBoard`（`board_no_separation`），但逐点和为 4 vs 0（`board_totals`）。形式化 ATG 的 price/奇偶障碍：纯秩型单调量无法恢复带符号相关和。
 - `SignDetection.lean` — 从单调障碍到可判定的符号检测准则（承接 `SignMatrixBarrier`）：`boardRes_sum_formula` 沿纯因子轨道逐点和只依赖两行取值，`signSum_detect_row_cancel`（和为 0 ⟺ 纯因子两行相消）给出可判定条件；`separates_iff_nonmono_witness`（H 区分 white/stripe ⟺ 有显式 `BoardRes` 非单调见证）、`signSum_nonmono`、`signSum_reachable_all`（逐点和沿 white 轨道取遍 ℝ，秩则恒定）。把「检测符号必须用非单调量」判定化，与 Chen 展平秩/计数分离一致。
 - `RowScaleCriterion.lean` — 秩盲性的维度推广（可判定条件的理论根基）：`BoardRes` 的矩阵化即左乘对角纯行因子，`rank_row_scale_eq`（非零因子对角缩放保持秩）与 `rank_row_scale_le` 证明秩在整条符号缩放轨道恒定，直接适用于真实展平 `flattenInt n`；`rank_white_eq_stripe`（任意维度 white/stripe 同秩）；`board_sum_formula` + `white_sum_row_cancel`（一般棋盘加权和为 0 ⟺ 行因子之和为 0）。把 2×2 toy 判据推广到任意维度，说明秩单独无法恢复 `goldbachCount` 的带符号结构。
+- `FlattenRowSign.lean` — `RowScaleCriterion` 特化到真实展平（秩盲性的具体实例）：`flattenQ n`（`flattenInt n` 的 ℚ 化有限矩阵）；`rank_flatten_row_scale_eq`（任意非零行因子 s 作用于展平后秩仍 = `goldbachCount n`）；`primeSignFlip n`（素数行 = `goldbachRowSet n` 取 −1、其余 +1）与 `rank_prime_sign_flip_eq`（把全部 Goldbach 表示行符号取反、逐点和改变，但秩与计数不变）。这是「秩看不到带符号结构」在真实展平上的具体实例。
 - `RefineBound.lean` — 无条件自然维数实例
 - `CountBound.lean` — 素计数上界与模 2 结构
 - `Residue.lean` / `Weight.lean` — 剩余类与权重
@@ -158,7 +159,7 @@ lake build GoldbachATG
 - `BoundedCheck.lean`：`goldbach_verified_upto_20002` 及由它推出的 `goldbach_up_to_20002`、`goldbach_even_up_to_20002`；
 - `BoundedCheck20000.lean`：`goldbach_verified_upto_40002` 及由它推出的 `goldbach_up_to_40002`、`goldbach_even_up_to_40002`。
 
-一键复核（构建后运行；脚本扫描根模块与全部子模块，当前覆盖 544/544 条声明）：
+一键复核（构建后运行；脚本扫描根模块与全部子模块，当前覆盖 549/549 条声明）：
 
 ```pwsh
 .\scripts\audit.ps1    # 扫描全部模块逐条 #print axioms，覆盖不足即 FAIL

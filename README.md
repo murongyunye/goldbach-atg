@@ -102,6 +102,7 @@ lake build GoldbachATG
 - `ProjectionDetUpper.lean` — Feng §4.3 step 3 投影路径 det 上界的独立重证（纯 Mathlib，零外部假设，复用 `FrobeniusProjection` + `DetUpper`）：`rowSpaceOrthogonalProjection_frobenius_sq`（`‖P‖²_F = rank B`）、`proj_det_upper_of_frobenius`（能量假设 `‖1−B‖²_F≤ε²r ∧ 0≤ε≤1 ⇒ ‖P−B‖²_F≤ε²·rank B`）、互补区间反向 `frobenius_energy_le_of_proj_residual_of_one_le`、Frobenius 三角 `frobenius_sq_le_of_proj_residual`（`‖B‖²_F≤(1+ε)²s`）、子块单调 `submatrix_frobenius_sq_le`、主界 `proj_det_sq_le_of_frobenius`（`det²≤(1+ε)^(2s)`）与最终 `proj_abs_det_le_of_frobenius`（`|det|≤(1+ε)^s`，达 Feng 该步所需强度）
 - `ThreeSiteBoundary.lean` — ATG 三站点适用边界（Feng §4.4）：`tensorY`（偶校验 4 支撑点）与 `tensorU`（+`(0,0,1)` 共 5 点）的三个 site-vs-rest flattening 秩均 =2（`flatten_ab`/`flatten_ac`/`flatten_bc` + `rank_eq_two_of_det_ne_zero`），但离散价格代理 `priceProxy`（支撑基数）4<5——主定理 `flatten_rank_blind_to_price`：≥3 站点时 flattening 秩检验漏掉 price 差；本地哥德巴赫 2 站点主线不受此边界影响
 - `NonzeroErrorTight.lean` — 闭合「开放前沿 2」：n=4 处 `Ki≠0`、`R=0<goldbachCount 4=1` 的显式紧实例，验证 `rank Zi + rank Ki = goldbachCount 4`（`nonzero_error_tight_instance`）；取 `T={2}` 把唯一 Goldbach 行从格点侧转到误差侧，`Zi=0`、`Ki` 单行单位、`A=flattenInt` 实化（贴近误差 0），误差预算夹出 `goldbachCount 4=1`
+- `TightGeneralN.lean` — 一般 n 的紧实例（承接 NonzeroErrorTight 从 n=4 推广到任意偶数）：在正性前提 `hg : 0 < goldbachCount n` 下构造紧分解——全切分取 `T = goldbachRowSet n`，`genZi=0`、`genKi` 实化秩 = `goldbachCount n`（把 Goldbach 行识别为镜像置换矩阵，用 `mulVec` 满射证满秩），主定理 `tight_instance_of_goldbachCount_pos` 给出 `Ki≠0 ∧ R=0<goldbachCount n ∧ rank(Ziℝ)+rank(Kiℝ)=goldbachCount n ∧ ‖A−flatten‖²<1`；纯 Mathlib，正性是显式前提而非证明的定理
 - `RefineBound.lean` — 无条件自然维数实例
 - `CountBound.lean` — 素计数上界与模 2 结构
 - `Residue.lean` / `Weight.lean` — 剩余类与权重
@@ -164,7 +165,7 @@ lake build GoldbachATG
 - `BoundedCheck.lean`：`goldbach_verified_upto_20002` 及由它推出的 `goldbach_up_to_20002`、`goldbach_even_up_to_20002`；
 - `BoundedCheck20000.lean`：`goldbach_verified_upto_40002` 及由它推出的 `goldbach_up_to_40002`、`goldbach_even_up_to_40002`。
 
-一键复核（构建后运行；脚本扫描根模块与全部子模块，当前覆盖 613/613 条声明）：
+一键复核（构建后运行；脚本扫描根模块与全部子模块，当前覆盖 619/619 条声明）：
 
 ```pwsh
 .\scripts\audit.ps1    # 扫描全部模块逐条 #print axioms，覆盖不足即 FAIL

@@ -1101,6 +1101,31 @@ subagent 初稿用 `module` + `public` 修饰消除 mathlib 迁移警告，主�
 §6.48/6.47），本边界不适用于本地主线；它标记 ATG 价格理论在 ≥3 站点时不能只看 pairwise
 flattening 秩。19 条声明、纯 Mathlib 零外部假设、标准三公理、零 `sorry`。
 
+### 6.51 `TightGeneralN.lean`：一般 n 的紧实例（2026-12-18）
+
+承接 §6.49 `NonzeroErrorTight` 的 n=4 特例，把它推广到**任意偶数 n**：在显式正性前提
+`hg : 0 < goldbachCount n` 下构造满足误差预算与秩取等的紧分解。
+
+**构造**：全切分取 `T = goldbachRowSet n`，令 `Zi = genZi n T`、`Ki = genKi n T`、
+`A = genA n T`（= `flattenInt n` 的实数化），`R = 0`、`K = goldbachCount n`。
+
+**两族关键引理**：
+- `tight_genKi_rowSet_submatrix_apply`：`genKi n T` 在 Goldbach 行块上逐项等于镜像置换
+  指示矩阵（`tight_mirror_equiv` 是 `p ↦ n−p` 的对合，`tight_mirror_equiv_apply_apply` 为
+  `@[simp]`）；
+- `tight_rank_genKi_rowSet`：`rank (genKi n T 的 ℝ 化) = goldbachCount n`——上界用
+  `rank_le_card_of_support_subset`，下界用 `goldbachBlock_rowSet_mulVec` 型满射
+  （`Matrix.mulVec_surjective_iff_rank_eq_card`），避开置换行列式 API；
+- `tight_genZi_rowSet_zero`：全切分下非 Goldbach 行本为 0、Goldbach 行相消，故 `genZi = 0`。
+
+**主定理** `tight_instance_of_goldbachCount_pos (n) (hg : 0 < goldbachCount n)`：
+`∃ Zi Ki A R K, Ki ≠ 0 ∧ R < goldbachCount n ∧ (∀ij, A ij = Zi ij/2 + Ki ij) ∧
+‖A − flatten‖²_F < 1 ∧ rank(Ziℝ)=R ∧ rank(Kiℝ)=K ∧ goldbachCount n = R + K`。
+
+**诚实边界**：`hg` 是显式前提、非本仓库证明的定理（它等价于待证的 Goldbach 正性），
+本模块贡献的是「一旦有正性，紧实例可在一般 n 上机检构造」这一结构结论，
+与 §6.23 相图、§6.49 的 n=4 实例一致。6 条声明、纯 Mathlib 零外部假设、标准三公理、零 `sorry`。
+
 ## 七、附：外部文献速递与引用关系（2026-12-17）
 
 引用规范：外部素材一律以**官方 GitHub 仓库、Discussion、arXiv/Zenodo 预印本与论文**为准；

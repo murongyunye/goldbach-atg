@@ -1165,6 +1165,22 @@ flattening 秩。19 条声明、纯 Mathlib 零外部假设、标准三公理、
 
 **诚实边界**：仍是「若存在满足 dyadic 格点分解的非奇异子矩阵且格点秩 `≤ R`，则给出秩下界」的条件定理，子矩阵能量上界 `C` 由调用方给（可由 FrobeniusProjection/FengConstant 的能量预算提供）；非无条件证明。4 条声明、纯 Mathlib 零外部假设、标准三公理、零 `sorry`。
 
+### 6.54 `SingularFeng.lean`：Feng §4.3 完整精化比（奇异 B、无 hexpo，2026-12-18）
+
+§6.21 `RefineBound` 与 §6.52 `FengConstant` 的完整精化比都继承 `RankBound` 两个前提：`hdet : (Zr+Gr).det ≠ 0`（B 可逆）与 `hexpo : b·R ≤ q·(s−R)`。§6.53 `SubspaceDet` 已在整除步去掉这两个前提；本模块把整条 Feng §4.3 链在奇异 B 下拼完整。
+
+**拼接链**（四块）：
+- `SubspaceDet.rank_lower_bound_of_singular_grid`：`d = rank(Zr+Gr) > 0`、`R ≤ d` 时 `2qd ≤ 2(q+b)R + d·log₂(C/d)`（无 det 非零、无 hexpo）；
+- `KernelBound.rank_sub_one_ge_of_energy`：同一能量预算 `‖1−B‖²_F ≤ ε²(n+1)` 给 `(1−ε²)(n+1) ≤ rank(B)`（核空间每维由单位能量支付）；
+- `FengConstant.frobenius_sq_le_of_error_budget`：`C = (1+ε)²(n+1)` 是 Frobenius 天花板；
+- `RefineBound.rank_ge_of_log_bound` + `refined_ratio_bound`：log 重排 + 核界/展平秩上界合并。
+
+**主定理** `goldbachCount_feng_singular`：`(1−ε²)·goldbachCount n·(q − log₂(C/d)/2)/(q+b) ≤ R`，其中 `d = rank(Zr+Gr)`、`C = (1+ε)²(n+1)`，**同时去掉 hdet 与 hexpo**。核步合并处对 `ε ≤ 1` 与 `ε > 1` 分情形（后者左端为负、平凡成立），故不需 `ε ≤ 1` 假设。
+
+**满秩退化** `goldbachCount_feng_singular_full_rank`：若 `rank(Zr+Gr) = n+1`，则 `logb_frobenius_gain` 给 `log₂(C/d)/2 = log₂(1+ε)`，恢复 Feng 精确常数比 `q − log₂(1+ε)`，而前提严格弱于 `FengConstant.goldbachCount_feng_exact`（不要求 `det ≠ 0`、不要求 hexpo）。
+
+**诚实边界**：仍需能量预算、`rank(B) > 0`、`R ≤ rank(B)`、`q+b > 0`、增益非负 `log₂(C/d) ≤ 2q`；这是条件精化，非无条件正性证明——`ForwardInput.bridge` 的非循环解析输入仍是主线缺口。2 条声明、纯 Mathlib 零外部假设、标准三公理、零 `sorry`。
+
 ## 七、附：外部文献速递与引用关系（2026-12-17）
 
 引用规范：外部素材一律以**官方 GitHub 仓库、Discussion、arXiv/Zenodo 预印本与论文**为准；

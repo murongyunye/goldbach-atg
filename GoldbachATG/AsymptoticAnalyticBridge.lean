@@ -4,10 +4,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # AsymptoticAnalyticBridge — 渐近解析输入到 ATG 条件链的拼接内核
 
-`GRHPlusSBridge.AnalyticDensityInput.bridge` 要求外部解析输入给出**全称**密度下界
-`densityHyp δ`；但 `DensityBoundary` 已论证外部解析（Li–Liu 的 GRH + Hypothesis S、
-或零对关联 PC）真正能承担的只是「充分大 n」的**渐近**下界 `densityHypEventually δ`。
-两个模块之间缺一个接口：外部渐近输入如何接回 ATG 条件链。
+全称下界和渐近下界都只量化偶数。有限验证与输入的常数和阈值绑定。
 
 本模块补上这个缺口：
 * `AnalyticEventuallyInput`：bridge 只要求渐近下界 `densityHypEventually δ` 的输入包；
@@ -29,13 +26,13 @@ open scoped BigOperators
 
 /-! ## 1. 渐近解析输入接口 -/
 
-/-- **渐近解析输入包**：`bridge` 只要求给出「充分大 n」的渐近密度下界
-`densityHypEventually δ`（而非 `AnalyticDensityInput` 的全称 `densityHyp δ`）。
-这匹配 Li–Liu / GRH+S 真正能承担的下界形态。 -/
+/-- 显式给出阈值，避免从存在证明中非计算地选取验证区间。 -/
 structure AnalyticEventuallyInput : Type where
   GRH : Prop
   spectral : Prop
-  bridge : GRH → spectral → {δ : ℝ // 0 < δ ∧ densityHypEventually δ}
+  cutoff : ℕ
+  bridge : GRH → spectral → {δ : ℝ // 0 < δ ∧ ∀ n : ℕ, max cutoff 4 ≤ n → Even n →
+    δ * n / (Real.log n) ^ 2 ≤ (goldbachCount n : ℝ)}
 
 /-- Li–Liu Hypothesis S 路线的渐近接口别名。 -/
 abbrev LiLiuEventuallyInput := AnalyticEventuallyInput
@@ -43,65 +40,63 @@ abbrev LiLiuEventuallyInput := AnalyticEventuallyInput
 /-- 零对关联（PC）路线的渐近接口别名。 -/
 abbrev PairCorrelationEventuallyInput := AnalyticEventuallyInput
 
-/-- **有限验证器**：对任意 δ 与渐近下界 hEV，补齐阈值 `Classical.choose hEV` 以下
-`[4, N₀)` 的逐点密度验证。这是「解析阈值 + 有限区间机器验证」中的有限部分。 -/
-def EventuallyFiniteVerifier : Prop :=
-  ∀ (δ : ℝ) (hEV : densityHypEventually δ) (n : ℕ),
-    4 ≤ n → n < Classical.choose hEV →
-      δ * (n : ℝ) / (Real.log n) ^ 2 ≤ (goldbachCount n : ℝ)
+/-- 仅需验证当前输入实际返回的 δ，以及 cutoff 以前的偶数。 -/
+def EventuallyFiniteVerifier (h : AnalyticEventuallyInput) : Prop :=
+  ∀ (g : h.GRH) (s : h.spectral) (n : ℕ), 4 ≤ n → Even n → n < h.cutoff →
+    (h.bridge g s).1 * n / (Real.log n) ^ 2 ≤ (goldbachCount n : ℝ)
 
 /-! ## 2. 渐近输入 ⇒ 全称输入（拼接内核） -/
 
 /-- **拼接内核**：渐近解析输入 + 有限验证 ⇒ 全称版 `AnalyticDensityInput`。
 于是 `GRHPlusSBridge` 的全部条件主定理自动可用。 -/
 noncomputable def analyticInput_of_eventually (h : AnalyticEventuallyInput)
-    (fin : EventuallyFiniteVerifier) : AnalyticDensityInput where
+    (fin : EventuallyFiniteVerifier h) : AnalyticDensityInput where
   GRH := h.GRH
   spectral := h.spectral
   bridge := by
     intro hGRH hs
     let hd := h.bridge hGRH hs
     exact ⟨hd.1, hd.2.1,
-      densityHyp_of_eventually_and_finite hd.2.2 (fin hd.1 hd.2.2)⟩
+      densityHyp_iff_eventually_and_finite.mpr ⟨h.cutoff, hd.2.2, fin hGRH hs⟩⟩
 
 /-- 从渐近外部输入取出 δ 与渐近下界。 -/
 theorem densityHypEventually_of_analytic (h : AnalyticEventuallyInput)
     (hGRH : h.GRH) (hs : h.spectral) :
     ∃ δ : ℝ, 0 < δ ∧ densityHypEventually δ := by
   let hd := h.bridge hGRH hs
-  exact ⟨hd.1, hd.2.1, hd.2.2⟩
+  exact ⟨hd.1, hd.2.1, ⟨h.cutoff, hd.2.2⟩⟩
 
 /-! ## 3. 渐近版条件主定理（接回 GRHPlusSBridge 全套） -/
 
 /-- 渐近外部输入 + 有限验证 ⇒ `StrongGoldbach`。 -/
 theorem strongGoldbach_of_analyticEventually (h : AnalyticEventuallyInput)
-    (fin : EventuallyFiniteVerifier) (hGRH : h.GRH) (hs : h.spectral) : StrongGoldbach :=
+    (fin : EventuallyFiniteVerifier h) (hGRH : h.GRH) (hs : h.spectral) : StrongGoldbach :=
   strongGoldbach_of_analytic (analyticInput_of_eventually h fin) hGRH hs
 
 /-- 逐点条件形式。 -/
 theorem isGoldbachSum_of_analyticEventually (h : AnalyticEventuallyInput)
-    (fin : EventuallyFiniteVerifier) (hGRH : h.GRH) (hs : h.spectral)
-    {n : ℕ} (h4 : 4 ≤ n) : IsGoldbachSum n :=
-  isGoldbachSum_of_analytic (analyticInput_of_eventually h fin) hGRH hs h4
+    (fin : EventuallyFiniteVerifier h) (hGRH : h.GRH) (hs : h.spectral)
+    {n : ℕ} (h4 : 4 ≤ n) (he : Even n) : IsGoldbachSum n :=
+  isGoldbachSum_of_analytic (analyticInput_of_eventually h fin) hGRH hs h4 he
 
 /-- 逐点计数正性。 -/
 theorem goldbachCount_pos_of_analyticEventually (h : AnalyticEventuallyInput)
-    (fin : EventuallyFiniteVerifier) (hGRH : h.GRH) (hs : h.spectral)
-    {n : ℕ} (h4 : 4 ≤ n) : 0 < goldbachCount n :=
-  goldbachCount_pos_of_analytic (analyticInput_of_eventually h fin) hGRH hs h4
+    (fin : EventuallyFiniteVerifier h) (hGRH : h.GRH) (hs : h.spectral)
+    {n : ℕ} (h4 : 4 ≤ n) (he : Even n) : 0 < goldbachCount n :=
+  goldbachCount_pos_of_analytic (analyticInput_of_eventually h fin) hGRH hs h4 he
 
 /-- 接入前向归约：渐近外部输入 + 有限验证实例化 `ForwardInput n`。 -/
 noncomputable def forwardInput_of_analyticEventually (h : AnalyticEventuallyInput)
-    (fin : EventuallyFiniteVerifier) (hGRH : h.GRH) (hs : h.spectral)
-    (n : ℕ) (h4 : 4 ≤ n) : ForwardInput n :=
-  forwardInput_of_analytic (analyticInput_of_eventually h fin) hGRH hs n h4
+    (fin : EventuallyFiniteVerifier h) (hGRH : h.GRH) (hs : h.spectral)
+    (n : ℕ) (h4 : 4 ≤ n) (he : Even n) : ForwardInput n :=
+  forwardInput_of_analytic (analyticInput_of_eventually h fin) hGRH hs n h4 he
 
 /-! ## 4. 与 ATG 刚性的拼接（渐近版格点秩下界） -/
 
 /-- 贴近侧渐近版格点秩下界。 -/
 theorem gridRank_ge_of_analyticEventually_close (h : AnalyticEventuallyInput)
-    (fin : EventuallyFiniteVerifier) (hGRH : h.GRH) (hs : h.spectral)
-    (n : ℕ) (h4 : 4 ≤ n) {b q R : ℕ} (hq : 0 < q)
+    (fin : EventuallyFiniteVerifier h) (hGRH : h.GRH) (hs : h.spectral)
+    (n : ℕ) (h4 : 4 ≤ n) (he : Even n) {b q R : ℕ} (hq : 0 < q)
     (L Zi Ki : Matrix (Fin (n + 1)) (Fin (n + 1)) ℤ)
     (hA : ∀ i j, (L i j : ℝ) =
       (Zi i j : ℝ) / ((2 ^ b : ℕ) : ℝ) + ((2 ^ q : ℕ) : ℝ) * (Ki i j : ℝ))
@@ -109,13 +104,13 @@ theorem gridRank_ge_of_analyticEventually_close (h : AnalyticEventuallyInput)
       ((L i j : ℝ) - goldbachFlatten n i j) ^ 2 < 1)
     (hrank : Matrix.rank (Zi.map (fun z => (z : ℚ))) ≤ R) :
     ∃ δ : ℝ, 0 < δ ∧ δ * n / (Real.log n) ^ 2 ≤ (R : ℝ) :=
-  gridRank_ge_of_analytic_close (analyticInput_of_eventually h fin) hGRH hs n h4 hq
+  gridRank_ge_of_analytic_close (analyticInput_of_eventually h fin) hGRH hs n h4 he hq
     L Zi Ki hA hclose hrank
 
 /-- 同余侧渐近版格点秩下界。 -/
 theorem gridRank_ge_of_analyticEventually_modCongr (h : AnalyticEventuallyInput)
-    (fin : EventuallyFiniteVerifier) (hGRH : h.GRH) (hs : h.spectral)
-    (n : ℕ) (h4 : 4 ≤ n) {b q R : ℕ} (hq : 0 < q)
+    (fin : EventuallyFiniteVerifier h) (hGRH : h.GRH) (hs : h.spectral)
+    (n : ℕ) (h4 : 4 ≤ n) (he : Even n) {b q R : ℕ} (hq : 0 < q)
     (L Zi Ki : Matrix (Fin (n + 1)) (Fin (n + 1)) ℤ)
     (hA : ∀ i j : Fin (n + 1), ((L i j : ℤ) : ℚ)
       = ((Zi i j : ℤ) : ℚ) / ((2 ^ b : ℕ) : ℚ)
@@ -124,7 +119,7 @@ theorem gridRank_ge_of_analyticEventually_modCongr (h : AnalyticEventuallyInput)
       (L ↑i ↑j : ZMod (2 ^ q)) = (flattenInt n ↑i ↑j : ZMod (2 ^ q)))
     (hrank : Matrix.rank (Zi.map (fun z => (z : ℚ))) ≤ R) :
     ∃ δ : ℝ, 0 < δ ∧ δ * n / (Real.log n) ^ 2 ≤ (R : ℝ) :=
-  gridRank_ge_of_analytic_modCongr (analyticInput_of_eventually h fin) hGRH hs n h4 hq
+  gridRank_ge_of_analytic_modCongr (analyticInput_of_eventually h fin) hGRH hs n h4 he hq
     L Zi Ki hA hcong hrank
 
 end GoldbachATG

@@ -9,8 +9,7 @@ import Mathlib.Tactic
 /-!
 # DensityBoundary — 密度假设的去条件化边界 × 渐近密度衔接
 
-`Conditional.densityHyp δ` 是「每个 `n ≥ 4` 的逐点密度下界」，而 GRH + 谱假设
-真正能承担的是「**充分大** `n` 的渐近密度下界」。本模块把两者的差距精确形式化：
+本模块区分全体偶数与充分大偶数的密度假设；不证明外部解析输入。
 
 **第一部分：渐近密度衔接**（goldbachCount 渐近下界 → 全称密度假设）
 * `densityHypEventually δ`：存在阈值 `N₀` 使 `max N₀ 4 ≤ n` 时密度下界成立；
@@ -41,10 +40,9 @@ open scoped BigOperators
 
 /-! ## 1. 渐近密度下界（eventual 形式） -/
 
-/-- **渐近密度下界**：存在阈值 `N₀`，对一切 `max N₀ 4 ≤ n` 成立
-`δ·n/(log n)² ≤ goldbachCount n`。这是 GRH + 谱假设真正能承担的下界形态。 -/
+/-- 从某个阈值起，对所有不小于 4 的偶数成立。 -/
 def densityHypEventually (δ : ℝ) : Prop :=
-  ∃ N₀ : ℕ, ∀ n : ℕ, max N₀ 4 ≤ n →
+  ∃ N₀ : ℕ, ∀ n : ℕ, max N₀ 4 ≤ n → Even n →
     δ * (n : ℝ) / (Real.log n) ^ 2 ≤ (goldbachCount n : ℝ)
 
 /-- 全称密度假设 ⇒ 渐近密度下界（取 `N₀ = 4`）。 -/
@@ -56,53 +54,53 @@ theorem densityHypEventually_of_density {δ : ℝ} (h : densityHyp δ) : density
 /-- **渐近 + 有限 ⇒ 全称**：渐近密度下界 `hEV` 加上阈值以下的有限区间验证
 `hFIN`，恢复 `densityHyp δ`。这是「解析阈值 + 有限验证」拼接的密度假设版本。 -/
 theorem densityHyp_of_eventually_and_finite {δ : ℝ} (hEV : densityHypEventually δ)
-    (hFIN : ∀ n : ℕ, 4 ≤ n → n < Classical.choose hEV →
+    (hFIN : ∀ n : ℕ, 4 ≤ n → Even n → n < Classical.choose hEV →
       δ * (n : ℝ) / (Real.log n) ^ 2 ≤ (goldbachCount n : ℝ)) : densityHyp δ := by
-  intro n hn4
+  intro n hn4 he
   let N₀ := Classical.choose hEV
   by_cases hnN : n < N₀
-  · exact hFIN n hn4 hnN
-  · exact (Classical.choose_spec hEV) n (by omega)
+  · exact hFIN n hn4 he hnN
+  · exact (Classical.choose_spec hEV) n (by omega) he
 
 /-- 全称密度假设的等价拆分：渐近部分 ∧ 有限部分。 -/
 theorem densityHyp_iff_eventually_and_finite {δ : ℝ} :
     densityHyp δ ↔ ∃ N₀ : ℕ,
-      (∀ n : ℕ, max N₀ 4 ≤ n →
+      (∀ n : ℕ, max N₀ 4 ≤ n → Even n →
         δ * (n : ℝ) / (Real.log n) ^ 2 ≤ (goldbachCount n : ℝ)) ∧
-      (∀ n : ℕ, 4 ≤ n → n < N₀ →
+      (∀ n : ℕ, 4 ≤ n → Even n → n < N₀ →
         δ * (n : ℝ) / (Real.log n) ^ 2 ≤ (goldbachCount n : ℝ)) := by
   constructor
   · intro h
     refine ⟨4, ?_, ?_⟩
     · intro n hn
       exact h n (by omega)
-    · intro n hn4 _
-      exact h n hn4
+    · intro n hn4 he _
+      exact h n hn4 he
   · rintro ⟨N₀, hEV, hFIN⟩
-    intro n hn4
+    intro n hn4 he
     by_cases hnN : n < N₀
-    · exact hFIN n hn4 hnN
-    · exact hEV n (by omega)
+    · exact hFIN n hn4 he hnN
+    · exact hEV n (by omega) he
 
 /-- **条件主定理（渐近版）**：渐近密度 + 正性 + 有限验证 ⇒ 强哥德巴赫。
 衔接 `strongGoldbach_of_density`，把解析输入的负担降到渐近部分。 -/
 theorem strongGoldbach_of_eventualDensity {δ : ℝ} (hδpos : 0 < δ)
     (hEV : densityHypEventually δ)
-    (hFIN : ∀ n : ℕ, 4 ≤ n → n < Classical.choose hEV →
+    (hFIN : ∀ n : ℕ, 4 ≤ n → Even n → n < Classical.choose hEV →
       δ * (n : ℝ) / (Real.log n) ^ 2 ≤ (goldbachCount n : ℝ)) : StrongGoldbach :=
   strongGoldbach_of_density hδpos (densityHyp_of_eventually_and_finite hEV hFIN)
 
 /-! ## 2. 去条件化边界：正向蕴含与严格反例 -/
 
 /-- **正向**：正密度假设 ⇒ 例外集密度零（经强哥德巴赫中转）。
-说明 `densityHyp(δ>0)` 严格强于 `densityZeroHyp`。 -/
+下文反例针对抽象计数函数，而不是实际 Goldbach 计数。 -/
 theorem densityZeroHyp_of_densityHyp {δ : ℝ} (hδpos : 0 < δ) (h : densityHyp δ) :
     densityZeroHyp :=
   densityZeroHyp_of_strong (strongGoldbach_of_density hδpos h)
 
 /-- 抽象计数函数 `c` 上的逐点密度下界（去条件化的测试床）。 -/
 def countDensityHyp (c : ℕ → ℕ) (δ : ℝ) : Prop :=
-  ∀ n : ℕ, 4 ≤ n → δ * (n : ℝ) / (Real.log n) ^ 2 ≤ (c n : ℝ)
+  ∀ n : ℕ, 4 ≤ n → Even n → δ * (n : ℝ) / (Real.log n) ^ 2 ≤ (c n : ℝ)
 
 /-- 抽象谓词 `p` 的密度零：不满足 `p` 的 `n ∈ [4, X]` 个数相对 `X` 趋于 0。 -/
 def predDensityZero (p : ℕ → Prop) [DecidablePred p] : Prop :=
@@ -140,7 +138,7 @@ theorem oneExceptionCount_predDensityZero :
 /-- 反例的逐点密度下界（δ = 1）在 `n = 4` 失败。 -/
 theorem oneExceptionCount_not_countDensityHyp : ¬ countDensityHyp oneExceptionCount 1 := by
   intro h
-  have h4 := h 4 (by norm_num)
+  have h4 := h 4 (by norm_num) (by decide)
   have hpos : (0 : ℝ) < (1 : ℝ) * (4 : ℝ) / (Real.log 4) ^ 2 := by
     positivity
   have hc4 : (oneExceptionCount 4 : ℝ) = 0 := by simp [oneExceptionCount]

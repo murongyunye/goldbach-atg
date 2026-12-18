@@ -331,7 +331,7 @@ Lean 工程：`MathAgent-Local\lean-core`（Lean 4.37.0 正式版，mathlib rev 
 
 用户指令（m36085）：「结合别人已证的公理与相关引理继续推进，区别是用 ATG 方法」。落地方式：外部已证结果以**显式假设参数**进入（刻意不用 `axiom` 命令，公理审计保持零污染），ATG 方法（相图/刚性/割秩界）承担本地部分，两者拼接成可验证的条件定理。与 Goldbach-Proofs 社区「允许 import `ResearchSupport.GRH` 五定理」的实践兼容——将来换成具体 import 即可去假设化。
 
-- **密度假设接口** `densityHyp (δ : ℝ) : Prop := ∀ n ≥ 4, δ·n/(log n)² ≤ goldbachCount n`：GRH 蕴含此式（δ 取绝对正常数）；singular series 启发式主项给出 δ ≈ 2·C₂ ≈ 1.32；有限 n 由数值验证覆盖。这是「别人的已证引理」进入框架的唯一入口，替换或实例化它即可升级定理等级。
+- **密度假设接口** `densityHyp δ := ∀ n ≥ 4, Even n → δ·n/(log n)² ≤ goldbachCount n`。正常数的存在是额外假设，不由例外集估计推出。
 - **条件强哥德巴赫** `strongGoldbach_of_density : densityHyp δ → 0 < δ → StrongGoldbach`：数论重量全部由外部假设承担，本地只做接口拼接——`δ·n/log²n > 0`（`Real.log_pos` + cast 单调）⇒ `goldbachCount n > 0` ⇒ `goldbachConv n > 0` ⇒ 素数对见证（`goldbachConv_pos_iff_exists`，需 `Finset.mem_range.mp` 把成员资格变成 omega 可用的线性约束）⇒ `IsGoldbachSum n`。含义：**猜想归约为单一密度假设**；GRH 若被形式化并证出密度下界，本定理立即去条件化。
 - **条件割秩界（ATG 方法独有结论）**：`R_ge_of_density_of_close`（密度 × §6.18 吸附刚性）与 `R_ge_of_density_of_modCongr`（密度 × §6.17 同余刚性）：任何带格点分解 `L = Zi/2^b + 2^q·Ki`（`q ≥ 1`）且「`< 1`-贴近展平」或「素数行子块模 `2^q` 同余于展平」的近似，其格点部分秩满足 `δ·n/(log n)² ≤ R`。证明是两步拼接：外部密度给 `goldbachCount n` 的显式下界，本地刚性给 `goldbachCount n ≤ R`。同余侧不需要贴近性——覆盖更大的相图区域。
 - **附带** `rank_flatten_ge_of_density`：密度 ⇒ `goldbachFlatten n` 自身的秩下界（`goldbachCount_eq_rank` 反向改写：目标里 rank 形态要 `rw [← goldbachCount_eq_rank]`，正向找不到 `goldbachCount n` 模式）。
@@ -404,7 +404,7 @@ Lean 工程：`MathAgent-Local\lean-core`（Lean 4.37.0 正式版，mathlib rev 
 - **同余层（ModRigidity，§6.17）**：**覆盖最大的刚性**——只要求素数行子块模 `2^q` 同余于展平（子块 det ≡ ±1 (mod `2^q`) ⇒ 可逆 ⇒ 子块满秩 `r`）。
   - **完全不需要贴近性**：对任意 `b` 与任意大小的加性误差成立；
   - 格点推论 `goldbachCount_le_grid_rank_of_modCongr`：同余区域内任何声称 `R < r` 的格点分解直接违约——`DivisibleRank` 的 `b ≥ 1` 无实例结果由此获得无贴近性版本。
-- **外部假设层（Conditional，§6.20）**：`densityHyp δ`（`∀ n ≥ 4, δ·n/log²n ≤ goldbachCount n`）是外部已证结果进入框架的唯一显式假设入口（刻意不用 `axiom`，公理审计零污染）。
+- **外部假设层（Conditional，§6.20）**：`densityHyp δ`（`∀ n ≥ 4, Even n → δ·n/log²n ≤ goldbachCount n`）是显式的外部假设接口（刻意不用 `axiom`，公理审计零污染）。
   - **乘积结论**：密度 × 吸附刚性（`R_ge_of_density_of_close`）与密度 × 同余刚性（`R_ge_of_density_of_modCongr`）——同余侧不需贴近性，覆盖更大相图区域；两式均把 `r` 兑换成显式下界 `δ·n/log²n ≤ R`；
   - **猜想归约**：`strongGoldbach_of_density : densityHyp δ → 0 < δ → StrongGoldbach`——数论重量全部由外部假设承担；
   - **假设等级**：当前最弱已证入口是「GRH + 谱假设」而非 GRH 单独（§6.20 调研）。
@@ -643,7 +643,7 @@ GridInstance（单点）/DiagPerturb（对角）是「可逆扰动」的两个�
 ### 6.34 `ExceptionalSet.lean`：GRH 例外集接口——修正「GRH ⇒ 全称密度」的过度声称
 
 - **动机**：bridge 前置引理调研（§6.32）的一手来源确认：GRH 单独**不**蕴含二元 Goldbach 的全称密度下界
-  `densityHyp δ := ∀ n≥4, δ·n/(log n)² ≤ goldbachCount n`；GRH 只给例外集上界 `E(X) ≪ X^{1/2+ε}`
+  `densityHyp δ := ∀ n≥4, Even n → δ·n/(log n)² ≤ goldbachCount n`；GRH 只给例外集上界 `E(X) ≪ X^{1/2+ε}`
   （Hardy–Littlewood；更强的 `E(X) ≪ X^{0.914}` 见 Li）。`Conditional.lean` 原注释「密度假设可由 GRH（外部已证）承担」
   与来源不符，已在两份副本更正。本模块把 GRH 真正能承担的输入——例外集上界——形式化进 ATG 秩世界。
 - **7 条声明**（全部零 sorry，公理仅标准三）：
@@ -1307,7 +1307,7 @@ goal 点名的两个待闭环增量——「`densityHyp` 去条件化边界刻�
 
 **第一部分：渐近密度衔接**（把外部解析输入从「全称」降到「渐近 + 有限验证」）：
 
-1. `densityHypEventually δ : Prop`：`∃ N₀, ∀ n, max N₀ 4 ≤ n →
+1. `densityHypEventually δ : Prop`：`∃ N₀, ∀ n, max N₀ 4 ≤ n → Even n →
    δ·n/(log n)² ≤ goldbachCount n`——GRH + 谱假设真正能承担的下界形态（充分大 `n`）。
 2. `densityHypEventually_of_density`：全称密度 ⇒ 渐近密度（取 `N₀ = 4`）。
 3. `densityHyp_of_eventually_and_finite`：渐近下界 + 阈值以下 `[4, N₀)` 的有限验证
@@ -1403,33 +1403,14 @@ ATG 以共享指标集凸包半周长 `Δ(I) = ½∫width(u)du` 度量几何尺�
 **诚实边界**：这是一维离散影子，不是 ATG 连续 `Δ`/权重不等式，也不是任何密度或正性结果；
 不触碰 `ForwardInput.bridge`，不构成对猜想的推进。4 条声明全标准三公理、零 `sorry`。
 
-### 6.65 `AsymptoticAnalyticBridge.lean`：渐近解析输入到 ATG 条件链的拼接内核（2026-12-19，goal 点名增量）
+### 6.65 `AsymptoticAnalyticBridge.lean`：偶数域与显式阈值（2026-12-19 修订）
 
-goal objective 点名的「条件链衔接 `goldbachCount` 渐近下界」此前只完成了一半：§6.61
-`DensityBoundary` 定义了渐近下界 `densityHypEventually δ` 与拼接内核
-`densityHyp_of_eventually_and_finite`（渐近 + 有限验证 ⇒ 全称密度），但 §6.35
-`GRHPlusSBridge.AnalyticDensityInput.bridge` 仍要求外部解析输入**直接给出全称** `densityHyp δ`——
-与外部 Li–Liu / GRH+S 真正能承担的「充分大 n 渐近下界」之间存在接口缺口。本模块补上这个缺口，
-10 条声明（1 结构 + 3 别名/定义 + 6 定理/定义）：
+旧接口误把正密度下界施加于所有整数。对 `n = 6k + 11`，奇数的两素数分解必须包含 2，而 `n - 2 = 6k + 9` 是大于 3 的 3 的倍数。因此任何阈值以上都有反例。旧接口的公理审计通过并不意味着前提可满足。
 
-1. `AnalyticEventuallyInput`：`bridge : GRH → spectral → {δ // 0 < δ ∧ densityHypEventually δ}`
-   ——外部输入只需给渐近密度下界（而非全称）；`LiLiuEventuallyInput` /
-   `PairCorrelationEventuallyInput` 为 Li–Liu 的 Hypothesis S 与零对关联（PC）路线别名；
-2. `EventuallyFiniteVerifier : Prop`：对任意 δ 与渐近下界 hEV，补齐阈值 `Classical.choose hEV`
-   以下 `[4, N₀)` 的逐点密度验证——「解析阈值 + 有限区间机器验证」的有限部分；
-3. **拼接内核** `analyticInput_of_eventually`：渐近输入 + 有限验证 ⇒ 全称版
-   `AnalyticDensityInput`，于是 `GRHPlusSBridge` 的全部条件主定理自动可用；
-4. `densityHypEventually_of_analytic`：从渐近外部输入取出 δ 与渐近下界；
-5. 渐近版条件主定理 `strongGoldbach_of_analyticEventually` / `isGoldbachSum_of_analyticEventually`
-   / `goldbachCount_pos_of_analyticEventually` / `forwardInput_of_analyticEventually`（接回
-   `ForwardInput n`）；
-6. 与 ATG 刚性拼接 `gridRank_ge_of_analyticEventually_close` /
-   `gridRank_ge_of_analyticEventually_modCongr`：贴近侧 / 同余侧渐近版格点秩下界。
-
-**诚实边界**：本模块不证明 GRH、Hypothesis S 或任何数论下界，只把外部输入负担从「全称」
-降到「渐近 + 有限验证」并拼回 ATG 链；`ForwardInput.bridge` 的算术输入仍是唯一无条件不可闭合的
-外部阻塞。10 条声明全标准三公理、零 `sorry`。至此 goal 点名的「`densityHyp` 去条件化边界刻画」
-（§6.61）与「条件链衔接 `goldbachCount` 渐近下界」（§6.61 + 本模块）两条增量均完整闭环。
+- `densityHyp`、`densityHypEventually`、有限区间验证与逐点秩结论均限于偶数。`StrongGoldbach` 自带的偶性证明现在传入逐点定理。
+- `AnalyticEventuallyInput` 显式指定 `cutoff`。`bridge` 给出正 δ 以及所有 `n ≥ max cutoff 4` 的偶数下界。`EventuallyFiniteVerifier h` 使用同一 δ，只检查 `[4, cutoff)` 内的偶数，不再对任意渐近常数量化。
+- `analyticInput_of_eventually` 通过 `densityHyp_iff_eventually_and_finite` 拼接；`cutoff ≤ 4` 时有限段为空。验证的是定量下界，而非单纯存在性。
+- [回归测试](../tests/DensityParity.lean) 覆盖反例族、两个定义的精确类型、4 与 11 的调用边界以及常数保持。外部正密度下界未在此证明。
 
 ## 七、附：外部文献速递与引用关系（2026-12-17）
 

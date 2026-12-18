@@ -1,7 +1,7 @@
 # goldbach-atg
 
 算术张量几何（Arithmetic Tensor Geometry, ATG）视角下的哥德巴赫猜想形式化：Lean 4 + Mathlib，
-59 个子模块（`GoldbachATG/` 下 59 个 `.lean`，加根模块 `GoldbachATG.lean` 共 60 个文件），全部定理零 `sorry`。
+61 个子模块（`GoldbachATG/` 下 61 个 `.lean`，加根模块 `GoldbachATG.lean` 共 62 个文件），全部定理零 `sorry`。
 理论证明链公理审计仅标准三公理 `[propext, Classical.choice, Quot.sound]`；另有 9 条有限数值核验声明
 使用 `native_decide`（oracle 计算检验，非理论证明链，单独归类，见「公理审计」）。
 
@@ -103,6 +103,7 @@ lake build GoldbachATG
 - `ThreeSiteBoundary.lean` — ATG 三站点适用边界（Feng §4.4）：`tensorY`（偶校验 4 支撑点）与 `tensorU`（+`(0,0,1)` 共 5 点）的三个 site-vs-rest flattening 秩均 =2（`flatten_ab`/`flatten_ac`/`flatten_bc` + `rank_eq_two_of_det_ne_zero`），但离散价格代理 `priceProxy`（支撑基数）4<5——主定理 `flatten_rank_blind_to_price`：≥3 站点时 flattening 秩检验漏掉 price 差；本地哥德巴赫 2 站点主线不受此边界影响
 - `NonzeroErrorTight.lean` — 闭合「开放前沿 2」：n=4 处 `Ki≠0`、`R=0<goldbachCount 4=1` 的显式紧实例，验证 `rank Zi + rank Ki = goldbachCount 4`（`nonzero_error_tight_instance`）；取 `T={2}` 把唯一 Goldbach 行从格点侧转到误差侧，`Zi=0`、`Ki` 单行单位、`A=flattenInt` 实化（贴近误差 0），误差预算夹出 `goldbachCount 4=1`
 - `TightGeneralN.lean` — 一般 n 的紧实例（承接 NonzeroErrorTight 从 n=4 推广到任意偶数）：在正性前提 `hg : 0 < goldbachCount n` 下构造紧分解——全切分取 `T = goldbachRowSet n`，`genZi=0`、`genKi` 实化秩 = `goldbachCount n`（把 Goldbach 行识别为镜像置换矩阵，用 `mulVec` 满射证满秩），主定理 `tight_instance_of_goldbachCount_pos` 给出 `Ki≠0 ∧ R=0<goldbachCount n ∧ rank(Ziℝ)+rank(Kiℝ)=goldbachCount n ∧ ‖A−flatten‖²<1`；纯 Mathlib，正性是显式前提而非证明的定理
+- `FengConstant.lean` — 从能量预算导出 Feng §4.3 精确常数（纯 Mathlib，零外部假设）：C–S/Minkowski 步 `frobenius_sq_le_of_error_budget`（`‖1−B‖²_F≤ε²s ⇒ ‖B‖²_F≤(1+ε)²s`）、`logb_frobenius_gain`（`log₂((1+ε)²s/s)/2 = log₂(1+ε)`），主定理 `goldbachCount_feng_exact` 把 `RefineBound` 的抽象增益 `q−log₂(C/s)/2` 自动特化为 Feng 的 `q−log₂(1+ε)`——调用方只须给标量界 `log₂(1+ε)≤q`，Frobenius 上界 `C=(1+ε)²(n+1)` 与其正性由能量预算推出；继承 RankBound 的可逆/格点/指数前提（诚实边界）
 - `RefineBound.lean` — 无条件自然维数实例
 - `CountBound.lean` — 素计数上界与模 2 结构
 - `Residue.lean` / `Weight.lean` — 剩余类与权重
@@ -165,7 +166,7 @@ lake build GoldbachATG
 - `BoundedCheck.lean`：`goldbach_verified_upto_20002` 及由它推出的 `goldbach_up_to_20002`、`goldbach_even_up_to_20002`；
 - `BoundedCheck20000.lean`：`goldbach_verified_upto_40002` 及由它推出的 `goldbach_up_to_40002`、`goldbach_even_up_to_40002`。
 
-一键复核（构建后运行；脚本扫描根模块与全部子模块，当前覆盖 619/619 条声明）：
+一键复核（构建后运行；脚本扫描根模块与全部子模块，当前覆盖 624/624 条声明）：
 
 ```pwsh
 .\scripts\audit.ps1    # 扫描全部模块逐条 #print axioms，覆盖不足即 FAIL

@@ -1126,6 +1126,31 @@ flattening 秩。19 条声明、纯 Mathlib 零外部假设、标准三公理、
 本模块贡献的是「一旦有正性，紧实例可在一般 n 上机检构造」这一结构结论，
 与 §6.23 相图、§6.49 的 n=4 实例一致。6 条声明、纯 Mathlib 零外部假设、标准三公理、零 `sorry`。
 
+### 6.52 `FengConstant.lean`：从能量预算导出 Feng §4.3 精确常数（2026-12-18）
+
+§6.21 `RefineBound` 把 Feng §4.3 的精化比写成抽象增益 `q − log₂(C/s)/2`，并在文档里指出
+「AM–GM 给 `log₂(1+ε) ≤ L/2`（`L=log₂(C/s)`）时取 Feng 精确形式 `q − log₂(1+ε)`」，
+但此前这一步由调用方额外提供 `C`/`hL` 假设，未从误差预算本身推出。本模块把这一步闭合：
+用与 `KernelBound` 相同的误差预算 `‖1−B‖²_F ≤ ε²·s` 直接推出 Frobenius 天花板与精确增益。
+
+**关键链**：
+- `sum_sq_add_le_sqrt`：有限和平方形式的 Cauchy–Schwarz 三角 `(∑(x+y)²) ≤ (√∑x²+√∑y²)²`；
+- `one_matrix_frobenius_sq`：`‖1‖²_F = s`；
+- `frobenius_sq_le_of_error_budget`：`‖1−B‖²_F ≤ ε²s ⇒ ‖B‖²_F ≤ (1+ε)²s`——
+  把 `B = 1 + (B−1)` 代入三角，再用 `√‖1−B‖² ≤ ε√s`；
+- `logb_frobenius_gain`：取 `C=(1+ε)²s` 时 `log₂(C/s)/2 = log₂(1+ε)`（`Real.logb_pow` + `field_simp`）。
+
+**主定理** `goldbachCount_feng_exact`：在 `RankBound` 的格点分解 / 缩放 / 行列式非零 /
+`b·R ≤ q·(s−R)` 场景与能量预算 `‖1−(Zr+Gr)‖² ≤ ε²(n+1)` 下，调用方只需额外给标量界
+`log₂(1+ε) ≤ q`（增益非负），即得
+`(1−ε²)·goldbachCount n·(q − log₂(1+ε))/(q+b) ≤ R`。
+`C=(1+ε)²(n+1)` 与其正性、增益非负所需的 Frobenius 上界全部由能量预算与标量界推出，
+不再由调用方 postulate。
+
+**诚实边界**：整除/行列式步仍假设 `Zr+Gr` 可逆（`hdet`）与 dyadic 格点前提（继承 `RankBound`），
+本模块贡献的是「把抽象增益常数从误差预算自动特化为 Feng 精确常数」这一步，非无条件证明。
+5 条声明、纯 Mathlib 零外部假设、标准三公理、零 `sorry`。
+
 ## 七、附：外部文献速递与引用关系（2026-12-17）
 
 引用规范：外部素材一律以**官方 GitHub 仓库、Discussion、arXiv/Zenodo 预印本与论文**为准；

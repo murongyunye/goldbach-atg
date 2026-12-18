@@ -56,7 +56,7 @@
 | 两仓 SHA256（`MathAgent-Local\lean-core` ↔ `goldbach-atg`） | 一致：`945E986C6B7A5397C3B4640681B10206A5B1A0C11C729AB51FEE77A6B70BDD48` |
 | `lake build GoldbachATG.UnitRestriction`（发布仓） | `Build completed successfully (18460 jobs)`，`BUILD_EXIT=0`（仅 module-system 迁移提示，零错误） |
 | `pwsh ./scripts/audit.ps1`（发布仓） | `PASS: 全部 657/657 条声明仅依赖 [propext, Classical.choice, Quot.sound] 的子集`，native_decide 9 条单独归类，`AUDIT_EXIT=0` |
-| CI（GitHub Actions，push 后） | Run `50333782302`（commit `81ceef2`）completed / **success**（build-and-audit 全绿） |
+| CI（GitHub Actions，push 后） | Run `50333782302`（commit `81ceef2`）与最终 run `50334918445`（commit `3501aa8`）均 completed / **success**（build-and-audit 全绿） |
 
 Part B 中 Step 2–4 的已有模块此前已各自通过编译 + `#print axioms` + 全量审计：
 `KernelBound`/`SubspaceDet`/`DetUpper`/`FengConstant`/`ProjectionDetUpper`/

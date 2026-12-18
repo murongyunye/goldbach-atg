@@ -98,6 +98,7 @@ lake build GoldbachATG
 - `RowScaleCriterion.lean` — 秩盲性的维度推广（可判定条件的理论根基）：`BoardRes` 的矩阵化即左乘对角纯行因子，`rank_row_scale_eq`（非零因子对角缩放保持秩）与 `rank_row_scale_le` 证明秩在整条符号缩放轨道恒定，直接适用于真实展平 `flattenInt n`；`rank_white_eq_stripe`（任意维度 white/stripe 同秩）；`board_sum_formula` + `white_sum_row_cancel`（一般棋盘加权和为 0 ⟺ 行因子之和为 0）。把 2×2 toy 判据推广到任意维度，说明秩单独无法恢复 `goldbachCount` 的带符号结构。
 - `FlattenRowSign.lean` — `RowScaleCriterion` 特化到真实展平（秩盲性的具体实例）：`flattenQ n`（`flattenInt n` 的 ℚ 化有限矩阵）；`rank_flatten_row_scale_eq`（任意非零行因子 s 作用于展平后秩仍 = `goldbachCount n`）；`primeSignFlip n`（素数行 = `goldbachRowSet n` 取 −1、其余 +1）与 `rank_prime_sign_flip_eq`（把全部 Goldbach 表示行符号取反、逐点和改变，但秩与计数不变）。这是「秩看不到带符号结构」在真实展平上的具体实例。
 - `GlobalChenRank.lean` — 全局 1+2 拼接与 1+a 谱系（外部结果作显式 Prop 假设，不新增公理）：`GlobalChenTheorem`（∀ n≥4 偶数，无「充分大」阈值）、`global_of_eventual_and_finite`（解析阈值 + 有限验证 ⇒ 全称的拼接内核）、`globalChen_of_eventual_and_finite`/`globalChen_of_chen`/`chen_of_globalChen`、`strongGoldbach_of_eventual_and_finite`、`rank_chenFlatten_pos_of_globalChen`（每个偶数 Chen 展平 ℚ 化秩 ≥ 1）、`globalChen_gap_at`；`IsOnePlusAlphaSum k d n`（n=p+r·q，r^k≤q^d，a=(k+d)/k）统一 1+2(1,1)/1+1.9(10,9)/1+1.75(4,3)/1+1.894(500,447)，给出 `isChenSum_of_isOnePlusAlpha`、`onePlusAlpha_witness_branch`（r=1 直接 Goldbach / r 素数则 r·q 非素数）、`onePlusAlpha_gap_exact`（对任意 k,d 含 1+1.75，无 Goldbach 表示时 Chen 秩正而 Goldbach 秩零，大小约束不缩小秩盲缺口）。
+- `FrobeniusProjection.lean` — Feng §4.3 投影分解恒等式的独立重证（纯 Mathlib，零外部假设）：`euclidean_norm_sq_eq_sum_sq`、`rowVec`/`matrixRowSpace`/`rowSpaceOrthogonalProjection`（行空间与其正交投影矩阵）、`rowVec_mem_matrixRowSpace`/`finrank_matrixRowSpace`/`rowVec_norm_sq`、`one_sub_rowVec_norm_sq`、`projection_sub_rowVec_norm_sq`、`row_pythagorean_identity`（逐行勾股分解）、`orthogonal_complement_energy`（第一项 = r − rank B）、主定理 `frobenius_projection_decomposition`（`∑∑(1−B)² = (r − B.rank) + ∑∑(P−B)²`，用 r−rank 个自由参数逼近单位矩阵的最优残差下界）
 - `RefineBound.lean` — 无条件自然维数实例
 - `CountBound.lean` — 素计数上界与模 2 结构
 - `Residue.lean` / `Weight.lean` — 剩余类与权重
@@ -160,7 +161,7 @@ lake build GoldbachATG
 - `BoundedCheck.lean`：`goldbach_verified_upto_20002` 及由它推出的 `goldbach_up_to_20002`、`goldbach_even_up_to_20002`；
 - `BoundedCheck20000.lean`：`goldbach_verified_upto_40002` 及由它推出的 `goldbach_up_to_40002`、`goldbach_even_up_to_40002`。
 
-一键复核（构建后运行；脚本扫描根模块与全部子模块，当前覆盖 572/572 条声明）：
+一键复核（构建后运行；脚本扫描根模块与全部子模块，当前覆盖 584/584 条声明）：
 
 ```pwsh
 .\scripts\audit.ps1    # 扫描全部模块逐条 #print axioms，覆盖不足即 FAIL

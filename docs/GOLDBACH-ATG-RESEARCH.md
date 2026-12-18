@@ -987,6 +987,37 @@ witness 的 `r = 1`**，这是外部 1+a 谱系给不出、ATG 秩亦看不到�
 编译坑：`chen_of_globalChen` 阈值须取 4（n=2 虽偶但不是 `IsChenSum`，取 0 会被 `omega` 反例否证）；
 `{k d}` 在 witness branch 中不参与结论，改 `{_k _d}` 消除 unused-variable 警告。
 
+### 6.47 `FrobeniusProjection.lean`：Feng §4.3 投影分解恒等式的独立重证（2026-12-18）
+
+承接 §6.4 `RankBound` 的投影上界与 §6.6 `KernelBound` 的核空间步，把 Feng
+（arXiv:2612.21913）§4.3 step 3 的投影分解恒等式单独落地——此前仓库只形式化了
+§4.3 的核空间步与行列式计账，这一条分解恒等式是最后一块未兑现的明文靶点。
+
+**主定理**（`frobenius_projection_decomposition`）：设 `B` 是 r 阶实矩阵，`W` 为其行空间，
+`P` 为 W 上的正交投影矩阵（`rowSpaceOrthogonalProjection B`），则
+
+  ∑ i, ∑ j, ((1 - B) i j)^2 = (r - B.rank : ℕ) + ∑ i, ∑ j, ((P - B) i j)^2.
+
+即「1−B 的 Frobenius 平方和 = 秩亏量 + P−B 的 Frobenius 平方和」，精确量化了用
+`r − rank B` 个自由参数逼近单位矩阵时的最优残差下界。
+
+**证明机制**：逐行在 `EuclideanSpace ℝ (Fin r)` 中做勾股分解
+`e_i − row_i = (e_i − proj e_i) + (proj e_i − row_i)`，两项分别落在 `W⊥` 与 `W`；
+对 i 求和，用 `W⊥` 的标准正交基 + Parseval 把第一项识别为 `finrank W⊥ = r − rank B`，
+再用 EuclideanSpace 范数平方 = 坐标平方和收尾。
+
+**12 条声明**（全部标准三公理、零 `sorry`）：`euclidean_norm_sq_eq_sum_sq`、
+`rowVec`、`matrixRowSpace`、`rowSpaceOrthogonalProjection`、`rowVec_mem_matrixRowSpace`、
+`finrank_matrixRowSpace`、`rowVec_norm_sq`、`one_sub_rowVec_norm_sq`、
+`projection_sub_rowVec_norm_sq`、`row_pythagorean_identity`、`orthogonal_complement_energy`、
+`frobenius_projection_decomposition`。
+
+工程记录：只用 mathlib（`Submodule.starProjection` / `starProjection_orthogonal_val` /
+`inner_starProjection_left_eq_right`、`EuclideanSpace.basisFun_inner`），零外部假设；
+subagent 初稿用 `module` + `public` 修饰消除 mathlib 迁移警告，主控改回普通 `import` /
+`noncomputable section`，与本仓其他 55 个模块风格一致（那 5 条 module-system 迁移警告
+不影响编译、公理与 CI）。两仓副本 SHA256 一致。
+
 ## 七、附：外部文献速递与引用关系（2026-12-17）
 
 引用规范：外部素材一律以**官方 GitHub 仓库、Discussion、arXiv/Zenodo 预印本与论文**为准；

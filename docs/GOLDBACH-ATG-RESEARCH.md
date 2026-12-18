@@ -1412,6 +1412,12 @@ ATG 以共享指标集凸包半周长 `Δ(I) = ½∫width(u)du` 度量几何尺�
 - `analyticInput_of_eventually` 通过 `densityHyp_iff_eventually_and_finite` 拼接；`cutoff ≤ 4` 时有限段为空。验证的是定量下界，而非单纯存在性。
 - [回归测试](../tests/DensityParity.lean) 覆盖反例族、两个定义的精确类型、4 与 11 的调用边界以及常数保持。外部正密度下界未在此证明。
 
+### 6.66 从近素数候选到指定展平秩
+
+`AlphaLeakage.alpha_rank_split`（命名空间 GoldbachATG）按首素数 p 去重：候选数 A 等于 Goldbach 秩加半素数行数 B。由 r^k ≤ q^d 得 r^(k+d) ≤ (n−p)^d，因此 1+1.75 只需处理 r≤(n−p)^(3/7)，而 1+2 是平方根。候选收缩时 A 和 B 同时下降；仅由 A>0 推不出 A>B。不能把不同参数的上下界错配。未在库中证明外部 1+1.75 声称。
+
+另见 [ATG 原文核查](ATG-SOURCE-CHECK.md) 与 [解析输入核查](POINTWISE-SOURCES.md)。中央窗口 `RoughWindowRank` 的加权下界对所有 n 成立，但必须另证其正性；近素数表示未必落在中央窗口。
+
 ## 七、附：外部文献速递与引用关系（2026-12-17）
 
 引用规范：外部素材一律以**官方 GitHub 仓库、Discussion、arXiv/Zenodo 预印本与论文**为准；

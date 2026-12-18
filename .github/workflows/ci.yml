@@ -44,7 +44,7 @@ jobs:
       - name: Check even-only density and finite cutoff
         run: lake env lean tests/DensityParity.lean
 
-      - name: Axiom audit (per-module #print axioms; 718 declarations expected)
+      - name: Axiom audit (per-module #print axioms; 772 declarations expected)
         shell: pwsh
         run: ./scripts/audit.ps1
 

@@ -2,7 +2,7 @@
 
 > Language: **English** | [中文](README.md)
 
-A Lean 4 + Mathlib formalization of Goldbach's conjecture from the perspective of **Arithmetic Tensor Geometry (ATG)**: 74 submodules (74 `.lean` files under `GoldbachATG/`, plus the root module `GoldbachATG.lean`, 75 files in total), all theorems with zero `sorry`.
+A Lean 4 + Mathlib formalization of Goldbach's conjecture from the perspective of **Arithmetic Tensor Geometry (ATG)**: 80 submodules (80 `.lean` files under `GoldbachATG/`, plus the root module `GoldbachATG.lean`, 81 files in total), all theorems with zero `sorry`.
 The theory chain's axiom audit shows dependence only on the standard three axioms `[propext, Classical.choice, Quot.sound]`; 9 additional finite numerical verification declarations use `native_decide` (oracle computation checks, not part of the theory chain, classified separately — see "Axiom Audit").
 
 **Honest boundary**: the strong Goldbach conjecture remains an open problem. This repository is verifiable formal progress (structured perturbations, modular congruence rigidity, error budgets, and phase-map partitioning), not a complete proof. All original proofs are independent — nothing is transplanted or renamed from external work.
@@ -71,6 +71,9 @@ The error budget `goldbachCount n ≤ R + K` (ErrorTradeoff/BudgetTight) is atta
 **Phase maps and synthesis**
 - `PhaseMap.lean` — synthesis of three rigidity partitions × two budgets, and refined bounds
 - `Implications.lean` — implications among rigidity conclusions
+- `AlphaLeakage.lean` — distinct first primes split into Goldbach rank and semiprime rows, with a smaller factor bound for 1+1.75.
+- `EvenPointwise.lean`, `ReflectedDivisor.lean`, `UnitProgressions.lean` — Mangoldt correlation caps, divisor splitting and unit restrictions.
+- `CubicObstruction.lean`, `RoughWindowRank.lean` — cubic obstruction in one residue class, fifth-root cap for a masked sum only, and a weighted central rank bound. Pointwise positivity remains open.
 - `Conditional.lean` — `densityHyp δ` is a lower bound only for **even** `n ≥ 4`. Pointwise callers now supply `he : Even n` after `h4 : 4 ≤ n`. A positive density bound remains an assumption.
 - `DensityBoundary.lean` and `AsymptoticAnalyticBridge.lean` — `AnalyticEventuallyInput.cutoff` starts the even tail. `EventuallyFiniteVerifier h` checks only even integers in `[4, h.cutoff)` for the same δ supplied by the bridge. See the [regression tests](tests/DensityParity.lean).
 - `ForwardReduction.lean` — forward-reduction skeleton: `0 < goldbachCount n ↔ 0 < rank (ℚ-cast (flattenInt n))`, making the missing "analytic input ⇒ rank ≥ 1" bridge an explicit `ForwardInput` structure field (a non-circular interface), and giving `StrongGoldbach ↔ rank-positive for all n`
@@ -145,7 +148,7 @@ Zero `sorry`, no extra axioms. The **finite numerical verification declarations*
 - `BoundedCheck.lean`: `goldbach_verified_upto_20002` and the derived `goldbach_up_to_20002`, `goldbach_even_up_to_20002`;
 - `BoundedCheck20000.lean`: `goldbach_verified_upto_40002` and the derived `goldbach_up_to_40002`, `goldbach_even_up_to_40002`.
 
-One-command recheck (after building; the script scans the root module and all submodules, currently covering 718/718 declarations):
+One-command recheck (after building; the script scans the root module and all submodules, currently covering 772/772 declarations):
 
 ```pwsh
 .\scripts\audit.ps1    # scans all modules with #print axioms; FAILs on insufficient coverage

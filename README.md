@@ -3,7 +3,7 @@
 > 语言：[中文](README.md) | [English](README.en.md)
 
 算术张量几何（Arithmetic Tensor Geometry, ATG）视角下的哥德巴赫猜想形式化：Lean 4 + Mathlib，
-74 个子模块（`GoldbachATG/` 下 74 个 `.lean`，加根模块 `GoldbachATG.lean` 共 75 个文件），全部定理零 `sorry`。
+80 个子模块（`GoldbachATG/` 下 80 个 `.lean`，加根模块 `GoldbachATG.lean` 共 81 个文件），全部定理零 `sorry`。
 理论证明链公理审计仅标准三公理 `[propext, Classical.choice, Quot.sound]`；另有 9 条有限数值核验声明
 使用 `native_decide`（oracle 计算检验，非理论证明链，单独归类，见「公理审计」）。
 
@@ -83,6 +83,9 @@ lake build GoldbachATG
 **相图与综合**
 - `PhaseMap.lean` — 三刚性分区 × 双预算综合、精化界
 - `Implications.lean` — 各刚性结论间的蕴含
+- `AlphaLeakage.lean` — 1+2 与 1+1.75 候选按首素数去重，精确分解为目标秩与半素数行数。后者分别受 `r² ≤ n-p` 与 `r⁷ ≤ (n-p)³` 限制。
+- `EvenPointwise.lean`、`ReflectedDivisor.lean`、`UnitProgressions.lean` — Λ 卷积反例上界、真因子分拆和双重互素筛。
+- `CubicObstruction.lean`、`RoughWindowRank.lean` — 模 3 的立方根界、仅针对模 72 筛选卷积的五次根界、中央子块的加权秩下界。逐偶数正性仍未证明。
 - `Conditional.lean` — `densityHyp δ` 只要求 **偶数** `n ≥ 4` 的有序表示数下界。逐点调用在 `h4 : 4 ≤ n` 后传入 `he : Even n`；正密度下界本身仍为假设。见 [Lean 回归测试](tests/DensityParity.lean)。
 - `ForwardReduction.lean` — 前向归约骨架：`0 < goldbachCount n ↔ 0 < rank (ℚ化 (flattenInt n))`，把缺失的「解析输入 ⇒ 秩 ≥ 1」桥显式化为 `ForwardInput` 结构字段（非循环接口），并给出 `StrongGoldbach ↔ 全称秩正性`
 - `WeightedBridge.lean` — 加权桥：把外部圆法结果接到 ATG 秩世界——`rank_pos_of_logCorr_pos`（加权对数卷积正性 ⇒ 展平秩 > 0，非循环）、`logCorrForwardInput`（以 `0 < goldbachLogCorr n` 为输入的 `ForwardInput` 实例）、`ArcDecomposition` + `rank_pos_eventually_of_arc_bounds`（把主弧 `c·n` 下界与次弧 `−(c/2)n` 下界压缩成充分大偶数的秩正性；缺口精确落在外部解析命题「次弧节省」）
@@ -181,7 +184,7 @@ lake build GoldbachATG
 - `BoundedCheck.lean`：`goldbach_verified_upto_20002` 及由它推出的 `goldbach_up_to_20002`、`goldbach_even_up_to_20002`；
 - `BoundedCheck20000.lean`：`goldbach_verified_upto_40002` 及由它推出的 `goldbach_up_to_40002`、`goldbach_even_up_to_40002`。
 
-一键复核（构建后运行；脚本扫描根模块与全部子模块，当前覆盖 718/718 条声明）：
+一键复核（构建后运行；脚本扫描根模块与全部子模块，当前覆盖 772/772 条声明）：
 
 ```pwsh
 .\scripts\audit.ps1    # 扫描全部模块逐条 #print axioms，覆盖不足即 FAIL

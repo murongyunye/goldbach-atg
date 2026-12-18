@@ -2,7 +2,7 @@
 
 ## 结论
 
-**630 条顶层声明（根模块 `GoldbachATG.lean` + 63 个子模块，共 64 个 `.lean` 文件）全部仅依赖标准三公理的子集，零 `sorry`。**
+**632 条顶层声明（根模块 `GoldbachATG.lean` + 64 个子模块，共 65 个 `.lean` 文件）全部仅依赖标准三公理的子集，零 `sorry`。**
 
 ```
 [propext, Classical.choice, Quot.sound]
@@ -17,7 +17,7 @@
 - `BoundedCheck.lean`：`goldbach_verified_upto_20002`、`goldbach_up_to_20002`、`goldbach_even_up_to_20002`（4..20002 偶数）；
 - `BoundedCheck20000.lean`：`goldbach_verified_upto_40002`、`goldbach_up_to_40002`、`goldbach_even_up_to_40002`（4..40002 偶数）。
 
-理论证明链（其余 621 条声明）严格标准三公理。
+理论证明链（其余 623 条声明）严格标准三公理。
 
 ## 可复现审计
 
@@ -62,6 +62,7 @@ $env:DOTNET_EnableDiagnostics = "0"
 | 2026-12-18 | 624 | 61 子模块 + 根模块 | PASS（+FengConstant 从能量预算导出 Feng §4.3 精确常数 5 条声明：`sum_sq_add_le_sqrt`（有限和平方 C–S 三角）、`one_matrix_frobenius_sq`（`‖1‖²_F=s`）、`frobenius_sq_le_of_error_budget`（`‖1−B‖²_F≤ε²s ⇒ ‖B‖²_F≤(1+ε)²s`，Cauchy–Schwarz/Minkowski 把 KernelBound 误差预算转成 RankBound 能量天花板）、`logb_frobenius_gain`（`log₂((1+ε)²s/s)/2=log₂(1+ε)`）、主定理 `goldbachCount_feng_exact` 把 `RefineBound` 抽象增益 `q−log₂(C/s)/2` 特化为 Feng 精确 `q−log₂(1+ε)`——调用方只给标量界 `log₂(1+ε)≤q`，`C=(1+ε)²(n+1)` 及其正性由能量预算推出；继承 RankBound 可逆/格点/指数前提（诚实边界）；纯 Mathlib 零外部假设，native_decide 仍 9 条；理论证明链 615 条仅标准三公理） |
 | 2026-12-18 | 628 | 62 子模块 + 根模块 | PASS（+SubspaceDet 子空间行列式步 4 条声明：闭合 `RefineBound` 记录的「B 奇异时把 det 下界限制到 rank B 维子空间」缺口——`exists_rank_submatrix_det_ne_zero`（通用域：任意秩 d 矩阵存在 d×d 行/列分别注入的非奇异子矩阵；principal minor 对一般矩阵为假，两次 `exists_linearIndependent'` 选行/列基）、`submatrix_frobenius_le`（注入子矩阵能量单调）、核心 `rank_lower_bound_of_subspace`（非奇异子矩阵继承 dyadic 格点分解 + 格点秩 ≤ R + Frobenius ≤ C ⇒ `2qd ≤ 2(q+b)R + d·log₂(C/d)`）、`rank_lower_bound_of_singular_grid`（自动取 d=B.rank，B 不必可逆）；**去掉 hexpo**：整除下界原始形式 `2^{(q+b)(d−R)}≤2^{bd}|det|` 取 log 后 2bd 自动抵消，比 RankBound 原版更强；纯 Mathlib 零外部假设，native_decide 仍 9 条；理论证明链 619 条仅标准三公理） |
 | 2026-12-18 | 630 | 63 子模块 + 根模块 | PASS（+SingularFeng Feng §4.3 完整精化比 2 条声明：把 SubspaceDet 的奇异行列式下界、KernelBound 的能量核空间步 `(1−ε²)(n+1)≤rank B`、FengConstant 的 Frobenius 上界 `C=(1+ε)²(n+1)`、RefineBound 的 log 重排/精化比拼接为 `(1−ε²)·goldbachCount n·(q−log₂(C/rank B)/2)/(q+b) ≤ R`，**同时去掉 hdet（B 可逆）与 hexpo**；`goldbachCount_feng_singular_full_rank` 在 `rank B=n+1` 时退化到 Feng 精确 `q−log₂(1+ε)`，前提严格弱于 FengConstant（不需 det≠0、不需 hexpo）；诚实边界：仍需能量预算、`rank B>0`、`R≤rank B`、`q+b>0`、增益非负，非无条件证明；纯 Mathlib 零外部假设，native_decide 仍 9 条；理论证明链 621 条仅标准三公理） |
+| 2026-12-18 | 632 | 64 子模块 + 根模块 | PASS（+FengRankPos 去掉 SingularFeng 的 `rank B>0` 前提 2 条声明：`rank_pos_of_energy_budget_lt_one` 从能量预算 `‖1−B‖²_F≤ε²(n+1)` 与 `0≤ε<1` 经 KernelBound 核空间步自动推出 `0<rank B`（核步下界 `(1−ε²)(n+1)>0` 传递正性）；主定理 `goldbachCount_feng_singular_no_hd` 完全去掉 `hd` 前提——`ε<1` 时由 §1 推 rank B>0 后接 SingularFeng，`ε≥1` 时 `(1−ε²)≤0` 使左端非正而 `R≥0` 平凡成立；调用方只需能量预算、`R≤rank B`、`q+b>0`、增益非负，仍是条件精化非无条件正性证明；纯 Mathlib 零外部假设，native_decide 仍 9 条；理论证明链 623 条仅标准三公理） |
 
 ## 方法说明
 

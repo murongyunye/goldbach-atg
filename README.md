@@ -1,7 +1,7 @@
 # goldbach-atg
 
 算术张量几何（Arithmetic Tensor Geometry, ATG）视角下的哥德巴赫猜想形式化：Lean 4 + Mathlib，
-63 个子模块（`GoldbachATG/` 下 63 个 `.lean`，加根模块 `GoldbachATG.lean` 共 64 个文件），全部定理零 `sorry`。
+64 个子模块（`GoldbachATG/` 下 64 个 `.lean`，加根模块 `GoldbachATG.lean` 共 65 个文件），全部定理零 `sorry`。
 理论证明链公理审计仅标准三公理 `[propext, Classical.choice, Quot.sound]`；另有 9 条有限数值核验声明
 使用 `native_decide`（oracle 计算检验，非理论证明链，单独归类，见「公理审计」）。
 
@@ -106,6 +106,7 @@ lake build GoldbachATG
 - `FengConstant.lean` — 从能量预算导出 Feng §4.3 精确常数（纯 Mathlib，零外部假设）：C–S/Minkowski 步 `frobenius_sq_le_of_error_budget`（`‖1−B‖²_F≤ε²s ⇒ ‖B‖²_F≤(1+ε)²s`）、`logb_frobenius_gain`（`log₂((1+ε)²s/s)/2 = log₂(1+ε)`），主定理 `goldbachCount_feng_exact` 把 `RefineBound` 的抽象增益 `q−log₂(C/s)/2` 自动特化为 Feng 的 `q−log₂(1+ε)`——调用方只须给标量界 `log₂(1+ε)≤q`，Frobenius 上界 `C=(1+ε)²(n+1)` 与其正性由能量预算推出；继承 RankBound 的可逆/格点/指数前提（诚实边界）
 - `SubspaceDet.lean` — 子空间行列式步，闭合 `RefineBound` 记录的子空间缺口（纯 Mathlib，零外部假设）：`exists_rank_submatrix_det_ne_zero`（通用域，秩 d 矩阵存在 d×d 非奇异子矩阵，行 f、列 g 分别注入——principal minor 对一般矩阵为假）、`submatrix_frobenius_le`（注入子矩阵 Frobenius 能量单调）、核心 `rank_lower_bound_of_subspace`（非奇异子矩阵继承 dyadic 格点分解与格点秩 ≤ R ⇒ `2·q·d ≤ 2(q+b)R + d·log₂(C/d)`，**去掉 hexpo**：原始整除下界 `2^{(q+b)(d−R)} ≤ 2^{bd}|det|` 取 log 后 `2bd` 自动抵消）、`rank_lower_bound_of_singular_grid`（自动取 d=B.rank，B 不必可逆）；相对 RankBound 更强（无需 hexpo），但仍为「存在 dyadic 非奇异子矩阵 + 能量上界 C」的条件定理
 - `SingularFeng.lean` — Feng §4.3 完整精化比（奇异 B、无 hexpo，纯 Mathlib 零外部假设）：`goldbachCount_feng_singular` 把 SubspaceDet 的奇异行列式下界、KernelBound 的能量核空间步 `(1−ε²)(n+1) ≤ rank B`、FengConstant 的 Frobenius 上界 `C=(1+ε)²(n+1)` 与 RefineBound 的 log 重排/精化比拼接为 `(1−ε²)·goldbachCount n·(q−log₂(C/rank B)/2)/(q+b) ≤ R`，**同时去掉 hdet（B 可逆）与 hexpo**；`goldbachCount_feng_singular_full_rank` 在 `rank B=n+1` 时退化到 Feng 精确常数 `q−log₂(1+ε)`，前提严格弱于 FengConstant（不需 det≠0、不需 hexpo）。诚实边界：仍需能量预算、`rank B>0`、`R≤rank B`、`q+b>0` 与增益非负，非无条件证明
+- `FengRankPos.lean` — 去掉 `SingularFeng` 的 `rank B>0` 前提（纯 Mathlib 零外部假设）：`rank_pos_of_energy_budget_lt_one` 从同一能量预算 `‖1−B‖²_F≤ε²(n+1)` 与 `0≤ε<1` 经 KernelBound 核空间步自动推出 `0<rank B`；主定理 `goldbachCount_feng_singular_no_hd` 完全去掉 `hd` 前提——`ε<1` 时由 §1 推 rank B>0 后接 SingularFeng，`ε≥1` 时左端非正而 R≥0 平凡成立。调用方只需能量预算、`R≤rank B`、`q+b>0`、增益非负，仍是条件精化非无条件正性证明
 - `RefineBound.lean` — 无条件自然维数实例
 - `CountBound.lean` — 素计数上界与模 2 结构
 - `Residue.lean` / `Weight.lean` — 剩余类与权重
@@ -168,7 +169,7 @@ lake build GoldbachATG
 - `BoundedCheck.lean`：`goldbach_verified_upto_20002` 及由它推出的 `goldbach_up_to_20002`、`goldbach_even_up_to_20002`；
 - `BoundedCheck20000.lean`：`goldbach_verified_upto_40002` 及由它推出的 `goldbach_up_to_40002`、`goldbach_even_up_to_40002`。
 
-一键复核（构建后运行；脚本扫描根模块与全部子模块，当前覆盖 630/630 条声明）：
+一键复核（构建后运行；脚本扫描根模块与全部子模块，当前覆盖 632/632 条声明）：
 
 ```pwsh
 .\scripts\audit.ps1    # 扫描全部模块逐条 #print axioms，覆盖不足即 FAIL

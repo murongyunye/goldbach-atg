@@ -1181,6 +1181,18 @@ flattening 秩。19 条声明、纯 Mathlib 零外部假设、标准三公理、
 
 **诚实边界**：仍需能量预算、`rank(B) > 0`、`R ≤ rank(B)`、`q+b > 0`、增益非负 `log₂(C/d) ≤ 2q`；这是条件精化，非无条件正性证明——`ForwardInput.bridge` 的非循环解析输入仍是主线缺口。2 条声明、纯 Mathlib 零外部假设、标准三公理、零 `sorry`。
 
+### 6.55 `FengRankPos.lean`：从能量预算自动推出 rank(B)>0——去掉 hd 前提（2026-12-18）
+
+§6.54 `SingularFeng` 的主定理要求调用方显式提供 `hd : 0 < rank(Zr+Gr)`；本模块证明这个前提在 `0 ≤ ε < 1` 时是冗余的，从而把 Feng §4.3 精化比的调用面进一步收窄。
+
+**§1 正性传递** `rank_pos_of_energy_budget_lt_one`：把同一能量预算 `‖1−B‖²_F ≤ ε²(n+1)` 喂给 `KernelBound.rank_sub_one_ge_of_energy`（其中 `B = Zr+Gr`，`L = 1−B`），得 `(1−ε²)(n+1) ≤ rank(B)`；当 `0 ≤ ε < 1` 时 `ε² < 1`（由 `sq_nonneg (ε−1)` 与 `sq_nonneg ε` 经 nlinarith 得到），故左端 `(1−ε²)(n+1) > 0`，经 `lt_of_lt_of_le` 与 `Nat.cast_pos.mp` 传递出 `0 < rank(B)`。关键化简是 `1 − (1 − (Zr+Gr)) = Zr+Gr`（逐项 `simp [Matrix.sub_apply]`）。
+
+**§2 主定理** `goldbachCount_feng_singular_no_hd`：与 `SingularFeng.goldbachCount_feng_singular` 同结论但去掉 `hd` 前提，分两情形：
+- `ε < 1`：由 §1 推出 `hd` 后直接接 §6.54 主定理；
+- `ε ≥ 1`（`le_of_not_gt`）：`hcoef : 1−ε² ≤ 0`（`nlinarith [hge, sq_nonneg (ε−1)]`），增益项 `q − log₂(C/d)/2 ≥ 0` 由 `hL' : log₂(C/d) ≤ 2q` 经 `div_le_iff₀` 推出，于是左端 = 非正系数 × 非负计数 × 非负增益 / 正分母 ≤ 0（`mul_nonpos_of_nonpos_of_nonneg` 两次 + `div_nonpos_of_nonpos_of_nonneg`），而 `R ≥ 0`，故由 `le_trans` 平凡成立。
+
+**诚实边界**：调用方仍需能量预算、`R ≤ rank(B)`、`q+b>0`、增益非负；去掉的只是 `rank(B)>0`（已由能量预算 + `ε<1` 蕴含）——仍是条件精化，非无条件正性证明，`ForwardInput.bridge` 的非循环解析输入仍是主线缺口。2 条声明、纯 Mathlib 零外部假设、标准三公理、零 `sorry`。
+
 ## 七、附：外部文献速递与引用关系（2026-12-17）
 
 引用规范：外部素材一律以**官方 GitHub 仓库、Discussion、arXiv/Zenodo 预印本与论文**为准；

@@ -1034,7 +1034,7 @@ arXiv:2612.21913v1（stat.AP，2026-12-14，142 页），OpenAI ATG 的独立综
 3. **投影上界**：P 为 B 行空间正交投影，`‖I_r − B‖²_F = (r−s) + ‖P−B‖²_F ≤ ε²r` ⇒ ‖P−B‖²_F ≤ ε²r − (r−s) ≤ ε²s ⇒ ‖B‖ ≤ (1+ε)√s ⇒ **|D| ≤ (1+ε)^s**——与本地 DetUpper AM–GM 链同结果（本地的 Frobenius/均值路径给同一上界；投影论证是获得 ε²s 精化的更短路径）。
 4. **合并**：R ≥ s[q − log₂(1+ε)]/(q+b)——与本地 `rank_lower_bound_of_grid`（C/s = (1+ε)² 时）逐字一致；**精化形式 R/r ≥ (1−ε²)(q − log₂(1+ε))/(q+b)**（用 s ≥ (1−ε²)r）。
 
-⇒ 本地形式化目标被独立文献确认；**新增形式化靶**：定量核空间步 `rank B ≥ (1−ε²)·r`（需 ‖I−B‖²_F = (r−s) + ‖P−B‖²_F 的投影分解），可作为 ErrorTradeoff 的推广模块。
+⇒ 本地形式化目标被独立文献确认；§4.3 的两个新增形式化靶**均已落地**：定量核空间步 `rank B ≥ (1−ε²)·r`（§6.19 `KernelBound.lean`）与投影分解恒等式 `‖I−B‖²_F = (r−s) + ‖P−B‖²_F`（§6.47 `FrobeniusProjection.lean`，2026-12-18 独立重证），二者可作为 ErrorTradeoff 的推广模块。
 
 **§4.5 Theorem 4.1（two-error 渐近价格界，引 OpenAI [39] Thm 1.1/Cor 1.2）**：Y^⊗n = Zn + Gn + Ln，Zn ∈ 2^{−bn}ℤ、Gn ∈ 2^{qn}ℤ，b_n/q_n → 0 且相对误差 → 0 ⇒ liminf P(Zn)/n ≥ w(Y)（几何价格 = 半周长/平均宽度 × log₂ 字母表）。有限版（式 4.3）：α = log₂(1+3ε)、β = b/(b+q)，α+β < 1 时 (1−α−β)[w(Y) − P(Z)] ≤ (α+β)·diam(S)·log₂ D_Y + Δ(S)·log₂ 3。这是「分享信息的代价」框架的渐近引擎。
 

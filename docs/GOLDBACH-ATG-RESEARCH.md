@@ -874,6 +874,45 @@ ATG 意义：从纯秩下界走向 `goldbachCount > 0`，必须引入非单调�
 工程记录：单模块纯 Mathlib 自足证明，`lake build` 零错误，`#print axioms` 8 条全
 `[propext, Classical.choice, Quot.sound]`；README 模块地图已加条目，全量审计覆盖数随之更新。
 
+### 6.44 `RowScaleCriterion.lean`：秩盲性的维度推广——纯行缩放保持秩（2026-12-18）
+
+承接 §6.43 的 2×2 判据，`RowScaleCriterion` 把「秩盲于符号相消」从 toy 推广到**任意维度**，
+补上可判定条件的理论根基：给出秩为何在整条 `BoardRes`/符号缩放轨道上恒定的一般定理。
+纯 Mathlib，6 条定理全标准三公理。
+
+#### 6.44.1 秩在纯行缩放下不变（BoardRes 的矩阵化）
+
+- `BoardRes a b`（b(i,j) = a(i,j)·c(i)，c 只依赖行）在矩阵世界恰是**左乘对角矩阵**
+  `B = diag(c)·A`（`(diag c·A) i j = c i·A i j`）。
+- `rank_row_scale_eq (A) (c) (hc : ∀i, c i ≠ 0)`：`(diag c · A).rank = A.rank`。
+  证明：一侧用 `Matrix.rank_mul_le_right (diag c) A`；反向构造
+  `diag(c⁻¹)·(diag c·A) = A`（逐项 `inv_mul_cancel₀`），再用 `rank_mul_le_right`。
+- `rank_row_scale_le`（无零点假设）：`(diag c·A).rank ≤ A.rank`。
+- 意义：任意有限矩阵的非零纯行缩放都不改变秩——这直接适用于真实展平 `flattenInt n`
+  （映射至 ℚ 后为有限矩阵）。它是 SignMatrixBarrier/SignDetection 中「秩无法检测符号相消」
+  的一般根源：秩在整条 `BoardRes` 轨道恒定，故任何仅靠秩的量都看不到逐点和的改变。
+
+#### 6.44.2 white/stripe 同秩推论
+
+- `whiteMatrixQ m n`（全 1）、`stripeMatrixQ m n`（按行 ±1）、
+  `stripe_eq_row_scale`（stripe = 非零对角缩放·white）、
+  `rank_white_eq_stripe`：`(whiteMatrixQ m n).rank = (stripeMatrixQ m n).rank`。
+- 把 2×2 的「秩相同、逐点和 4 vs 0」提升到任意 m×n，证明秩盲性不是 toy 巧合。
+
+#### 6.44.3 一般棋盘相消判据
+
+- `board_sum_formula {ι κ}`：`∑_{ι×κ} a·c = ∑_i c(i)·(∑_κ a(i,·))`（`Fintype.sum_prod_type` + `Finset.mul_sum`）。
+- `white_sum_row_cancel {ι κ} [Nonempty κ] (c)`：`∑_{ι×κ} c(p.1) = 0 ↔ ∑_i c(i) = 0`
+  （列数为正可约去），把 §6.43 的 2×2 `signSum_detect_row_cancel` 推广到任意有限棋盘。
+
+ATG 意义：从 toy 到真实展平的桥梁完成——秩对纯行符号缩放一律不变，因此 `goldbachCount`
+依赖的带符号结构不可能由秩单独恢复；判定符号必须走出 `BoardRes`-单调类，与 §6.43 非单调见证、
+§6.40 `chen_rank_gap_exact`（Chen 展平秩正而 Goldbach 展平秩零）三方一致。
+
+工程记录：单模块纯 Mathlib，`lake build` 零错误，6 条 `#print axioms` 全标准三公理；
+两仓 README/AUDIT 计数与文档同步。编译坑：对角因子需显式标注 `(1 : ℚ)` 避免 `if` 分支被推成 ℤ；
+`rw [← hleft]` 会改写等式两侧，改用 `calc` 链只重写一侧。
+
 ## 七、附：外部文献速递与引用关系（2026-12-17）
 
 引用规范：外部素材一律以**官方 GitHub 仓库、Discussion、arXiv/Zenodo 预印本与论文**为准；

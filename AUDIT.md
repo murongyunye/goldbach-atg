@@ -2,7 +2,7 @@
 
 ## 结论
 
-**536 条顶层声明（根模块 `GoldbachATG.lean` + 52 个子模块，共 53 个 `.lean` 文件）全部仅依赖标准三公理的子集，零 `sorry`。**
+**544 条顶层声明（根模块 `GoldbachATG.lean` + 53 个子模块，共 54 个 `.lean` 文件）全部仅依赖标准三公理的子集，零 `sorry`。**
 
 ```
 [propext, Classical.choice, Quot.sound]
@@ -17,7 +17,7 @@
 - `BoundedCheck.lean`：`goldbach_verified_upto_20002`、`goldbach_up_to_20002`、`goldbach_even_up_to_20002`（4..20002 偶数）；
 - `BoundedCheck20000.lean`：`goldbach_verified_upto_40002`、`goldbach_up_to_40002`、`goldbach_even_up_to_40002`（4..40002 偶数）。
 
-理论证明链（其余 527 条声明）严格标准三公理。
+理论证明链（其余 535 条声明）严格标准三公理。
 
 ## 可复现审计
 
@@ -51,6 +51,7 @@ $env:DOTNET_EnableDiagnostics = "0"
 | 2026-12-17 | 514 | 48 子模块 + 根模块 | PASS（+两模块 20 条声明：ExceptionalRank 密度版秩 ≥1 6 条、ChenP2Rank P₂ 展平秩与缺口精确定位 14 条；native_decide 仍 9 条；理论证明链 505 条仅标准三公理） |
 | 2026-12-18 | 525 | 51 子模块 + 根模块 | PASS（+三模块 11 条声明：OuterTensorSlice 外积行列归属 1 条、SupportWeightShift 支撑权秩阈值平移 1 条、SignMatrixBarrier 符号矩阵单调障碍 9 条；Discussion #11360 gist 独立重证；native_decide 仍 9 条；理论证明链 516 条仅标准三公理） |
 | 2026-12-18 | 536 | 52 子模块 + 根模块 | PASS（+SignDetection 可判定符号检测准则 11 条声明：沿纯因子轨道逐点和公式、white 轨道行相消判据、区分 ⟺ 非单调见证、`signSum` 可计算区分器与全实数可达性；承接 SignMatrixBarrier 把 price 障碍推进为可判定条件；native_decide 仍 9 条；理论证明链 527 条仅标准三公理） |
+| 2026-12-18 | 544 | 53 子模块 + 根模块 | PASS（+RowScaleCriterion 秩盲性维度推广 8 条声明：`BoardRes` 矩阵化 = 左乘对角纯行因子，`rank_row_scale_eq`/`rank_row_scale_le` 证秩在符号缩放轨道恒定（适用于真实展平）、white/stripe 任意维度同秩、一般棋盘加权和相消判据；native_decide 仍 9 条；理论证明链 535 条仅标准三公理） |
 
 ## 方法说明
 

@@ -1193,6 +1193,26 @@ flattening 秩。19 条声明、纯 Mathlib 零外部假设、标准三公理、
 
 **诚实边界**：调用方仍需能量预算、`R ≤ rank(B)`、`q+b>0`、增益非负；去掉的只是 `rank(B)>0`（已由能量预算 + `ε<1` 蕴含）——仍是条件精化，非无条件正性证明，`ForwardInput.bridge` 的非循环解析输入仍是主线缺口。2 条声明、纯 Mathlib 零外部假设、标准三公理、零 `sorry`。
 
+### 6.56 `HadamardDetBound.lean`：经典 Hadamard 行列式不等式（2026-12-18）
+
+§6.48 `ProjectionDetUpper` 的 det 上界走的是 Frobenius/AM–GM 路径（`det² ≤ (∑∑A²/n)^n`，由算术平均 ≥ 几何平均）。本模块补上严格更强的经典 **Hadamard 不等式**：实数方阵满足
+
+```
+|det A| ≤ ∏ᵢ ‖rowᵢ(A)‖₂     ⇒     det² ≤ ∏ᵢ ∑ⱼ Aᵢⱼ²
+```
+
+因为 AM ≥ GM，`(∑∑A²/n)^n ≥ ∏ᵢ‖rowᵢ‖²`，故本界严格强于 DetUpper 的 AM–GM 版（各行范数相等时取等）。这是 det 上界工具链的一次独立加强，非新猜想假设。
+
+**构造路径（Gram–Schmidt，全部 Mathlib 现成 API）**：
+
+1. 把行向量族 `f i = WithLp.toLp 2 (A i)` 看成欧氏空间 `EuclideanSpace ℝ (Fin n)` 的向量。`euc_norm_sq_eq_sum_sq` 用 `real_inner_self_eq_norm_sq` + `PiLp.inner_apply` 把 ‖x‖² 还原成坐标平方和。
+2. Mathlib 的 `InnerProductSpace.gramSchmidtOrthonormalBasis_det` 给正交规范基 `b`：`b.toBasis.det f = ∏ᵢ ⟪b i, f i⟫`。
+3. `det_euc_std_basis`：标准正交基下同一行族的 det 就是 `A.det`（逐项 `inner` = 坐标，得矩阵 `Aᵀ`，`det_transpose` 不改变 det）。
+4. `abs_det_orthonormal_change`：两个正交规范基的变换矩阵 `M` 满足 `M·Mᵀ=1`（第 (i,k) 项 = `⟪b k, b i⟫ = δᵢₖ`），取 det 得 `|M.det|²=1`，故 `|M.det|=1`。由 `toMatrix_mul_toMatrix` 的 det 展开得 `|det A| = |∏ᵢ ⟪b i, f i⟫|`。
+5. Cauchy–Schwarz（`abs_real_inner_le_norm`）+ `‖b i‖=1`（正交规范）给每因子 `|⟪b i, f i⟫| ≤ ‖f i‖`，连乘收尾得 `abs_det_le_prod_row_norm`；平方后由 `Finset.prod_pow` 与 §1 的坐标还原得主定理 `abs_det_sq_le_prod_row_sum_sq`。
+
+**诚实边界**：本模块只加强 det 上界工具链，是 Feng §4.3 det 上界的另一种更紧形式；它**不触碰** `ForwardInput.bridge`（input → 0<rank 需非循环解析输入），也不提供哥德巴赫正性。7 条声明、纯 Mathlib 零外部假设、标准三公理、零 `sorry`。
+
 ## 七、附：外部文献速递与引用关系（2026-12-17）
 
 引用规范：外部素材一律以**官方 GitHub 仓库、Discussion、arXiv/Zenodo 预印本与论文**为准；

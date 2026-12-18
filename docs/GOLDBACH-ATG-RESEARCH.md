@@ -415,7 +415,7 @@ Lean 工程：`MathAgent-Local\lean-core`（Lean 4.37.0 正式版，mathlib rev 
 **开放前沿**：
 
 1. **真正的开放区**：`b ≥ 1` 且贴近性 ≥ 1 且素数子块不同余的区域——吸附（需贴）、同余（需同余）、精确相图（需 `b=0`）三个机制均不覆盖，**目前对格点部分秩无任何下界**。
-2. `Ki ≠ 0` 实例的误差预算紧性 `R + K = r` 未证（§6.14/6.15 下一步②悬置：尚无 `R < r` 的显式格点实例，紧性只是猜想）。
+2. ~~`Ki ≠ 0` 实例的误差预算紧性 `R + K = r` 未证~~ **已闭合（2026-12-18，§6.49 `NonzeroErrorTight.lean`）**：n=4 处 `T={2}` 给出 `Ki≠0`、`R=0<goldbachCount 4=1`、`rank Zi + rank Ki = goldbachCount 4` 的显式紧实例；一般 n 的 `R<r` 紧实例仍待构造。
 3. `densityHyp` 的已证入口需 GRH + 谱假设等级；GRH 单独只给例外集稀疏（`E(x) ≪ x^{1/2}·log³x`），**不蕴含逐点密度**（个别 `n` 仍可能为零）。
 
 下一步建议：①构造 `Ki ≠ 0` 且 `R < r` 的显式实例并验证 `R + K = r` 紧性（关闭前沿 2，同时缩小开放区 1 的相图表述）；②结构化扰动 `E = U·diagonal·U⁻¹`（镜像对称基下对角，相似变换保秩）扩展刚性实例族（§6.18 下一步①）；③把 GRH+谱假设的密度下界做成可形式化的具体形态，逼近 `densityHyp` 的去条件化。
@@ -1049,6 +1049,33 @@ subagent 初稿用 `module` + `public` 修饰消除 mathlib 迁移警告，主�
 `ε ≥ 1` 的反向事实 `frobenius_energy_le_of_proj_residual_of_one_le` 一并保留，明确 Feng
 `ε < 1` 区间该反向一般不成立，避免在文档链里误用「双向等价」。纯 Mathlib、零外部假设、
 7 条声明，两仓副本 SHA256 一致。
+
+### 6.49 `NonzeroErrorTight.lean`：开放前沿 2 闭合——`Ki ≠ 0` 的紧预算实例（2026-12-18）
+
+§6.23 把「`Ki ≠ 0` 实例的误差预算紧性 `R + K = r`」列为开放前沿 2（此前只有 Ki=0、R=r 的
+平凡取等实例 `TightBudgetLink.tight_budget_rank_equality`）。本模块把它变成可机检定理。
+
+**主定理**（`nonzero_error_tight_instance`）：在 `n = 4` 处显式构造整数格点矩阵 `Zi`、误差矩阵
+`Ki`、实矩阵 `A` 与预算参数 `R = 0, K = 1`，满足：
+
+- `Ki ≠ 0`（误差矩阵非零）；
+- `R = 0 < goldbachCount 4 = 1`（格点秩严格小于总秩）；
+- 分解式 `A i j = Zi i j / 2 + 1 · Ki i j`（b=1, q=0）；
+- 贴近性 `∑∑(A − goldbachFlatten 4)² = 0 < 1`；
+- 真实秩取等 `rank Zi = 0 = R`、`rank Ki = 1 = K`、`goldbachCount 4 = R + K`。
+
+**构造**：取 `T = {2}`（n=4 的唯一 Goldbach 行），`Zi = genZi 4 T`、`Ki = genKi 4 T`、
+`A = genA 4 T`。把第 2 行从格点侧整行转到误差侧：`Zi = 0`（每行逐项 `norm_num` 验证），
+`Ki` 仅在 (2,2) 取 1（镜像自配对），`A = flattenInt 4` 实化故贴近误差为 0。
+
+**夹逼机制**：行支撑 ⊂ T 给 `rank Ki ≤ 1`，`Ki ≠ 0` 给 `rank Ki > 0`，故 `rank Ki = 1`；
+`rank Zi = 0`。把 `rank Zi ≤ 0`、`rank Ki ≤ 1`、贴近误差 0 喂给
+`goldbachCount_error_tradeoff` 得 `goldbachCount 4 ≤ 1`，配合 `goldbachRowSet` 基数给的正性
+`0 < goldbachCount 4` 夹出 `goldbachCount 4 = 1`，于是 `rank Zi + rank Ki = goldbachCount 4`。
+
+**意义**：紧性 `R + K = r` 在 `Ki ≠ 0` 情形首次有了显式见证，缩小了 §6.23 开放区 1 的
+表述空间；但实例是 n=4 的最小情形（r=1），一般 n 的 `R < r` 紧实例仍待构造。3 条声明、
+纯 Mathlib 零外部假设、标准三公理、零 `sorry`。
 
 ## 七、附：外部文献速递与引用关系（2026-12-17）
 

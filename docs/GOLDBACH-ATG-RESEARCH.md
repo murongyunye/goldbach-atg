@@ -1151,6 +1151,20 @@ flattening 秩。19 条声明、纯 Mathlib 零外部假设、标准三公理、
 本模块贡献的是「把抽象增益常数从误差预算自动特化为 Feng 精确常数」这一步，非无条件证明。
 5 条声明、纯 Mathlib 零外部假设、标准三公理、零 `sorry`。
 
+### 6.53 `SubspaceDet.lean`：子空间行列式步——把 det 下界限制到秩子空间（2026-12-18）
+
+§6.21 `RefineBound.lean` 的诚实边界指出：Feng 精化比 `R/r ≥ (1−ε²)(q−log₂(1+ε))/(q+b)` 的证明在 `B = Zr+Gr` 奇异时，需要把整除行列式下界限制到 `rank B` 维的非零子空间；此前 `RankBound` 的 det 下界要求 `B` 本身可逆（`hdet`）且需 `hexpo : b·R ≤ q·(s−R)`。本模块闭合这一步，且**去掉 hexpo 前提**。
+
+**关键链**：
+- `exists_rank_submatrix_det_ne_zero`（通用域）：任意秩 `d` 矩阵存在 `d×d` 子矩阵行列式非零——必须行 `f`、列 `g` **分别**注入选取（principal minor 对一般矩阵为假，如 `[[0,1],[0,0]]`）；证法用 `exists_linearIndependent'` 两次选行空间基/列空间基并各重编号成 `Fin d`。
+- `submatrix_frobenius_le`：注入行列选取的子矩阵元素平方和不超过原矩阵（`Finset.sum_image` + `sum_le_sum_of_subset_of_nonneg`）。
+- `rank_lower_bound_of_subspace`（核心）：非奇异 `d×d` 子矩阵 `B' = B.submatrix f g` 继承 dyadic 格点分解（`2^{-b}` 格点 + `2^q` 整除误差）与格点秩上界 `rank Z' ≤ R`，其 Frobenius 平方和 `≤ C`，则 `2·q·d ≤ 2·(q+b)·R + d·log₂(C/d)`。
+- `rank_lower_bound_of_singular_grid`：自动取 `d = B.rank` 的非奇异子矩阵，`B` 不必可逆。
+
+**相对 RankBound 的改进**：整除下界保留原始形式 `2^{(q+b)(d−R)} ≤ 2^{bd}·|det B'|`，取 `log₂` 后 `2bd` 与 `2(q+b)(d−R)` 中的 `2bd` 自动抵消（`Real.logb_mul` 展开右端为 `bd + log₂|det|`），再与 `log₂(det²) ≤ d·log₂(C/d)` 联立消去 `log₂|det|`——**不需要 hexpo**，比 `RankBound.rank_lower_bound_of_grid` 更强。
+
+**诚实边界**：仍是「若存在满足 dyadic 格点分解的非奇异子矩阵且格点秩 `≤ R`，则给出秩下界」的条件定理，子矩阵能量上界 `C` 由调用方给（可由 FrobeniusProjection/FengConstant 的能量预算提供）；非无条件证明。4 条声明、纯 Mathlib 零外部假设、标准三公理、零 `sorry`。
+
 ## 七、附：外部文献速递与引用关系（2026-12-17）
 
 引用规范：外部素材一律以**官方 GitHub 仓库、Discussion、arXiv/Zenodo 预印本与论文**为准；

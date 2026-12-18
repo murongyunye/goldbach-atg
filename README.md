@@ -3,7 +3,7 @@
 > 语言：[中文](README.md) | [English](README.en.md)
 
 算术张量几何（Arithmetic Tensor Geometry, ATG）视角下的哥德巴赫猜想形式化：Lean 4 + Mathlib，
-71 个子模块（`GoldbachATG/` 下 71 个 `.lean`，加根模块 `GoldbachATG.lean` 共 72 个文件），全部定理零 `sorry`。
+73 个子模块（`GoldbachATG/` 下 73 个 `.lean`，加根模块 `GoldbachATG.lean` 共 74 个文件），全部定理零 `sorry`。
 理论证明链公理审计仅标准三公理 `[propext, Classical.choice, Quot.sound]`；另有 9 条有限数值核验声明
 使用 `native_decide`（oracle 计算检验，非理论证明链，单独归类，见「公理审计」）。
 
@@ -114,6 +114,8 @@ lake build GoldbachATG
 - `KroneckerBlock.lean` — Step 1 多共享指标 Kronecker 推广（纯 Mathlib 零外部假设）：`kronecker_frobenius_sq`（Kronecker 元素平方和 = 各因子之积，Step 2 归一化基础）、`kron_submatrix_constRow_eq_one`（两 diagMat 张量积在常值子块 = `I_{d₁·d₂}`）、`kron_submatrix_constRow_rank`（子块秩 = `d₁·d₂`，多指标展平秩为各指标之积）、`kron_frobenius_sq_eq_prod`（‖diagMat⊗diagMat‖²_F = `d₁·d₂` = 子块秩）。诚实边界：只做双指标（`kronecker_assoc` 可归纳推广），不触碰 ForwardInput.bridge、不提供正性
 - `DensityBoundary.lean` — 密度假设的去条件化边界 × 渐近密度衔接（纯 Mathlib 零外部假设）：渐近侧 `densityHypEventually`（∃N₀ 使 max N₀ 4 ≤ n 时密度下界成立）、`densityHyp_of_eventually_and_finite`（渐近 + [4,N₀) 有限验证 ⇒ 全称 densityHyp）、`densityHyp_iff_eventually_and_finite`、`strongGoldbach_of_eventualDensity`（衔接强哥德巴赫，解析输入降到渐近部分）；边界侧 `densityZeroHyp_of_densityHyp`（正密度 ⇒ 密度零）、`countDensityHyp`/`predDensityZero`/`oneExceptionCount`（单点反例 c4=0）、`oneExceptionCount_predDensityZero`（反例密度零）、`oneExceptionCount_not_countDensityHyp`（δ=1 下界在 n=4 失败）、主定理 `densityZero_not_sufficient_for_density`（密度零 ⇏ 逐点密度）。诚实边界：不证 GRH 与任何数论密度内容，只给拼接骨架 + 严格性反例
 - `ShortIntervalWitness.lean` — 短窗口表示存在的有限充分条件（任务书第四章方向 (i)，纯组合接口）：`isGoldbachSum_of_mem_localPrimeRows`（局部素数行直接编码表示）、`rank_goldbachBlock_pos_iff`（局部秩正 ⇔ 局部素数行非空）、核心 `isGoldbachSum_of_rank_goldbachBlock_pos`（ATG 局部秩正 ⇒ 表示存在）；局部无序版 `localUnorderedIndexSet`/`localUnorderedCount`/`isGoldbachSum_of_localUnorderedCount_pos`、有序无序非空等价 `localPrimeRows_nonempty_iff_unordered`（镜像封闭性）。诚实边界：只做存在到存在的重言式接口补全，局部秩正本身就要先有表示，不构成对猜想的推进
+- `SieveResidue.lean` — 小素数 2/3/5 筛法剩余类（任务书第四章方向 (ii)，纯 Mathlib 零外部假设）：`prime_mod_two/three/five`（素数等于小素数或落非零剩余类）、`reducedResidueThirty = {1,7,11,13,17,19,23,29}` 与 `residue_thirty_coprime_iff_mem`、`prime_gt_five_residue_thirty`（>5 素数模 30 落八大缩剩余类）、`goldbachCount_eq_sum_residue_mod30`（按 `p % 30` 纤维分解）、`goldbachIndexSet_ne_two/three/five` 与 `goldbachIndexSet_residue_thirty`（`n ≡ 0 mod 30, n>30` 时指标全落缩剩余类）。诚实边界：只形式化筛法必要条件侧，不提供下界/构造/正性，不触碰 ForwardInput.bridge
+- `ConvexSpanRank.lean` — 离散凸包跨度控制展平秩（任务书第四章方向 (iii)，一维离散影子）：`convexSpan` = `max'−min'`、`card_le_span_add_one`（`S ⊆ Icc(min',max')`，区间基数 `diameter+1`）、`goldbachCount_le_span_add_one`、`flatten_rank_le_span_add_one`（`rank(ℚ-flattenInt n) ≤ convexSpan + 1`）、`convexSpan_mono`。诚实边界：一维离散影子，非 ATG 连续 `Δ`/权重不等式，非密度或正性结果，不触碰 ForwardInput.bridge
 - `TensorBlockIso.lean` — 任务书 B Step 1 共享标签展平的单位块结构（纯 Mathlib 零外部假设）：`diagMat_submatrix_constRow_eq_one`（删全零行列后 `diagMat` 的常值子块 = `I_d`，不同块互不重叠）、`diagMat_submatrix_constRow_rank`（子块秩 = `d = r`）、`diagMat_entry_sq_eq_self` + `diagMat_frobenius_sq`（`‖diagMat‖_F² = d`，整张矩阵恰 `d` 个 1，Step 2 的归一化系数）、`diagMat_subblock_of_decomposition`（`diagMat=Z+G+E ⇒ Z₀+G₀=I_d−E₀`，受扰动子块提取）、`constRow_injective`。诚实边界：只形式化单共享指标形态，多指标 Kronecker 张量积推广留作后续；不触碰 ForwardInput.bridge、不提供正性
 - `UnitRestriction.lean` — 从参考仓 MA10 借鉴的「单位限制 vs 原始和」接口（纯 Mathlib 零外部假设）：`raw_eq_unit_add_nonUnit`（原始和 = 单位限制和 + 非单位和，任意互斥谓词划分恒真）、`raw_eq_unit_iff_nonUnit_eq_zero`；对 `N=12` 形式化参考仓 `ma10_bridge.lean` 的逐点反例——`typeIIPairsPure_one_twelve = {(2,2)}`，`reflectedUnit` 取 `(N−mn).Coprime N`，`not_reflectedUnit_12`（¬Coprime 8 12），从而 `rawSum_twelve_one`、`unitRestrictedSum_twelve_zero`、`raw_ne_unitRestricted_twelve`。诚实边界：本仓 WeightedBridge 走 goldbachLogCorr 路径，无 splitDot/rawTypeII 概念，该隐患在本仓不存在；此模块只固化接口约束、不触碰 ForwardInput.bridge、不提供正性
 - `RefineBound.lean` — 无条件自然维数实例
@@ -178,7 +180,7 @@ lake build GoldbachATG
 - `BoundedCheck.lean`：`goldbach_verified_upto_20002` 及由它推出的 `goldbach_up_to_20002`、`goldbach_even_up_to_20002`；
 - `BoundedCheck20000.lean`：`goldbach_verified_upto_40002` 及由它推出的 `goldbach_up_to_40002`、`goldbach_even_up_to_40002`。
 
-一键复核（构建后运行；脚本扫描根模块与全部子模块，当前覆盖 691/691 条声明）：
+一键复核（构建后运行；脚本扫描根模块与全部子模块，当前覆盖 707/707 条声明）：
 
 ```pwsh
 .\scripts\audit.ps1    # 扫描全部模块逐条 #print axioms，覆盖不足即 FAIL

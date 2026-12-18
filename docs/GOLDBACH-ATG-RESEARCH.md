@@ -1364,6 +1364,45 @@ goal 点名的两个待闭环增量——「`densityHyp` 去条件化边界刻�
 真正缺的仍是 `ForwardInput.bridge` 的算术输入（无条件不可闭合的外部阻塞）。
 12 条声明全标准三公理、零 `sorry`。
 
+### 6.63 `SieveResidue.lean`：小素数 2/3/5 筛法剩余类（2026-12-19，任务书第四章方向 (ii)）
+
+任务书第四章方向 (ii) 要求形式化「Goldbach 指标在小素数筛下的必要条件」。本模块给出纯
+Mathlib 的精确剩余类刻画，11 条声明（10 定理 + 1 定义，`reducedResidueThirty`）：
+
+1. 素数模小素数分类 `prime_mod_two` / `prime_mod_three` / `prime_mod_five`：素数要么等于该小素数，
+   要么落在非零剩余类（用 `Nat.dvd_of_mod_eq_zero` + `hp.dvd_iff_eq` 排除零类）；
+2. 缩剩余类集 `reducedResidueThirty = {1,7,11,13,17,19,23,29}` 与判据
+   `residue_thirty_coprime_iff_mem`（`interval_cases r` + `decide` 穷举 30 类）；
+3. `prime_gt_five_residue_thirty`：大于 5 的素数模 30 必落八大缩剩余类——把模 2/3/5 三条
+   非零约束用 `omega` 提升到模 30，再 `interval_cases` 穷举；
+4. 有序计数纤维分解 `goldbachCount_eq_sum_residue_mod30`（`Finset.card_eq_sum_card_fiberwise`，
+   纤维按 `p % 30` 切分）；
+5. `n ≡ 0 (mod 30)` 且 `n > 30` 时 Goldbach 指标不为 2/3/5（`goldbachIndexSet_ne_two/three/five`：
+   若 p=ℓ 则 `ℓ ∣ n−ℓ`，素数性迫使 `n−ℓ=ℓ`，即 `n=2ℓ≤10`，与 `n>30` 矛盾），从而
+   `goldbachIndexSet_residue_thirty`：全部指标落八大缩剩余类。
+
+**诚实边界**：这是筛法的「必要条件」侧（指标必须落在缩剩余类），不提供下界、不构造表示、
+不触碰 `ForwardInput.bridge`。11 条声明全标准三公理（`reducedResidueThirty` 仅 `[propext, Quot.sound]`）、
+零 `sorry`。
+
+### 6.64 `ConvexSpanRank.lean`：离散凸包跨度控制展平秩（2026-12-19，任务书第四章方向 (iii)）
+
+ATG 以共享指标集凸包半周长 `Δ(I) = ½∫width(u)du` 度量几何尺度，并给共享张量赋权
+`w(Y) = Σ Δ(I_ν) log d_ν`。本模块形式化该关系的**一维离散影子**（不做连续几何）：有限集
+`S ⊆ ℕ` 的凸包是实区间 `[min S, max S]`，直径（一维 `Δ` 替代）为 `max S − min S`，
+有限性给出 `S.card ≤ diameter + 1`。4 条声明：
+
+1. `convexSpan (S) := if h : S.Nonempty then S.max' h − S.min' h else 0`；
+2. `card_le_span_add_one`：`S ⊆ Icc (min' S) (max' S)`，`Nat.card_Icc` 给区间基数 `diameter+1`，
+   由 `Finset.card_le_card` 得界；
+3. `goldbachCount_le_span_add_one` / `flatten_rank_le_span_add_one`：特化 `S = goldbachIndexSet n`，
+   配合 `rank (ℚ-flattenInt n) = goldbachCount n = card S`，得几何跨度控制展平秩
+   `rank ≤ convexSpan + 1`；
+4. `convexSpan_mono`：集合膨胀不缩小跨度（`min'` 反单调 + `max'` 单调 + Nat 减法单调）。
+
+**诚实边界**：这是一维离散影子，不是 ATG 连续 `Δ`/权重不等式，也不是任何密度或正性结果；
+不触碰 `ForwardInput.bridge`，不构成对猜想的推进。4 条声明全标准三公理、零 `sorry`。
+
 ## 七、附：外部文献速递与引用关系（2026-12-17）
 
 引用规范：外部素材一律以**官方 GitHub 仓库、Discussion、arXiv/Zenodo 预印本与论文**为准；

@@ -2,7 +2,7 @@
 
 > Language: **English** | [中文](README.md)
 
-A Lean 4 + Mathlib formalization of Goldbach's conjecture from the perspective of **Arithmetic Tensor Geometry (ATG)**: 68 submodules (68 `.lean` files under `GoldbachATG/`, plus the root module `GoldbachATG.lean`, 69 files in total), all theorems with zero `sorry`.
+A Lean 4 + Mathlib formalization of Goldbach's conjecture from the perspective of **Arithmetic Tensor Geometry (ATG)**: 69 submodules (69 `.lean` files under `GoldbachATG/`, plus the root module `GoldbachATG.lean`, 70 files in total), all theorems with zero `sorry`.
 The theory chain's axiom audit shows dependence only on the standard three axioms `[propext, Classical.choice, Quot.sound]`; 9 additional finite numerical verification declarations use `native_decide` (oracle computation checks, not part of the theory chain, classified separately — see "Axiom Audit").
 
 **Honest boundary**: the strong Goldbach conjecture remains an open problem. This repository is verifiable formal progress (structured perturbations, modular congruence rigidity, error budgets, and phase-map partitioning), not a complete proof. All original proofs are independent — nothing is transplanted or renamed from external work.
@@ -144,7 +144,7 @@ Zero `sorry`, no extra axioms. The **finite numerical verification declarations*
 - `BoundedCheck.lean`: `goldbach_verified_upto_20002` and the derived `goldbach_up_to_20002`, `goldbach_even_up_to_20002`;
 - `BoundedCheck20000.lean`: `goldbach_verified_upto_40002` and the derived `goldbach_up_to_40002`, `goldbach_even_up_to_40002`.
 
-One-command recheck (after building; the script scans the root module and all submodules, currently covering 663/663 declarations):
+One-command recheck (after building; the script scans the root module and all submodules, currently covering 667/667 declarations):
 
 ```pwsh
 .\scripts\audit.ps1    # scans all modules with #print axioms; FAILs on insufficient coverage

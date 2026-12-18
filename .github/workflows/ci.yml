@@ -41,7 +41,7 @@ jobs:
       - name: Build all modules
         run: lake build
 
-      - name: Axiom audit (per-module #print axioms; 663 declarations expected)
+      - name: Axiom audit (per-module #print axioms; 667 declarations expected)
         shell: pwsh
         run: ./scripts/audit.ps1
 

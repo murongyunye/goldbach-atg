@@ -19,7 +19,7 @@
 
 | 步骤 | 状态 | 对应模块 / 引理 | 缺口说明 |
 |---|---|---|---|
-| **Step 1** 展平矩阵单位块结构、秩 = r、提取 `B = I_r − E₀` | **DONE（单指标形态）** | `GoldbachATG/TensorBlockIso.lean`（6 条声明）：`diagMat_submatrix_constRow_eq_one`（删零行列 = `I_d` 子矩阵）、`diagMat_submatrix_constRow_rank`（子块秩 = `d = r`）、`diagMat_frobenius_sq`（`‖diagMat‖_F² = d`，归一化系数）、`diagMat_subblock_of_decomposition`（`diagMat = Z+G+E ⇒ Z₀+G₀ = I_d − E₀`）；配合 `ATGInterface.diagMat_rank_eq`、`FrobeniusProjection` 对任意 `B` 的投影分解 | 单个共享指标（`d` 值）的单位块结构已完整形式化；多共享指标的 Kronecker 张量积推广不在 `diagMat` 框架内，留作后续（见研究文档 §6.59） |
+| **Step 1** 展平矩阵单位块结构、秩 = r、提取 `B = I_r − E₀` | **DONE（单指标 + 双指标 Kronecker）** | `GoldbachATG/TensorBlockIso.lean`（6 声明，单指标：`diagMat_submatrix_constRow_eq_one` = `I_d`、`diagMat_submatrix_constRow_rank` = `d = r`、`diagMat_frobenius_sq`、`diagMat_subblock_of_decomposition` = `B = I_d − E₀`）；`GoldbachATG/KroneckerBlock.lean`（4 声明，双指标 Kronecker：`kronecker_frobenius_sq`、`kron_submatrix_constRow_eq_one` = `I_{d₁·d₂}`、`kron_submatrix_constRow_rank` = `d₁·d₂`、`kron_frobenius_sq_eq_prod`）；配合 `ATGInterface.diagMat_rank_eq`、`FrobeniusProjection` | 单指标与双指标的块结构、秩、`‖Y‖²_F` 归一化均已形式化；任意有限多指标可由 `kronecker_assoc` 归纳（本仓未逐一展开）。不触碰 `ForwardInput.bridge`、不提供正性（见 §6.59/6.60） |
 | **Step 2** 核空间步 `s ≥ (1−ε²)r` | **DONE（更强）** | `KernelBound.rank_sub_one_ge_of_energy {r}(L)(C)(hE) : ((r:ℝ)−C) ≤ (1−L).rank`，取 `C = ε²r` 即 `r−s ≤ ε²r` | 用 Bessel + 秩零化度给出通用证明，不依赖「含 ker B 基的正交基」显式构造；`ε<1` 由 §6.55 `FengRankPos` 自动推出正性 |
 | **Step 3** 子式 minor 双侧 | **DONE（更强）** | 下界：`DetLower.natAbs_det_ge_of_rank_le` + `SubspaceDet.rank_lower_bound_of_singular_grid`（`2qd ≤ 2(q+b)R + d·logb2(C/d)`，等价原稿 `|D| ≥ 2^{qs−(q+b)R}`）；上界：`DetUpper.det_sq_le_pow_sum_sq_div_card` + `FengConstant.frobenius_sq_le_of_error_budget` + `ProjectionDetUpper` | 下界**去掉了原稿的 `hexpo` 前提**（`abs_det_ge_of_grid` 取对数后 `2bd` 自动抵消）；上界用投影路径 `(1+ε)^s`，比原稿 `(1+ε√(r/s))^s` 更紧；`B` 不必可逆 |
 | **Step 4** 合并 + `R ≥ 1` 推论 | **DONE（通用层）/ BLOCKED（算术输入层）** | `SingularFeng.goldbachCount_feng_singular`、`goldbachCount_feng_singular_full_rank`、`FengRankPos.goldbachCount_feng_singular_no_hd`、`FengConstant.goldbachCount_feng_exact`、`RefineBound.refined_ratio_bound` | 通用层已闭合且常数更紧（`logb2(1+ε)` < 原稿 `logb2(1+ε/√(1−ε²))`），奇异 B、无 hdet、无 hexpo；但「`R ≥ 1` 用于哥德巴赫」需 `ForwardInput.bridge : arithmetic input → 0<rank`，该桥的算术输入为公开未决（`FORWARD-REDUCTION.md` §2/§3） |
@@ -67,6 +67,23 @@
    `TensorBlockIso.lean` 为本轮唯一新增 `.lean` 文件。诚实边界：只形式化单共享指标形态，
    多指标 Kronecker 张量积推广留作后续；不触碰 `ForwardInput.bridge`、不提供正性。
 
+## 2c. Step 1 双指标 Kronecker 推广（2026-12-19，KroneckerBlock）
+
+承接 §2b 的单指标形态，补齐任务书 Step 1 输入 `Y = ⊗_ν D_{Iν}(dν)` 的双指标 Kronecker 推广：
+
+1. **新增** `GoldbachATG/KroneckerBlock.lean`（4 条声明，全标准三公理、零 `sorry`）：
+   `kronecker_frobenius_sq`（Kronecker 元素平方和 = 各因子之积，一般有限类型纯求和恒等）、
+   `kron_submatrix_constRow_eq_one`（两 diagMat 张量积在常值子块 = `I_{d₁·d₂}`）、
+   `kron_submatrix_constRow_rank`（子块秩 = `d₁·d₂`，多指标展平秩为各指标之积）、
+   `kron_frobenius_sq_eq_prod`（`‖diagMat⊗diagMat‖_F² = d₁·d₂` = 子块秩，Step 2 归一化）。
+2. **更新** §1 Part B Step 1 行：DONE（单指标）→ DONE（单指标 + 双指标 Kronecker），
+   并更新 §4 建议清单第 2 项（多指标推广已部分闭环，任意多指标可 `kronecker_assoc` 归纳）。
+3. **文档计数同步**：`README.md` / `README.en.md` / `AUDIT.md` / `.github/workflows/ci.yml` /
+   两仓 `GOLDBACH-ATG-RESEARCH.md` §6.60，覆盖数 663 → 667（子模块 68 → 69，新模块实际 4 条声明）。
+4. **未改动**：`lakefile.toml`、`lean-toolchain`、任何已提交 `.lean` 证明文件内容；
+   `KroneckerBlock.lean` 为本轮唯一新增 `.lean` 文件。诚实边界：只做双指标，不触碰
+   `ForwardInput.bridge`、不提供正性。
+
 ## 3. 验证结果
 
 | 命令 | 输出摘要 |
@@ -77,6 +94,8 @@
 | `lake build GoldbachATG.UnitRestriction`（发布仓） | `Build completed successfully (18460 jobs)`，`BUILD_EXIT=0`（仅 module-system 迁移提示，零错误） |
 | `pwsh ./scripts/audit.ps1`（发布仓，UnitRestriction 轮） | `PASS: 全部 657/657 条声明仅依赖 [propext, Classical.choice, Quot.sound] 的子集`，native_decide 9 条单独归类，`AUDIT_EXIT=0` |
 | `pwsh ./scripts/audit.ps1`（发布仓，TensorBlockIso 轮） | `PASS: 全部 663/663 条声明仅依赖 [propext, Classical.choice, Quot.sound] 的子集`，native_decide 9 条单独归类，`AUDIT_EXIT=0` |
+| `lake build GoldbachATG.KroneckerBlock` + `#print axioms` × 4（发布仓） | `Build completed successfully`，4 条声明全 `[propext, Classical.choice, Quot.sound]` |
+| `pwsh ./scripts/audit.ps1`（发布仓，KroneckerBlock 轮） | `PASS: 全部 667/667 条声明仅依赖 [propext, Classical.choice, Quot.sound] 的子集`，native_decide 9 条单独归类，`AUDIT_EXIT=0` |
 | CI（GitHub Actions，push 后） | Run `50333782302`（commit `81ceef2`）与最终 run `50334918445`（commit `3501aa8`）均 completed / **success**（build-and-audit 全绿） |
 
 Part B 中 Step 2–4 的已有模块此前已各自通过编译 + `#print axioms` + 全量审计：
@@ -103,7 +122,9 @@ Part B 中 Step 2–4 的已有模块此前已各自通过编译 + `#print axiom
 2. ~~对 Step 1 的通用张量块同构做一次独立形式化（删零行列 + `⊗D` 归一化），
    把 Part B Step 1 从 PARTIAL 提到 DONE，并逐项核对 `‖Y‖_F²` 与块结构系数。~~
    **已完成**：`TensorBlockIso.lean`（6 条声明）形式化单指标形态的删零行列 = `I_d` 子块、
-   秩 = `d`、`‖Y‖_F² = d` 归一化与 `B = I_d − E₀` 提取；多指标 Kronecker 推广留作后续。
+   秩 = `d`、`‖Y‖_F² = d` 归一化与 `B = I_d − E₀` 提取；
+   `KroneckerBlock.lean`（4 条声明）补齐双指标 Kronecker 推广（Frobenius 乘法性、
+   子块 = `I_{d₁·d₂}`、秩 = `d₁·d₂`、`‖·‖_F² = d₁·d₂`）。任意多指标可 `kronecker_assoc` 归纳。
 3. 继续跟踪外部 GRH Lean 化的权威核验结论；一旦有标准三公理的权威发布，
    按任务书硬约束评估「是否引入最小外部前提」而非 30 万行目录整体移植。
 

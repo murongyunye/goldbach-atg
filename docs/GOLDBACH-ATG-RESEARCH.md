@@ -1279,6 +1279,26 @@ MA1 §5 把右端字面替换为原始和 `rawTypeII(N)` 在 `N=12` 被核证伪
 `constRow_injective` 仅依赖 `Classical.choice`，其余 5 条依赖 `[propext, Classical.choice, Quot.sound]` 子集。
 这把任务书 `ATG-BRIEF-STATUS.md` 的 Step 1 从 PARTIAL 提到 DONE（单指标形态）。
 
+### 6.60 `KroneckerBlock.lean`：Step 1 的多共享指标 Kronecker 推广（2026-12-19）
+
+§6.59 `TensorBlockIso` 只形式化单个共享指标 `d`；任务书 Step 1 原文的输入是
+`Y = ⊗_ν D_{Iν}(dν)`（多共享指标乘积张量），要求删零行列后 ≅ `I_r`、`rank = r`。
+本模块在 `TensorBlockIso` 之上补齐双指标 Kronecker 推广的四个组件（4 条声明，纯 Mathlib）：
+
+1. **`kronecker_frobenius_sq`**：Kronecker 积的元素平方和乘法性
+   `∑∑(A ⊗ₖ B)² = (∑∑A²)·(∑∑B²)`（一般有限类型，纯求和恒等：展开 `Fintype.sum_prod_type`、
+   换序 `Finset.sum_comm`、`Finset.sum_mul`/`mul_sum`）。这是 Step 2 `‖Y‖²_F` 在张量积下的归一化基础。
+2. **`kron_submatrix_constRow_eq_one`**：两共享指标展平 `diagMat A₁ B₁ d₁ ⊗ₖ diagMat A₂ B₂ d₂`
+   在常值行×常值列子块上 = `I_{d₁·d₂}`（`kroneckerMap_submatrix_submatrix` + 单指标 `I_d` + `one_kronecker_one`）；
+   不同块互不重叠推广到双指标。
+3. **`kron_submatrix_constRow_rank`**：该子块秩 = `d₁·d₂`（`Matrix.rank_one`），即多指标展平秩为各指标之积 `r = r₁·r₂`。
+4. **`kron_frobenius_sq_eq_prod`**：两个 diagMat 张量积的元素平方和 = `d₁·d₂`
+   （`kronecker_frobenius_sq` + 两次 `diagMat_frobenius_sq`），与子块秩一致，给出 `‖Y‖²_F = r` 的归一化关系。
+
+**诚实边界**：只做到**双**指标的 Kronecker 积（mathlib 有 `kronecker_assoc`，任意有限多指标可归纳推广，
+本模块不逐一展开）；不触碰 `ForwardInput.bridge`、不提供正性、不改变任何哥德巴赫接口。
+4 条声明均标准三公理、零 `sorry`，`#print axioms` 全为 `[propext, Classical.choice, Quot.sound]`。
+
 ## 七、附：外部文献速递与引用关系（2026-12-17）
 
 引用规范：外部素材一律以**官方 GitHub 仓库、Discussion、arXiv/Zenodo 预印本与论文**为准；

@@ -1018,6 +1018,38 @@ subagent 初稿用 `module` + `public` 修饰消除 mathlib 迁移警告，主�
 `noncomputable section`，与本仓其他 55 个模块风格一致（那 5 条 module-system 迁移警告
 不影响编译、公理与 CI）。两仓副本 SHA256 一致。
 
+### 6.48 `ProjectionDetUpper.lean`：Feng §4.3 step 3 投影路径行列式上界（2026-12-18）
+
+承接 §6.47 `FrobeniusProjection` 的投影分解恒等式与 §6.4 `DetUpper` 的 AM–GM 路径，把 Feng
+（arXiv:2612.21913）§4.3 step 3 的**投影路径 det 上界**单独落地——这是 §7.1 第 3 步
+「投影论证 `|D| ≤ (1+ε)^s`」在仓库里首次成为可机检定理，此前只有分解恒等式与并行的均值路径。
+
+**主定理**（`proj_abs_det_le_of_frobenius`）：设 `B` 是 r 阶实矩阵，`s = rank B`，`P` 为行空间
+正交投影，`0 ≤ ε ≤ 1`，能量假设 `‖1−B‖²_F = ∑∑(1−B)² ≤ ε²·r`，则对任意选定的 `s × s`
+子块 `B.submatrix rows cols`：
+
+  |det(B.submatrix rows cols)| ≤ (1 + ε)^s.
+
+平方版 `proj_det_sq_le_of_frobenius` 给 `det² ≤ (1+ε)^(2s)`；满秩子块为特例。
+
+**四步链**（逐条标准三公理、零 `sorry`）：
+
+1. `rowSpaceOrthogonalProjection_frobenius_sq`：`‖P‖²_F = rank B`（逐行勾股 + Parseval，复用
+   §6.47 的 `orthogonal_complement_energy`）；
+2. `proj_det_upper_of_frobenius`：复用 `frobenius_projection_decomposition` 分解 + 关键不等式
+   `(1−ε²)(r−s) ≥ 0`（由 `rank B ≤ r` 与 `ε ≤ 1`），把 `‖1−B‖²_F ≤ ε²r` 压到
+   `‖P−B‖²_F ≤ ε²s`；
+3. `frobenius_sq_le_of_proj_residual`：以 `B = P − (P−B)` 走 Frobenius 三角不等式得
+   `‖B‖²_F ≤ (1+ε)²s`（算子范数界的 Frobenius 版本）；
+4. `submatrix_frobenius_sq_le` + `det_sq_le_pow_sum_sq_div_card`（§6.4）对子块取 AM–GM 上界，
+   开方收尾。
+
+**强度与诚实边界**：走的是 Frobenius/AM–GM 路径，未用 mathlib 缺失的 Hadamard 行范数乘积/
+算子范数 API；但结论强度达到 Feng step 3 所需的 `(1+ε)^s` 子式上界。互补区间
+`ε ≥ 1` 的反向事实 `frobenius_energy_le_of_proj_residual_of_one_le` 一并保留，明确 Feng
+`ε < 1` 区间该反向一般不成立，避免在文档链里误用「双向等价」。纯 Mathlib、零外部假设、
+7 条声明，两仓副本 SHA256 一致。
+
 ## 七、附：外部文献速递与引用关系（2026-12-17）
 
 引用规范：外部素材一律以**官方 GitHub 仓库、Discussion、arXiv/Zenodo 预印本与论文**为准；
@@ -1034,7 +1066,7 @@ arXiv:2612.21913v1（stat.AP，2026-12-14，142 页），OpenAI ATG 的独立综
 3. **投影上界**：P 为 B 行空间正交投影，`‖I_r − B‖²_F = (r−s) + ‖P−B‖²_F ≤ ε²r` ⇒ ‖P−B‖²_F ≤ ε²r − (r−s) ≤ ε²s ⇒ ‖B‖ ≤ (1+ε)√s ⇒ **|D| ≤ (1+ε)^s**——与本地 DetUpper AM–GM 链同结果（本地的 Frobenius/均值路径给同一上界；投影论证是获得 ε²s 精化的更短路径）。
 4. **合并**：R ≥ s[q − log₂(1+ε)]/(q+b)——与本地 `rank_lower_bound_of_grid`（C/s = (1+ε)² 时）逐字一致；**精化形式 R/r ≥ (1−ε²)(q − log₂(1+ε))/(q+b)**（用 s ≥ (1−ε²)r）。
 
-⇒ 本地形式化目标被独立文献确认；§4.3 的两个新增形式化靶**均已落地**：定量核空间步 `rank B ≥ (1−ε²)·r`（§6.19 `KernelBound.lean`）与投影分解恒等式 `‖I−B‖²_F = (r−s) + ‖P−B‖²_F`（§6.47 `FrobeniusProjection.lean`，2026-12-18 独立重证），二者可作为 ErrorTradeoff 的推广模块。
+⇒ 本地形式化目标被独立文献确认；§4.3 的三个新增形式化靶**均已落地**：定量核空间步 `rank B ≥ (1−ε²)·r`（§6.19 `KernelBound.lean`）、投影分解恒等式 `‖I−B‖²_F = (r−s) + ‖P−B‖²_F`（§6.47 `FrobeniusProjection.lean`，2026-12-18 独立重证）与投影路径 det 上界 `|D| ≤ (1+ε)^s`（§6.48 `ProjectionDetUpper.lean`，2026-12-18 独立重证），三者可作为 ErrorTradeoff 的推广模块。
 
 **§4.5 Theorem 4.1（two-error 渐近价格界，引 OpenAI [39] Thm 1.1/Cor 1.2）**：Y^⊗n = Zn + Gn + Ln，Zn ∈ 2^{−bn}ℤ、Gn ∈ 2^{qn}ℤ，b_n/q_n → 0 且相对误差 → 0 ⇒ liminf P(Zn)/n ≥ w(Y)（几何价格 = 半周长/平均宽度 × log₂ 字母表）。有限版（式 4.3）：α = log₂(1+3ε)、β = b/(b+q)，α+β < 1 时 (1−α−β)[w(Y) − P(Z)] ≤ (α+β)·diam(S)·log₂ D_Y + Δ(S)·log₂ 3。这是「分享信息的代价」框架的渐近引擎。
 

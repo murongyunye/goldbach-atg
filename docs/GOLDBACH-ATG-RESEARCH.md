@@ -415,7 +415,7 @@ Lean 工程：`MathAgent-Local\lean-core`（Lean 4.37.0 正式版，mathlib rev 
 **开放前沿**：
 
 1. **真正的开放区**：`b ≥ 1` 且贴近性 ≥ 1 且素数子块不同余的区域——吸附（需贴）、同余（需同余）、精确相图（需 `b=0`）三个机制均不覆盖，**目前对格点部分秩无任何下界**。
-2. ~~`Ki ≠ 0` 实例的误差预算紧性 `R + K = r` 未证~~ **已闭合（2026-12-18，§6.49 `NonzeroErrorTight.lean`）**：n=4 处 `T={2}` 给出 `Ki≠0`、`R=0<goldbachCount 4=1`、`rank Zi + rank Ki = goldbachCount 4` 的显式紧实例；一般 n 的 `R<r` 紧实例仍待构造。
+2. ~~`Ki ≠ 0` 实例的误差预算紧性 `R + K = r` 未证~~ **已闭合（2026-12-18，§6.49 `NonzeroErrorTight.lean`）**：n=4 处 `T={2}` 给出 `Ki≠0`、`R=0<goldbachCount 4=1`、`rank Zi + rank Ki = goldbachCount 4` 的显式紧实例；一般 n 的 `R<r` 紧实例由 §6.51 `TightGeneralN.lean` 在显式正性前提 `hg : 0 < goldbachCount n` 下构造（取 `T = goldbachRowSet n`、`R=0`、`K=goldbachCount n`）；去掉 `hg` 的构造等价于待证正性本身。
 3. `densityHyp` 的已证入口需 GRH + 谱假设等级；GRH 单独只给例外集稀疏（`E(x) ≪ x^{1/2}·log³x`），**不蕴含逐点密度**（个别 `n` 仍可能为零）。
 
 下一步建议：①构造 `Ki ≠ 0` 且 `R < r` 的显式实例并验证 `R + K = r` 紧性（关闭前沿 2，同时缩小开放区 1 的相图表述）；②结构化扰动 `E = U·diagonal·U⁻¹`（镜像对称基下对角，相似变换保秩）扩展刚性实例族（§6.18 下一步①）；③把 GRH+谱假设的密度下界做成可形式化的具体形态，逼近 `densityHyp` 的去条件化。

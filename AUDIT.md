@@ -2,7 +2,7 @@
 
 ## 结论
 
-**667 条顶层声明（根模块 `GoldbachATG.lean` + 69 个子模块，共 70 个 `.lean` 文件）全部仅依赖标准三公理的子集，零 `sorry`。**
+**679 条顶层声明（根模块 `GoldbachATG.lean` + 70 个子模块，共 71 个 `.lean` 文件）全部仅依赖标准三公理的子集，零 `sorry`。**
 
 ```
 [propext, Classical.choice, Quot.sound]
@@ -17,7 +17,7 @@
 - `BoundedCheck.lean`：`goldbach_verified_upto_20002`、`goldbach_up_to_20002`、`goldbach_even_up_to_20002`（4..20002 偶数）；
 - `BoundedCheck20000.lean`：`goldbach_verified_upto_40002`、`goldbach_up_to_40002`、`goldbach_even_up_to_40002`（4..40002 偶数）。
 
-理论证明链（其余 633 条声明）严格标准三公理。
+理论证明链（其余 645 条声明）严格标准三公理。
 
 ## 可复现审计
 
@@ -68,6 +68,7 @@ $env:DOTNET_EnableDiagnostics = "0"
 | 2026-12-19 | 667 | 69 子模块 + 根模块 | PASS（+KroneckerBlock Step 1 多指标 Kronecker 推广 4 条声明：`kronecker_frobenius_sq`（Kronecker 元素平方和乘法性，一般有限类型纯求和恒等）、`kron_submatrix_constRow_eq_one`（两 diagMat 张量积常值子块 = `I_{d₁·d₂}`）、`kron_submatrix_constRow_rank`（子块秩 = `d₁·d₂`）、`kron_frobenius_sq_eq_prod`（‖diagMat⊗diagMat‖²_F = `d₁·d₂` = 子块秩）；双指标、纯 Mathlib 零外部假设，native_decide 仍 9 条；理论证明链 633 条仅标准三公理） |
 | 2026-12-19 | 663 | 68 子模块 + 根模块 | PASS（+TensorBlockIso 任务书 B Step 1 单位块结构 6 条声明：`constRow_injective`（常值行注入单射，仅 Classical.choice）、`diagMat_submatrix_constRow_eq_one`（删全零行列后 `diagMat` 常值子块 = `I_d`，不同块互不重叠由 `δ_{jk}`）、`diagMat_submatrix_constRow_rank`（子块秩 = `d = r`）、`diagMat_entry_sq_eq_self` + `diagMat_frobenius_sq`（`‖diagMat‖_F² = d`，恰 `d` 个 1，Step 2 归一化系数）、`diagMat_subblock_of_decomposition`（`diagMat=Z+G+E ⇒ Z₀+G₀=I_d−E₀`，受扰动子块提取）；把 Part B Step 1 从 PARTIAL 提到 DONE（单指标形态），纯 Mathlib 零外部假设，native_decide 仍 9 条；理论证明链 654 条仅标准三公理） |
 | 2026-12-18 | 657 | 67 子模块 + 根模块 | PASS（+UnitRestriction 从参考仓 MA10 借鉴的单位限制接口 14 条声明：`unitRestrictedSum` / `nonUnitSum` 定义（互斥谓词划分求和）、`raw_eq_unit_add_nonUnit`（原始和=单位限制和+非单位和，恒真）、`unitRestrictedSum_eq_zero`、`raw_eq_unit_iff_nonUnit_eq_zero`；`N=12` 逐点反例 `typeIIPairsPure 1 12={(2,2)}`、`reflectedUnit`（N−mn 与 N 互素，附 Decidable）、`not_reflectedUnit_12`（¬Coprime 8 12，零公理），得 `unitRestrictedSum_twelve_zero`、`rawSum_twelve_one`、`raw_ne_unitRestricted_twelve`、`nonUnitSum_twelve_ne_zero`。对应任务书 A2：本仓 WeightedBridge 走 goldbachLogCorr 路径，无 splitDot/rawTypeII 概念，参考仓具体隐患在本仓不存在，本模块只固化接口约束、不触碰 ForwardInput.bridge、不提供正性；纯 Mathlib 零外部假设，native_decide 仍 9 条；理论证明链 648 条仅标准三公理） |
+| 2026-12-19 | 679 | 70 子模块 + 根模块 | PASS（+DensityBoundary 密度假设去条件化边界 × 渐近密度衔接 12 条声明：渐近侧 `densityHypEventually`（∃N₀ 使 max N₀ 4 ≤ n 时密度下界成立）、`densityHyp_of_eventually_and_finite`（渐近 + [4,N₀) 有限验证 ⇒ 全称 densityHyp）、`densityHyp_iff_eventually_and_finite`、`strongGoldbach_of_eventualDensity`；边界侧 `densityZeroHyp_of_densityHyp`（正密度 ⇒ 密度零）、`countDensityHyp`/`predDensityZero`/`oneExceptionCount`（单点反例 c4=0）、`oneExceptionCount_predDensityZero`、`oneExceptionCount_not_countDensityHyp`、主定理 `densityZero_not_sufficient_for_density`（密度零 ⇏ 逐点密度）。闭合 goal 点名的两个增量；不证 GRH、只给拼接骨架 + 严格性反例，纯 Mathlib 零外部假设，native_decide 仍 9 条；理论证明链 645 条仅标准三公理） |
 
 ## 方法说明
 

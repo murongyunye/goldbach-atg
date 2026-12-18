@@ -1299,6 +1299,43 @@ MA1 §5 把右端字面替换为原始和 `rawTypeII(N)` 在 `N=12` 被核证伪
 本模块不逐一展开）；不触碰 `ForwardInput.bridge`、不提供正性、不改变任何哥德巴赫接口。
 4 条声明均标准三公理、零 `sorry`，`#print axioms` 全为 `[propext, Classical.choice, Quot.sound]`。
 
+### 6.61 `DensityBoundary.lean`：密度假设的去条件化边界 × 渐近密度衔接（2026-12-19）
+
+goal 点名的两个待闭环增量——「`densityHyp` 去条件化边界刻画」与「条件链衔接
+`goldbachCount` 渐近下界」——由本模块一次性落地（12 条声明：4 定义 + 8 定理，
+纯 Mathlib 零外部假设）。
+
+**第一部分：渐近密度衔接**（把外部解析输入从「全称」降到「渐近 + 有限验证」）：
+
+1. `densityHypEventually δ : Prop`：`∃ N₀, ∀ n, max N₀ 4 ≤ n →
+   δ·n/(log n)² ≤ goldbachCount n`——GRH + 谱假设真正能承担的下界形态（充分大 `n`）。
+2. `densityHypEventually_of_density`：全称密度 ⇒ 渐近密度（取 `N₀ = 4`）。
+3. `densityHyp_of_eventually_and_finite`：渐近下界 + 阈值以下 `[4, N₀)` 的有限验证
+   ⇒ 恢复全称 `densityHyp δ`。这是「解析阈值 + 有限区间机器验证」全局 1+2 方法论
+   在密度假设层面的拼接内核。
+4. `densityHyp_iff_eventually_and_finite`：全称密度 ⇔ 渐近部分 ∧ 有限部分（等价拆分）。
+5. `strongGoldbach_of_eventualDensity`：渐近密度 + `δ > 0` + 有限验证 ⇒ `StrongGoldbach`
+   （衔接 `strongGoldbach_of_density`），把解析输入负担降到渐近部分。
+
+**第二部分：去条件化边界**（证明「密度零」严格弱于「逐点密度」，去条件化会丢信息）：
+
+6. `densityZeroHyp_of_densityHyp`：`densityHyp δ ∧ δ > 0 ⇒ densityZeroHyp`
+   （经强哥德巴赫中转的正向蕴含）。
+7. `countDensityHyp c δ`（抽象计数函数 `c` 上的逐点密度下界）/`predDensityZero p`
+   （谓词密度零）/`oneExceptionCount`（`c 4 = 0`、其余 `c n = n+1` 的单点例外反例）。
+8. `oneExceptionCount_predDensityZero`：反例例外集至多 `{4}`，故谓词密度零——用
+   `exists_nat_gt (1/ε)` 取阈值 `N`，配合 `div_lt_iff₀` 得 `1 ≤ ε·X`（`X ≥ N`）。
+9. `oneExceptionCount_not_countDensityHyp`：但 δ=1 的逐点密度下界在 `n=4` 失败
+   （`4/(log 4)² > 0 = c 4`）。
+10. **主定理** `densityZero_not_sufficient_for_density`：∃ c δ>0，谓词密度零成立而
+    逐点密度下界失败——**密度零不足以去条件化出 `densityHyp`**。
+
+**诚实边界**：本模块不证明 GRH、不证明任何密度下界的数论内容；第一部分给出拼接
+骨架（解析渐近部分仍是外部输入），第二部分给出严格性反例（抽象计数函数层面）。
+`densityHyp δ` 的逐点正性入口仍需 GRH + 谱假设（§6.20/§6.35），有限区间验证由
+数值覆盖；ForwardInput.bridge 的算术输入仍是唯一无条件不可闭合的外部阻塞。
+12 条声明全标准三公理、零 `sorry`。
+
 ## 七、附：外部文献速递与引用关系（2026-12-17）
 
 引用规范：外部素材一律以**官方 GitHub 仓库、Discussion、arXiv/Zenodo 预印本与论文**为准；

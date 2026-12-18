@@ -2,7 +2,7 @@
 
 ## 结论
 
-**657 条顶层声明（根模块 `GoldbachATG.lean` + 67 个子模块，共 68 个 `.lean` 文件）全部仅依赖标准三公理的子集，零 `sorry`。**
+**663 条顶层声明（根模块 `GoldbachATG.lean` + 68 个子模块，共 69 个 `.lean` 文件）全部仅依赖标准三公理的子集，零 `sorry`。**
 
 ```
 [propext, Classical.choice, Quot.sound]
@@ -17,7 +17,7 @@
 - `BoundedCheck.lean`：`goldbach_verified_upto_20002`、`goldbach_up_to_20002`、`goldbach_even_up_to_20002`（4..20002 偶数）；
 - `BoundedCheck20000.lean`：`goldbach_verified_upto_40002`、`goldbach_up_to_40002`、`goldbach_even_up_to_40002`（4..40002 偶数）。
 
-理论证明链（其余 623 条声明）严格标准三公理。
+理论证明链（其余 629 条声明）严格标准三公理。
 
 ## 可复现审计
 
@@ -65,6 +65,7 @@ $env:DOTNET_EnableDiagnostics = "0"
 | 2026-12-18 | 632 | 64 子模块 + 根模块 | PASS（+FengRankPos 去掉 SingularFeng 的 `rank B>0` 前提 2 条声明：`rank_pos_of_energy_budget_lt_one` 从能量预算 `‖1−B‖²_F≤ε²(n+1)` 与 `0≤ε<1` 经 KernelBound 核空间步自动推出 `0<rank B`（核步下界 `(1−ε²)(n+1)>0` 传递正性）；主定理 `goldbachCount_feng_singular_no_hd` 完全去掉 `hd` 前提——`ε<1` 时由 §1 推 rank B>0 后接 SingularFeng，`ε≥1` 时 `(1−ε²)≤0` 使左端非正而 `R≥0` 平凡成立；调用方只需能量预算、`R≤rank B`、`q+b>0`、增益非负，仍是条件精化非无条件正性证明；纯 Mathlib 零外部假设，native_decide 仍 9 条；理论证明链 623 条仅标准三公理） |
 | 2026-12-18 | 639 | 65 子模块 + 根模块 | PASS（+HadamardDetBound 经典 Hadamard 行列式不等式 7 条声明：行向量族视为欧氏空间向量，`euc_norm_sq_eq_sum_sq`（‖x‖²=坐标平方和）、`euc_inner_basis_left/right`（内积=坐标）、`det_euc_std_basis`（标准正交基下行向量族 det=矩阵 det）、`abs_det_orthonormal_change`（两正交基变换 det 绝对值=1，正交矩阵 M·Mᵀ=1 取 det）、`abs_det_le_prod_row_norm`（Gram-Schmidt 正交规范基 det 恒等式 + det 基变换 + Cauchy-Schwarz ⇒ |det A|≤∏‖行ᵢ‖）、主定理 `abs_det_sq_le_prod_row_sum_sq`（det²≤∏∑Aᵢⱼ²，严强于 DetUpper 的 AM–GM 版）；诚实边界：det 上界工具链加强，不触碰 ForwardInput.bridge、不提供正性；纯 Mathlib 零外部假设，native_decide 仍 9 条；理论证明链 630 条仅标准三公理） |
 | 2026-12-18 | 643 | 66 子模块 + 根模块 | PASS（+HadamardEnergy 两条 det 工具链关系 4 条声明：把 §6.55 Hadamard 逐行界与 §6.48 DetUpper AM–GM 全局界链接，形式化此前只是文档声称的「严格更强」——`prod_row_sum_sq_le_pow_sum_sq_div_card`（逐行平方和之积 ≤ (总能量/n)^n，把 AM–GM 作用到行能量族，等号当且仅当各行能量相等）、`det_sq_le_amgm_via_hadamard`（det²≤∏行能量≤(总能量/n)^n，给出 AM–GM det 界的第二证明）、`det_sq_le_prod_of_row_energy`（逐行预算 cᵢ ⇒ det²≤∏cᵢ）、`prod_row_energy_le_pow_of_sum_le`（逐行预算和≤C ⇒ ∏cᵢ≤(C/n)^n，n=0 时两边为 1）；诚实边界：det 工具链内部关系定理，不触碰 ForwardInput.bridge、不提供正性；纯 Mathlib 零外部假设，native_decide 仍 9 条；理论证明链 634 条仅标准三公理） |
+| 2026-12-19 | 663 | 68 子模块 + 根模块 | PASS（+TensorBlockIso 任务书 B Step 1 单位块结构 6 条声明：`constRow_injective`（常值行注入单射，仅 Classical.choice）、`diagMat_submatrix_constRow_eq_one`（删全零行列后 `diagMat` 常值子块 = `I_d`，不同块互不重叠由 `δ_{jk}`）、`diagMat_submatrix_constRow_rank`（子块秩 = `d = r`）、`diagMat_entry_sq_eq_self` + `diagMat_frobenius_sq`（`‖diagMat‖_F² = d`，恰 `d` 个 1，Step 2 归一化系数）、`diagMat_subblock_of_decomposition`（`diagMat=Z+G+E ⇒ Z₀+G₀=I_d−E₀`，受扰动子块提取）；把 Part B Step 1 从 PARTIAL 提到 DONE（单指标形态），纯 Mathlib 零外部假设，native_decide 仍 9 条；理论证明链 654 条仅标准三公理） |
 | 2026-12-18 | 657 | 67 子模块 + 根模块 | PASS（+UnitRestriction 从参考仓 MA10 借鉴的单位限制接口 14 条声明：`unitRestrictedSum` / `nonUnitSum` 定义（互斥谓词划分求和）、`raw_eq_unit_add_nonUnit`（原始和=单位限制和+非单位和，恒真）、`unitRestrictedSum_eq_zero`、`raw_eq_unit_iff_nonUnit_eq_zero`；`N=12` 逐点反例 `typeIIPairsPure 1 12={(2,2)}`、`reflectedUnit`（N−mn 与 N 互素，附 Decidable）、`not_reflectedUnit_12`（¬Coprime 8 12，零公理），得 `unitRestrictedSum_twelve_zero`、`rawSum_twelve_one`、`raw_ne_unitRestricted_twelve`、`nonUnitSum_twelve_ne_zero`。对应任务书 A2：本仓 WeightedBridge 走 goldbachLogCorr 路径，无 splitDot/rawTypeII 概念，参考仓具体隐患在本仓不存在，本模块只固化接口约束、不触碰 ForwardInput.bridge、不提供正性；纯 Mathlib 零外部假设，native_decide 仍 9 条；理论证明链 648 条仅标准三公理） |
 
 ## 方法说明

@@ -1258,6 +1258,27 @@ MA1 §5 把右端字面替换为原始和 `rawTypeII(N)` 在 `N=12` 被核证伪
 供未来若把圆法特征桥接入 ATG 时使用。14 条声明（3 个定义 + 1 个 instance + 10 条定理）、纯 Mathlib、标准三公理、零 `sorry`
 （`not_reflectedUnit_12` 甚至零公理，纯 `decide`）。
 
+### 6.59 `TensorBlockIso.lean`：共享标签展平的单位块结构（2026-12-19，任务书 B Step 1）
+
+联合任务书 Part B Step 1 要求形式化「共享指标乘积张量 `Y = ⊗_ν D_{Iν}(dν)` 在一切割上删全零行列后
+同构于全 1 矩阵 ⊗ `I_r`，故展平秩恰为 `r`；提取受扰动子块 `B = Z₀ + G₀ = I_r − E₀`」。
+本仓 `ATGInterface.lean` 已有共享标签展平 `diagMat A B d` 的完整秩理论（`diagMat_rank_eq : rank = d`
+与常值行/列刻画），故本模块在其上补齐三件此前缺口，**不重复**已有秩结论：
+
+1. **删零行列 = `I_d` 子矩阵**：`diagMat_submatrix_constRow_eq_one` —— 由常值行/列刻画与
+   `diagMat_constRow_apply`（`δ_{jk}`）得 `(diagMat A B d).submatrix (constRow A) (constRow B) = 1`；
+   `diagMat_submatrix_constRow_rank` 给该子块秩 = `d`（即 `r = d`）。不同块互不重叠正是 `δ_{jk}`。
+2. **Frobenius 归一化**：`diagMat_entry_sq_eq_self`（元素非 0 即 1）+ `diagMat_frobenius_sq`
+   （`∑∑(diagMat)² = d`，整张矩阵恰 `d` 个 1，落在 `(constRow A j, constRow B j)`）——
+   这是 Step 2 中 `‖Y‖_F²` 与块结构的归一化系数对照；`constRow_injective` 提供单射计数。
+3. **受扰动子块提取**：`diagMat_subblock_of_decomposition` —— 若 `diagMat = Z + G + E`，
+   取同一常值子块并用 `submatrix_add` 得 `Z₀ + G₀ = I_d − E₀`，即任务书的 `B = I_r − E₀`。
+
+**诚实边界**：本模块只形式化单个共享指标（`d` 值）的块结构；多共享指标的 Kronecker 张量积推广
+不在现有 `diagMat` 框架内，留作后续。6 条声明均为纯 Mathlib、标准三公理、零 `sorry`；
+`constRow_injective` 仅依赖 `Classical.choice`，其余 5 条依赖 `[propext, Classical.choice, Quot.sound]` 子集。
+这把任务书 `ATG-BRIEF-STATUS.md` 的 Step 1 从 PARTIAL 提到 DONE（单指标形态）。
+
 ## 七、附：外部文献速递与引用关系（2026-12-17）
 
 引用规范：外部素材一律以**官方 GitHub 仓库、Discussion、arXiv/Zenodo 预印本与论文**为准；

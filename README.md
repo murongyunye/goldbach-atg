@@ -1,5 +1,7 @@
 # goldbach-atg
 
+> 语言：[中文](README.md) | [English](README.en.md)
+
 算术张量几何（Arithmetic Tensor Geometry, ATG）视角下的哥德巴赫猜想形式化：Lean 4 + Mathlib，
 66 个子模块（`GoldbachATG/` 下 66 个 `.lean`，加根模块 `GoldbachATG.lean` 共 67 个文件），全部定理零 `sorry`。
 理论证明链公理审计仅标准三公理 `[propext, Classical.choice, Quot.sound]`；另有 9 条有限数值核验声明

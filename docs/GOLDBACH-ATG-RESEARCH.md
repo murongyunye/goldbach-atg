@@ -937,6 +937,56 @@ ATG 意义：`goldbachCount n` 由非零行数精确编码（`rank_flattenInt_eq
 两仓 README/AUDIT 计数与文档同步。编译坑：`flattenQ` 依赖 noncomputable `flattenInt`，
 缩写须标 `noncomputable`；符号因子作用在 ℚ 层，避开 `map`/`diagonal` 交换。
 
+### 6.46 `GlobalChenRank.lean`：全局 1+2 拼接与 1+a 谱系——缺口不随 a 收窄（2026-12-18）
+
+承接 §6.40 `ChenP2Rank`（Chen 1+2 展平秩与缺口精确定位），把两点外部进展以**显式 Prop 假设**
+接进 ATG 展平秩世界（不新增公理、不移植外部代码）：
+
+**（一）全局 1+2（涵盖所有偶数，无「充分大」阈值）**。外部一手来源：
+Our Proof 仓库 `The-global-1-plus-2-Goldbach-conjecture`（Li–Shen 主导，Dirichlet–GRH +
+4·10¹⁸ 机器验证，`log N ≤ 4600` 解析阈值衔接，Zenodo 43≤log N≤4600 复算表）、
+Alpöge–Claude 的 RH/GRH Lean 证明（标准三公理，Lean FRO + mathlib 2026-11-21 认证）、
+yy5652-hash/chen-1plus2-grh（GRH ⇒ log N ≥ 42.83 的 1+2 + 4·10¹⁸ 验证，
+doi 10.5281/zenodo.24649898）、arXiv:2611.38910v1（引 Li–Shen，形式 `∀ N≥4 even,
+N=p+m, m∈P₂sf`）。B 站科普视频 BV1jdm9zHEeZ（UP 主「分析学爱好者」）亦指向此结果。
+本模块记录：
+
+- `GlobalChenTheorem : Prop := ∀ n, 4≤n → Even n → IsChenSum n`（无阈值，强于 `ChenTheorem`）；
+- `global_of_eventual_and_finite`（通用拼接内核：解析阈值 `N₀` 之上 + 有限区间
+  `4 ≤ n < N₀` 验证 ⇒ 全称；纯一阶推理）；`globalChen_of_eventual_and_finite`、
+  `globalChen_of_chen`（由带阈值 Chen 定理 + 有限验证得全局版）、`chen_of_globalChen`（反向，
+  取阈值 4）；同一模板 `strongGoldbach_of_eventual_and_finite` 适用于 Helfgott–Platt 弱哥德巴赫；
+- `rank_chenFlatten_pos_of_globalChen`（每个偶数 `n ≥ 4` 的 Chen 展平 ℚ 化秩 ≥ 1，无阈值）；
+  `globalChen_gap_at`（全局 1+2 下若某偶数无 Goldbach 表示，则 Chen 秩正而 Goldbach 秩零）。
+
+**（二）1+a 谱系（1+2 / 1+1.9 / 1+1.894 / 1+1.75）**。外部一手来源：
+`goldbach-proofs` 仓库 `THEOREMS.md`（`one_plus_one_nine`：`r^10 ≤ q^9`；Wu04/Wu08：
+`r^500 ≤ q^447`；端点 `*_unconditional`，非循环且无 new axiom）、
+Ruiyi Zhang preprint 2026-11-12（doi 10.5281/zenodo.24184562，106 页，
+13 signed row estimates + switched upper bound，margin > 2.28·10⁻⁴，`r ≤ q^{3/4}`）。
+本模块统一写为：
+
+- `IsOnePlusAlphaSum k d n : Prop := ∃ p r q, Nat.Prime p ∧ (r=1∨Nat.Prime r) ∧
+  Nat.Prime q ∧ n=p+r*q ∧ r^k ≤ q^d`（`a=(k+d)/k`，整数幂避开实幂）；
+- 谱系特化：`IsOnePlusTwoSum`(1,1)、`IsOnePlusOnePointNineSum`(10,9)、
+  `IsOnePlusOnePoint75Sum`(4,3)、`IsOnePlusOnePoint894Sum`(500,447)；
+- `isChenSum_of_isOnePlusAlpha`（任一 1+a 表示都是 Chen 1+2 表示）、
+  `rank_chenFlatten_pos_of_onePlusAlpha`、`globalChen_of_onePlusAlpha`、
+  `isChenSum_of_isOnePlusOnePoint75`。
+
+**核心结论（缺口不随 a 收窄而消失）**：`onePlusAlpha_witness_branch` 给出每个 1+a witness 的
+二择一——`r=1` 直接是 Goldbach witness；`r` 素数则 `r·q` 非素数（半素分支，由
+`semiprime_not_prime`）。于是 `onePlusAlpha_gap_exact` 对**任意** `(k,d)`（含 1+1.75 的 (4,3)）
+成立：无 Goldbach 表示时 Chen 秩正而 Goldbach 秩零；大小约束 `r^k ≤ q^d` 完全不出现在结论中。
+`onePlusAlpha_semiprime_column_zero`（列级见证）、`onePlusOnePoint75_gap_exact`（谱系特化）。
+ATG 意义：从 1+2 推进到 1+1.75（a→1）只收窄第二项的半素因子大小，不触及「第二项须为素数」
+这一步；与 §6.40 `chen_rank_gap_exact`、§6.43–6.45 秩盲性链一致——**1+1 必须单独要求某个
+witness 的 `r = 1`**，这是外部 1+a 谱系给不出、ATG 秩亦看不到的缺口。
+
+工程记录：纯 Mathlib + 本仓 `ChenP2Rank`/`ForwardReduction`，零 `sorry`，全部声明标准三公理；
+编译坑：`chen_of_globalChen` 阈值须取 4（n=2 虽偶但不是 `IsChenSum`，取 0 会被 `omega` 反例否证）；
+`{k d}` 在 witness branch 中不参与结论，改 `{_k _d}` 消除 unused-variable 警告。
+
 ## 七、附：外部文献速递与引用关系（2026-12-17）
 
 引用规范：外部素材一律以**官方 GitHub 仓库、Discussion、arXiv/Zenodo 预印本与论文**为准；

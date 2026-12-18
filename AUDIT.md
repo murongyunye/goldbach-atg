@@ -2,7 +2,7 @@
 
 ## 结论
 
-**549 条顶层声明（根模块 `GoldbachATG.lean` + 54 个子模块，共 55 个 `.lean` 文件）全部仅依赖标准三公理的子集，零 `sorry`。**
+**572 条顶层声明（根模块 `GoldbachATG.lean` + 55 个子模块，共 56 个 `.lean` 文件）全部仅依赖标准三公理的子集，零 `sorry`。**
 
 ```
 [propext, Classical.choice, Quot.sound]
@@ -17,7 +17,7 @@
 - `BoundedCheck.lean`：`goldbach_verified_upto_20002`、`goldbach_up_to_20002`、`goldbach_even_up_to_20002`（4..20002 偶数）；
 - `BoundedCheck20000.lean`：`goldbach_verified_upto_40002`、`goldbach_up_to_40002`、`goldbach_even_up_to_40002`（4..40002 偶数）。
 
-理论证明链（其余 535 条声明）严格标准三公理。
+理论证明链（其余 563 条声明）严格标准三公理。
 
 ## 可复现审计
 
@@ -53,6 +53,7 @@ $env:DOTNET_EnableDiagnostics = "0"
 | 2026-12-18 | 536 | 52 子模块 + 根模块 | PASS（+SignDetection 可判定符号检测准则 11 条声明：沿纯因子轨道逐点和公式、white 轨道行相消判据、区分 ⟺ 非单调见证、`signSum` 可计算区分器与全实数可达性；承接 SignMatrixBarrier 把 price 障碍推进为可判定条件；native_decide 仍 9 条；理论证明链 527 条仅标准三公理） |
 | 2026-12-18 | 544 | 53 子模块 + 根模块 | PASS（+RowScaleCriterion 秩盲性维度推广 8 条声明：`BoardRes` 矩阵化 = 左乘对角纯行因子，`rank_row_scale_eq`/`rank_row_scale_le` 证秩在符号缩放轨道恒定（适用于真实展平）、white/stripe 任意维度同秩、一般棋盘加权和相消判据；native_decide 仍 9 条；理论证明链 535 条仅标准三公理） |
 | 2026-12-18 | 549 | 54 子模块 + 根模块 | PASS（+FlattenRowSign 秩盲性特化到真实展平 5 条声明：`flattenQ`（ℚ 化展平）、`rank_flatten_row_scale_eq`（任意非零行因子作用于展平后秩仍 = `goldbachCount n`）、`primeSignFlip`（素数行取 −1、其余 +1）与 `rank_prime_sign_flip_eq`（符号取反但秩与计数不变）——「秩看不到带符号结构」的具体展平实例；native_decide 仍 9 条；理论证明链 540 条仅标准三公理） |
+| 2026-12-18 | 572 | 55 子模块 + 根模块 | PASS（+GlobalChenRank 全局 1+2 拼接与 1+a 谱系 23 条声明：`GlobalChenTheorem`（无阈值全局 1+2）、`global_of_eventual_and_finite` 拼接内核、`globalChen_of_*`/`chen_of_globalChen`、`strongGoldbach_of_eventual_and_finite`、`rank_chenFlatten_pos_of_globalChen`、`globalChen_gap_at`；`IsOnePlusAlphaSum k d n` 统一 1+2/1+1.9/1+1.75/1+1.894，`onePlusAlpha_witness_branch`、`onePlusAlpha_gap_exact`（缺口不随 a 收窄）、`onePlusOnePoint75_gap_exact`；外部结果作显式 Prop 假设，native_decide 仍 9 条；理论证明链 563 条仅标准三公理） |
 
 ## 方法说明
 

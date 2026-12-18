@@ -1336,6 +1336,34 @@ goal 点名的两个待闭环增量——「`densityHyp` 去条件化边界刻�
 数值覆盖；ForwardInput.bridge 的算术输入仍是唯一无条件不可闭合的外部阻塞。
 12 条声明全标准三公理、零 `sorry`。
 
+### 6.62 `ShortIntervalWitness.lean`：短窗口表示存在的有限充分条件（2026-12-19，任务书第四章方向 (i)）
+
+§6.1 `LocalSupport` 给出局部限制精确秩 `rank(goldbachBlock n S) = (localPrimeRows n S).card`，
+§6.2 `Unordered` 给出无序计数归约；但早期第四章方向 (i) 一直未把两者拼成「短区间内
+表示存在」的充分条件。本模块补上这个纯组合接口（12 条声明：10 定理 + 2 定义），
+**只做从存在到存在的重言式拼接，不产生任何新数论下界**：
+
+1. `isGoldbachSum_of_mem_localPrimeRows`：局部素数行 `p ∈ localPrimeRows n S` 本身
+   就编码一个表示 `p + (n−p) = n`（两端素数由 `mem_localPrimeRows` 直接给出，
+   `p ≤ n` 由 `Fin` 界 + `omega`）；
+2. `isGoldbachSum_of_localPrimeRows_nonempty` / `rank_goldbachBlock_pos_iff`
+   （经 `rank_goldbachBlock_local` + `Finset.card_pos`）；
+3. **核心有限充分条件** `isGoldbachSum_of_rank_goldbachBlock_pos`：
+   `0 < rank(goldbachBlock n S) ⇒ IsGoldbachSum n`——ATG 局部秩正 ⇒ 表示存在；
+4. 局部无序版：`localUnorderedIndexSet n S`（取 `p ≤ n−p` 的一半）、
+   `localUnorderedCount`、`localUnorderedCount_pos_iff`、
+   `isGoldbachSum_of_mem_localUnorderedIndexSet` /
+   `isGoldbachSum_of_localUnorderedCount_pos`；
+5. 有序/无序非空等价 `localPrimeRows_nonempty_iff_unordered`：由镜像封闭性
+   `mirror_mem_localPrimeRows`，`p ≤ n−p` 与 `n−p ≤ p` 必居其一，取较小端作代表；
+   配套两个方向 `localPrimeRows_nonempty_of_localUnordered` /
+   `localUnordered_nonempty_of_localPrimeRows`。
+
+**诚实边界**：本模块是接口补全，输入「局部秩正」或「局部无序计数正」本身就要先有
+一个 Goldbach 表示（局部素数行非空 ⇔ 存在 p 使两端素数），因此不构成对猜想的推进；
+真正缺的仍是 `ForwardInput.bridge` 的算术输入（无条件不可闭合的外部阻塞）。
+12 条声明全标准三公理、零 `sorry`。
+
 ## 七、附：外部文献速递与引用关系（2026-12-17）
 
 引用规范：外部素材一律以**官方 GitHub 仓库、Discussion、arXiv/Zenodo 预印本与论文**为准；
